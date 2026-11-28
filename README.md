@@ -81,3 +81,5 @@ node scripts/kb.js quarantine          # 查看被隔离的段落
 ## 部署
 
 需要能长期运行 Node 并有可写磁盘（云服务器、Railway、Render、Fly.io 持久卷）。必须 HTTPS；`data/` 放持久盘；每次保存站点会在 `data/backup/` 留最近 30 份。
+
+<!-- deploy retrigger 2026-11-29T02:05+08:00 -->
