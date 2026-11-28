@@ -4,6 +4,7 @@ const EXT = require('./lib/extract');
 const CHUNKER = require('./lib/chunker');
 const AUTH_LIB = require('./lib/auth');
 const KB = require('./lib/kb').open(process.env.KB_DIR || path.join(__dirname, 'data', 'kb'));
+const STATS = require('./lib/stats').create({ dir: process.env.STATS_DIR || path.join(__dirname, 'data', 'stats') });
 const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD; // 后台密码只从环境变量读，代码里不放任何默认值
 if (!PASS) { console.error('请先设置环境变量 ADMIN_PASSWORD'); process.exit(1); }
@@ -36,12 +37,20 @@ function readBody(req, limit) {
   });
 }
 function authed(req) { return AUTH.check(req.headers['x-token']); }
+function cookies(req) {
+  const o = {};
+  String(req.headers.cookie || '').split(';').forEach(s => { const i = s.indexOf('='); if (i > 0) o[s.slice(0, i).trim()] = s.slice(i + 1).trim(); });
+  return o;
+}
+// 访问统计用的访客 id（与分身对话共用）；nt=1 是后台登录过的浏览器，站长自己的访问不计
+const vidCookie = vid => 'vid=' + vid + '; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
+const NT_COOKIE = 'nt=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
 
 
 const DS_KEY = process.env.DEEPSEEK_API_KEY || '';
 const DS_URL = process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/chat/completions';
 const DS_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const chatHits = new Map(), commentHits = new Map();
+const chatHits = new Map(), commentHits = new Map(), trackHits = new Map();
 let siteDay = { d: '', n: 0 };
 // 反向代理后面：可信代理把来源 IP 追加在 x-forwarded-for 末尾，取倒数第 N 段（N=TRUST_PROXY 的数值，默认 1）。
 // 不取第一段：那是客户端自己带的，可以随意伪造来绕过登录锁定和限流。
@@ -76,6 +85,13 @@ function chatCount(ip) {
   const now = Date.now(), h = (chatHits.get(ip) || []).filter(t => now - t < 86400000);
   h.push(now); chatHits.set(ip, h); siteDay.n++;
   if (chatHits.size > 5000) chatHits.clear();
+}
+function trackLimited(ip) { // 每 IP 每分钟最多记 120 次访问，防刷
+  const now = Date.now(), h = (trackHits.get(ip) || []).filter(t => now - t < 60000);
+  if (h.length >= 120) return true;
+  h.push(now); trackHits.set(ip, h);
+  if (trackHits.size > 5000) trackHits.clear();
+  return false;
 }
 function persona(ud, kbBlock) {
   let d = {}; try { d = JSON.parse(fs.readFileSync(DATA, 'utf-8')); } catch (e) {}
@@ -148,6 +164,21 @@ function mergeSite(old, cur) {
 }
 
 async function api(req, res, url) {
+  // ---- 访问统计：前台页面用 /track.js 上报一次 PV ----
+  if (url === '/api/track' && req.method === 'POST') {
+    const ip = clientIp(req), ua = String(req.headers['user-agent'] || ''), ck = cookies(req);
+    if (ck.nt === '1' || STATS.isBot(ua) || trackLimited(ip)) return send(res, 204, '');
+    let o = {}; try { o = JSON.parse(await readBody(req, 2000)) || {}; } catch (e) {}
+    const p = STATS.normPath(o.p);
+    if (!p) return send(res, 204, '');
+    const { vid, fresh } = STATS.visitorId(ck.vid, ip, ua);
+    STATS.record({ k: 'pv', v: vid, p, r: STATS.normRef(o.r, req.headers.host) });
+    return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
+  }
+  if (url === '/api/admin/stats' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    return send(res, 200, STATS.summary(new URL(req.url, 'http://x').searchParams.get('days')));
+  }
   if (url === '/api/chat' && req.method === 'POST') {
     if (!DS_KEY) return send(res, 503, { error: '分身暂未开放，请通过下面的联系方式找我。' });
     const tip = chatLimit(clientIp(req));
@@ -203,11 +234,20 @@ async function api(req, res, url) {
     } catch (e) { return send(res, 502, { error: '分身这会儿没响应，稍后再试。' }); }
     if (!up.ok || !up.body) return send(res, 502, { error: '分身这会儿没响应，稍后再试。' });
     chatCount(clientIp(req));
+    // 分身对话并进访问统计：和页面访问用同一个访客 id，页面路径取发起对话的页面
+    const setCk = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax'] : [];
+    const ck = cookies(req);
+    if (ck.nt !== '1') {
+      const sv = STATS.visitorId(ck.vid, clientIp(req), String(req.headers['user-agent'] || ''));
+      let from = ''; try { from = STATS.normPath(new URL(String(req.headers.referer || '')).pathname); } catch (e) {}
+      STATS.record({ k: 'chat', v: sv.vid, p: from });
+      if (sv.fresh) setCk.push(vidCookie(sv.vid));
+    }
     // 首帧先把 uid 告诉前端，让它存下来（刷新后认得出同一个人）
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'X-UID': uid,
-      ...(issued ? { 'Set-Cookie': 'tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax' } : {}),
+      ...(setCk.length ? { 'Set-Cookie': setCk } : {}),
     });
     res.write('data: ' + JSON.stringify({ uid, ...(issued ? { first: true } : {}) }) + '\n\n');
     const dec = new TextDecoder(); let buf = '', reply = '';
@@ -401,7 +441,7 @@ async function api(req, res, url) {
     let pw = '';
     try { const b = JSON.parse(await readBody(req, 2000)); pw = b && typeof b.password === 'string' ? b.password : ''; } catch (e) {} // 格式不对也按一次失败记
     const r = AUTH.login(pw, ip, ua); // 锁定判断、失败计数、写日志、签发带有效期的 token 都在 lib/auth.js 里
-    if (r.ok) return send(res, 200, { token: r.token, expiresAt: r.expiresAt, expiresIn: Math.floor((r.expiresAt - Date.now()) / 1000) });
+    if (r.ok) return send(res, 200, { token: r.token, expiresAt: r.expiresAt, expiresIn: Math.floor((r.expiresAt - Date.now()) / 1000) }, null, { 'Set-Cookie': NT_COOKIE }); // 标记站长浏览器，访问统计不计自己
     if (r.locked) return send(res, 429, { error: '尝试次数过多，该 IP 已被临时锁定，请 ' + Math.ceil(r.retryAfterSec / 60) + ' 分钟后再试' }, null, { 'Retry-After': String(r.retryAfterSec) });
     return send(res, 401, { error: '密码不对' + (r.remaining <= 2 ? '，再错 ' + r.remaining + ' 次将临时锁定' : '') });
   }
@@ -491,6 +531,7 @@ http.createServer(async (req, res) => {
     if (url === '/') url = '/index.html';
     if (url === '/admin') url = '/admin.html';
     if (url === '/admin/kb') url = '/kb.html';
+    if (url === '/admin/stats') url = '/stats.html';
     if (url === '/posts') { res.writeHead(301, { Location: '/blog' }); return res.end(); }
     if (url === '/blog') url = '/blog.html';
     if (url === '/courses') url = '/courses.html';

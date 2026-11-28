@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<meta name='robots' content='noindex,nofollow'>
+<title>数据看板</title>
+<style>
+:root{--bg:#FAF8F5;--fg:#1B1B1F;--mute:#6B6B73;--line:#E6E2DB;--card:#FFF;--accent:#E4572E;--err:#C62828;--s1:#257de0;--s2:#f47230;--grid:#e7e7e7;--axis:#c2c2c2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--err:#EF5350;--s1:#338ced;--s2:#e76624;--grid:#303030;--axis:#474747;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px}
+h1{font-size:1.3rem;margin:0 0 4px}
+h2{font-size:1rem;margin:0 0 10px}
+.mute{color:var(--mute);font-size:.88rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:0;padding-bottom:0}
+.topbar a{color:var(--mute);text-underline-offset:3px;font-size:.88rem}
+input,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.search{display:flex;gap:8px;margin:18px 0}
+.search input{flex:1}
+.err{color:var(--err)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+:root{--s3:#00b894;--s4:#f2a600}
+@media (prefers-color-scheme:dark){:root{--s3:#00a888;--s4:#d28e05}}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;min-width:0}
+.grid3 .card{margin:0}
+.card h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.tile .lb{font-size:.82rem;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tile .val{font-size:1.7rem;font-weight:600;line-height:1.3}
+.tile .sub{font-size:.78rem;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle;margin-right:6px}
+.chart{position:relative;transition:opacity .15s}
+.chart.loading{opacity:.5}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{fill:var(--mute);font-size:11px;font-family:var(--sans)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.82rem;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:5;min-width:140px;display:none}
+.tip .d{color:var(--mute);margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.tip .k{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.tip .k i{display:inline-block;width:10px;height:2px}
+.tip b{font-variant-numeric:tabular-nums}
+.rank{display:grid;gap:10px;margin-top:6px}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-size:.9rem}
+.rk .nm{overflow-wrap:anywhere}
+.rk .fg{color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.rk .bar i{display:block;height:100%;border-radius:3px}
+details.tbl{margin-top:10px}
+details.tbl summary{cursor:pointer;color:var(--mute);font-size:.86rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.84rem;margin-top:8px}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+.more{margin-top:10px;font-size:.84rem;padding:4px 10px}
+.empty{color:var(--mute);font-size:.88rem;padding:10px 0}
+@media (max-width:640px){button{min-height:40px}.tile .val{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class='topbar'><div class='wrap'>
+  <strong>数据看板</strong>
+  <div><a href='/admin'>回后台</a> · <a href='/admin/kb'>知识库</a></div>
+</div></div>
+<div class='wrap'>
+  <div id='login' style='display:none'>
+    <label for='pw'>后台密码</label>
+    <div class='search'><input id='pw' type='password' autocomplete='current-password'><button class='primary' id='login-btn' type='button'>登录</button></div>
+    <p id='login-msg' class='mute'></p>
+  </div>
+  <div id='view' style='display:none'>
+    <h1>数据看板</h1>
+    <p class='mute' id='sub'></p>
+    <div class='filters' id='filters'></div>
+    <div id='kpi'></div>
+    <div class='card'>
+      <h2>网站访问趋势 <span class='mute'>每天的访客数（UV）和页面浏览量（PV）</span></h2>
+      <div class='legend' id='lg1'></div>
+      <div class='chart' id='c1'></div>
+      <details class='tbl'><summary>表格视图</summary><div class='scroll' id='t1'></div></details>
+    </div>
+    <div class='card'>
+      <h2>AI 分身对话趋势 <span class='mute'>聊过天的访客数和消息数，与普通访问分开统计</span></h2>
+      <div class='legend' id='lg2'></div>
+      <div class='chart' id='c2'></div>
+      <details class='tbl'><summary>表格视图</summary><div class='scroll' id='t2'></div></details>
+    </div>
+    <div class='card'>
+      <h2>访问最多的页面 <span class='mute'>按访客数排序，右侧为访客数 / 浏览量</span></h2>
+      <div class='rank' id='rk-pages'></div>
+    </div>
+    <div class='card'>
+      <h2>来源域名 <span class='mute'>站内跳转不计；“直接访问”指书签、手输网址或没有来源信息</span></h2>
+      <div class='rank' id='rk-refs'></div>
+    </div>
+    <div class='card'>
+      <h2>在哪个页面和分身聊天 <span class='mute'>右侧为聊天访客数 / 消息数</span></h2>
+      <div class='rank' id='rk-chat'></div>
+    </div>
+  </div>
+  <p id='msg' class='err'></p>
+</div>
+<script>
+(function(){
+  var token='',days=30,last=null,$=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function api(p){
+    var h={};if(token)h['X-Token']=token;
+    return fetch(p,{headers:h,cache:'no-store'}).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401){token='';try{sessionStorage.removeItem('admin-token')}catch(e){}showLogin();throw new Error('登录已过期，请重新登录')}
+        if(!r.ok)throw new Error(j.error||('请求失败 '+r.status));
+        return j;
+      });
+    });
+  }
+  function showLogin(){$('login').style.display='';$('view').style.display='none'}
+  /*HELPERS*/
+  function fmt(n){return (n==null?0:n).toLocaleString('zh-CN')}
+  function pct(a,b){if(!b)return '—';return (a/b*100).toFixed(1)+'%'}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  // 折线图：series 里每条 {key,label,color}，data 是 [{d,...}]
+  function lineChart(host,rows,meta,tipHost){
+    host.innerHTML='';
+    if(!rows.length){host.appendChild(el('div','empty','这个时间段还没有数据'));return}
+    var W=760,H=220,PL=44,PR=14,PT=14,PB=28;
+    var iw=W-PL-PR,ih=H-PT-PB;
+    var maxV=0;meta.forEach(function(m){rows.forEach(function(r){if((r[m.key]||0)>maxV)maxV=r[m.key]||0})});
+    if(maxV<=0)maxV=1;
+    // 让刻度好看一点
+    var step=Math.pow(10,Math.floor(Math.log10(maxV)));
+    var niceStep=step; [1,2,2.5,5,10].some(function(k){if(step*k>=maxV/4){niceStep=step*k;return true}return false});
+    var top=Math.ceil(maxV/niceStep)*niceStep;
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.setAttribute('role','img');
+    var n=rows.length;
+    var X=function(i){return PL+(n===1?iw/2:iw*i/(n-1))};
+    var Y=function(v){return PT+ih-(v/top)*ih};
+    // 网格 + Y 轴
+    for(var g=0;g<=4;g++){
+      var vy=top*g/4, py=Y(vy);
+      var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+      ln.setAttribute('x1',PL);ln.setAttribute('x2',W-PR);
+      ln.setAttribute('y1',py);ln.setAttribute('y2',py);
+      ln.setAttribute('stroke','var(--grid)');ln.setAttribute('stroke-width','1');
+      svg.appendChild(ln);
+      var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+      tx.setAttribute('x',PL-8);tx.setAttribute('y',py+4);tx.setAttribute('text-anchor','end');
+      tx.textContent=Math.round(vy).toLocaleString('zh-CN');
+      svg.appendChild(tx);
+    }
+    // X 轴标签（最多 7 个）
+    var every=Math.max(1,Math.ceil(n/7));
+    rows.forEach(function(r,i){
+      if(i%every!==0&&i!==n-1)return;
+      var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+      tx.setAttribute('x',X(i));tx.setAttribute('y',H-8);tx.setAttribute('text-anchor','middle');
+      tx.textContent=String(r.d).slice(5);
+      svg.appendChild(tx);
+    });
+    // 折线 + 点
+    meta.forEach(function(m){
+      var pts=rows.map(function(r,i){return X(i)+','+Y(r[m.key]||0)}).join(' ');
+      var pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+      pl.setAttribute('points',pts);
+      pl.setAttribute('fill','none');pl.setAttribute('stroke',m.color);
+      pl.setAttribute('stroke-width','2');pl.setAttribute('stroke-linejoin','round');pl.setAttribute('stroke-linecap','round');
+      svg.appendChild(pl);
+      rows.forEach(function(r,i){
+        var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',X(i));c.setAttribute('cy',Y(r[m.key]||0));c.setAttribute('r','2.6');
+        c.setAttribute('fill',m.color);
+        svg.appendChild(c);
+      });
+    });
+    // hover 热区
+    rows.forEach(function(r,i){
+      var hw=iw/Math.max(1,n-1||1);
+      var rc=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rc.setAttribute('x',X(i)-hw/2);rc.setAttribute('y',PT);
+      rc.setAttribute('width',hw);rc.setAttribute('height',ih);
+      rc.setAttribute('fill','transparent');rc.style.cursor='crosshair';
+      rc.addEventListener('mouseenter',function(){
+        var tip=tipHost;if(!tip)return;
+        tip.innerHTML='';
+        tip.appendChild(el('div','d',r.d));
+        meta.forEach(function(m){
+          var row=el('div','r');
+          var k=el('div','k');
+          var dot=el('i');dot.style.background=m.color;dot.style.height='2px';dot.style.width='10px';dot.style.display='inline-block';
+          k.appendChild(dot);k.appendChild(document.createTextNode(m.label));
+          row.appendChild(k);
+          var b=el('b',null,fmt(r[m.key]||0));
+          row.appendChild(b);
+          tip.appendChild(row);
+        });
+        tip.style.display='block';
+        var box=host.getBoundingClientRect();
+        var px=X(i)/W*box.width;
+        var left=px+12;
+        if(left+150>box.width)left=px-162;
+        tip.style.left=Math.max(0,left)+'px';
+        tip.style.top='8px';
+      });
+      rc.addEventListener('mouseleave',function(){if(tipHost)tipHost.style.display='none'});
+      svg.appendChild(rc);
+    });
+    host.appendChild(svg);
+  }
+
+  function table(host,rows,meta){
+    var head='<div class="scroll"><table><thead><tr><th>日期</th>';
+    meta.forEach(function(m){head+='<th>'+esc(m.label)+'</th>'});
+    head+='</tr></thead><tbody>';
+    rows.slice().reverse().forEach(function(r){
+      head+='<tr><td>'+esc(r.d)+'</td>';
+      meta.forEach(function(m){head+='<td>'+fmt(r[m.key]||0)+'</td>'});
+      head+='</tr>';
+    });
+    head+='</tbody></table></div>';
+    host.innerHTML=head;
+  }
+
+  function rank(host,list,keyName,color){
+    host.innerHTML='';
+    if(!list||!list.length){host.appendChild(el('div','empty','还没有数据'));return}
+    var max=Math.max.apply(null,list.map(function(x){return x.uv||x.n||0}))||1;
+    list.forEach(function(x){
+      var row=el('div','rk');
+      var nm=x[keyName];
+      if(keyName==='r'&&!nm)nm='直接访问';
+      row.appendChild(el('div','nm',nm||'（空）'));
+      row.appendChild(el('div','fg',fmt(x.uv||0)+' 访客 / '+fmt(x.n||0)+' 浏览'));
+      var bar=el('div','bar');
+      var fill=el('i');
+      fill.style.width=Math.max(2,((x.uv||x.n||0)/max*100))+'%';
+      fill.style.background=color||'var(--accent)';
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      host.appendChild(row);
+    });
+  }
+
+  function kpi(total){
+    var host=$('kpi');host.innerHTML='';
+    var box=el('div','card');var tiles=el('div','tiles');
+    var items=[
+      {lb:'总浏览量 PV',val:total.pv,sub:'页面被打开的次数',c:'var(--s1)'},
+      {lb:'总访客 UV',val:total.uv,sub:'去重后的人数',c:'var(--s1)'},
+      {lb:'分身访客',val:total.chatUv,sub:'和 AI 聊过天的人',c:'var(--s2)'},
+      {lb:'分身消息',val:total.chatMsgs,sub:'共收到多少条',c:'var(--s2)'}
+    ];
+    items.forEach(function(it){
+      var t=el('div','tile');
+      var lb=el('div','lb');
+      var dot=el('span','dot');dot.style.background=it.c;
+      lb.appendChild(dot);lb.appendChild(document.createTextNode(it.lb));
+      t.appendChild(lb);
+      t.appendChild(el('div','val',fmt(it.val)));
+      t.appendChild(el('div','sub',it.sub));
+      tiles.appendChild(t);
+    });
+    box.appendChild(tiles);
+    if(total.pv){
+      var note=el('p','mute','人均浏览 '+ (total.pv/total.uv).toFixed(2) +' 页 · 分身渗透率 ' + pct(total.chatUv,total.uv));
+      note.style.margin='12px 0 0';
+      box.appendChild(note);
+    }
+    host.appendChild(box);
+  }
+
+  function render(d){
+    /*RENDER*/
+    last=d;
+    $('sub').textContent='统计区间：最近 '+(d.days||days)+' 天 · 时区 '+(d.tz||'UTC+8')+' · 截至 '+d.today;
+    kpi(d.total||{pv:0,uv:0,chatUv:0,chatMsgs:0});
+
+    var m1=[{key:'pv',label:'浏览量 PV',color:'var(--s1)'},{key:'uv',label:'访客 UV',color:'var(--s2)'}];
+    var m2=[{key:'chatUv',label:'分身访客',color:'var(--s2)'},{key:'chatMsgs',label:'分身消息',color:'var(--s1)'}];
+
+    var lg=function(host,meta){host.innerHTML='';meta.forEach(function(m){var s=document.createElement('span');var i=document.createElement('i');i.style.background=m.color;s.appendChild(i);s.appendChild(document.createTextNode(m.label));host.appendChild(s)})};
+    lg($('lg1'),m1);lg($('lg2'),m2);
+
+    // tooltip 容器
+    [['c1',0],['c2',0]].forEach(function(a){
+      var host=$(a[0]);
+      if(!host.querySelector('.tip')){var tp=el('div','tip');host.appendChild(tp)}
+    });
+
+    lineChart($('c1'),d.series||[],m1,$('c1').querySelector('.tip'));
+    lineChart($('c2'),d.series||[],m2,$('c2').querySelector('.tip'));
+    table($('t1'),d.series||[],m1);
+    table($('t2'),d.series||[],m2);
+    rank($('rk-pages'),d.pages,'p','var(--s1)');
+    rank($('rk-refs'),d.refs,'r','var(--s3)');
+    rank($('rk-chat'),d.chatFrom,'p','var(--s2)');
+  }
+
+  function filters(){
+    var host=$('filters');host.innerHTML='';
+    [7,30,90].forEach(function(n){
+      var b=el('button',null,n+' 天');
+      b.type='button';
+      b.setAttribute('aria-pressed',n===days?'true':'false');
+      b.onclick=function(){days=n;filters();load()};
+      host.appendChild(b);
+    });
+    var hint=el('span','mute','数据从部署后开始记录');
+    hint.style.marginLeft='auto';
+    host.appendChild(hint);
+  }
+  filters();
+  function load(){
+    $('view').style.display='';$('login').style.display='none';$('msg').textContent='';
+    api('/api/admin/stats?days='+days).then(function(d){last=d;render(d)}).catch(function(e){$('msg').textContent=e.message});
+  }
+  $('login-btn').onclick=function(){
+    fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'登录失败');return j})}).then(function(j){
+      token=j.token;try{sessionStorage.setItem('admin-token',token)}catch(e){}$('pw').value='';load();
+    }).catch(function(e){$('login-msg').textContent=e.message});
+  };
+  $('pw').onkeydown=function(e){if(e.key==='Enter')$('login-btn').click()};
+  try{var t=sessionStorage.getItem('admin-token');if(t){token=t;load()}else showLogin()}catch(e){showLogin()}
+})();
+</script>
+</body>
+</html>
