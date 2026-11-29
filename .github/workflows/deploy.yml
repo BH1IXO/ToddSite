@@ -20,17 +20,22 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     # 默认 360 分钟太长，SSH 卡住会把后面的部署全堵死
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Package
-        run: tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -czf /tmp/site.tgz .
+        run: |
+          tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -czf /tmp/site.tgz .
+          ls -lh /tmp/site.tgz
 
+      # 整包约 80MB，2026-11-29 run 46256055364 三次 scp 全部卡到 120s 超时。
+      # 改为 rsync 增量：服务器上留一份 ~/deploy-stage，只传内容有变化的文件（--checksum），
+      # 再在服务器本地覆盖到 $APP。服务器没有 rsync 时退回原来的 scp 整包。
       - name: Upload and restart over SSH
-        timeout-minutes: 10
+        timeout-minutes: 17
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           HOST: ${{ secrets.SERVER_HOST }}
@@ -40,21 +45,40 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           echo "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+          S="$SSH_USER@$HOST"
+          MODE=tar
+          # 首次使用时用线上现有代码初始化 staging，之后每次只传差异
+          if timeout 60 ssh $OPTS "$S" 'command -v rsync >/dev/null && mkdir -p ~/deploy-stage && { [ -e ~/deploy-stage/server.js ] || rsync -a --exclude=/data --exclude=/node_modules --exclude=/.git /home/admin/ToddSite/ ~/deploy-stage/; }'; then
+            MODE=rsync
+          fi
+          echo "upload mode: $MODE"
           ok=0
-          for i in 1 2 3; do
-            if timeout 120 scp $OPTS /tmp/site.tgz "$SSH_USER@$HOST:/tmp/site.tgz"; then ok=1; break; fi
-            echo "scp attempt $i failed"; sleep 5
+          for i in 1 2 3 4; do
+            if [ "$MODE" = rsync ]; then
+              if timeout 180 rsync -rlpz --checksum --partial --delete --timeout=60 --stats -e "ssh $OPTS" \
+                   --exclude=/.git --exclude=/.github --exclude=/data --exclude=/node_modules \
+                   ./ "$S:deploy-stage/"; then ok=1; break; fi
+            else
+              if timeout 180 scp $OPTS /tmp/site.tgz "$S:/tmp/site.tgz"; then ok=1; break; fi
+            fi
+            echo "upload attempt $i failed"; sleep 5
           done
           [ "$ok" = 1 ]
-          timeout 300 ssh $OPTS "$SSH_USER@$HOST" 'bash -s' <<'REMOTE'
+          timeout 300 ssh $OPTS "$S" "bash -s -- $MODE" <<'REMOTE'
           set -eu
+          MODE="$1"
           APP=/home/admin/ToddSite
           cd "$APP"
           mkdir -p ~/backup
           cp -a data ~/backup/data-$(date +%F-%H%M%S)
           ls -dt ~/backup/data-* 2>/dev/null | tail -n +15 | xargs -r rm -rf
-          tar xzf /tmp/site.tgz -C "$APP"
-          rm -f /tmp/site.tgz
+          if [ "$MODE" = rsync ]; then
+            # 只覆盖不删除，与原来 tar 解包的语义一致；data/ 不在 staging 里
+            cp -a ~/deploy-stage/. "$APP"/
+          else
+            tar xzf /tmp/site.tgz -C "$APP"
+            rm -f /tmp/site.tgz
+          fi
           mkdir -p data/users
           timeout 60 pm2 restart toddsite </dev/null
           sleep 3
