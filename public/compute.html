@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算力专区 · 刘涛 Todd</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .hero{padding:64px 0 32px;border-bottom:1px solid var(--line)}
+  .hero h1{font-size:38px;margin:0 0 12px;letter-spacing:-.02em}
+  .hero p{color:var(--muted);font-size:15px;line-height:1.7;margin:0;max-width:680px}
+  .stamp{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+         background:var(--soft);padding:6px 13px;border-radius:100px;margin-top:18px;font-variant-numeric:tabular-nums}
+  .dot{width:6px;height:6px;border-radius:50%;background:#3ec98a;box-shadow:0 0 0 3px rgba(62,201,138,.18)}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  section:last-child{border-bottom:none}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);
+     margin:0 0 22px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;
+     color:var(--muted);font-weight:600;padding:0 10px 10px 0;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  .num{text-align:right;padding-right:18px!important}
+  .model{font-weight:500}
+  .vram{color:var(--muted);font-size:12.5px}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;
+       background:var(--soft);color:var(--muted);margin-left:6px}
+  .tag.cn{background:rgba(220,120,60,.13);color:#c2703a}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:4px}
+  .vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .vendor{border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+  .vendor h3{font-size:13.5px;margin:0 0 12px;font-weight:600}
+  .vendor table{font-size:13px}
+  .vendor td{padding:7px 8px 7px 0}
+  .vendor td:first-child{font-family:ui-monospace,monospace;font-size:11.5px;
+     max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+  .news li{padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
+  .news li:last-child{border-bottom:none}
+  .news ul{padding:0;margin:0}
+  .news a{font-size:14px;line-height:1.5;text-decoration:none;color:inherit;font-weight:500}
+  .news a:hover{color:#c2703a}
+  .news .snip{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:4px}
+  .srcs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .src{font-size:12px;color:var(--muted);background:var(--soft);padding:5px 11px;border-radius:6px}
+  @media(max-width:720px){
+    .hero h1{font-size:28px}
+    .num{padding-right:8px!important}
+    table{font-size:13px}
+    th,td{padding-right:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>算力专区</h1>
+    <p>GPU 租用与采购价格、主流模型 API 报价。每天自动采集一次，模型价来自 OpenRouter 全量接口，GPU 报价参考公开渠道与行业成交区间。数字会变，看的是趋势和量级。</p>
+    <div class="stamp"><span class="dot"></span><span id="stamp">加载中…</span></div>
+  </div>
+
+  <section>
+    <h2>GPU · 租用与采购参考价</h2>
+    <table id="gpuTable">
+      <thead><tr>
+        <th>型号</th><th>显存</th><th class="num">国内租用 ¥/时</th>
+        <th class="num">海外 $/时</th><th class="num">采购 万元/卡</th><th>备注</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="gpuNote"></p>
+  </section>
+
+  <section>
+    <h2>模型 API · 每百万 token</h2>
+    <p class="note" id="modelNote" style="margin-bottom:20px"></p>
+    <div class="vendors" id="vendors"></div>
+  </section>
+
+  <section>
+    <h2>今日行情线索</h2>
+    <p class="note" style="margin-bottom:14px">自媒体与行业媒体的近期标题，只作线索，具体报价以实际询价为准。</p>
+    <ul class="news" id="news"></ul>
+  </section>
+
+  <section>
+    <h2>数据来源</h2>
+    <div class="srcs" id="srcs"></div>
+  </section>
+</div>
+
+<script>
+const fmt = (r) => r ? `¥${r[0]}–${r[1]}` : '—';
+const fmtU = (r) => r ? `$${r[0]}–${r[1]}` : '—';
+const fmtB = (r) => r ? `${r[0]}–${r[1]}` : '询价';
+
+// 正文已由服务端直出：有内容就不再取数重画，没有（直出失败）才由前端渲染
+const SSR = document.querySelector('#gpuTable tbody').children.length > 0;
+if (!SSR) fetch('/daily/compute.json').then(r => r.json()).then(d => {
+  document.getElementById('stamp').textContent = '更新于 ' + d.updated;
+  document.getElementById('gpuNote').textContent = d.note || '';
+
+  const tb = document.querySelector('#gpuTable tbody');
+  tb.innerHTML = d.gpu.map(g => {
+    const isCN = /昇腾|寒武纪|摩尔线程/.test(g.model);
+    return `<tr>
+      <td><span class="model">${g.model}</span>${isCN ? '<span class="tag cn">国产</span>' : ''}</td>
+      <td class="vram">${g.vram}</td>
+      <td class="num">${fmt(g.rent_cny)}</td>
+      <td class="num">${fmtU(g.rent_usd)}</td>
+      <td class="num">${fmtB(g.buy_wan)}</td>
+      <td class="note" style="margin:0">${g.note}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('modelNote').textContent =
+    `共收录 ${d.models_total} 个付费模型的实时报价，以下按厂商列出主流型号。输入/输出价格单位：美元 · 每百万 token。`;
+
+  document.getElementById('vendors').innerHTML = Object.entries(d.models_grouped).map(([vendor, list]) => `
+    <div class="vendor">
+      <h3>${vendor}</h3>
+      <table>${list.map(m => `<tr>
+        <td title="${m.name}">${m.id.split('/').pop()}</td>
+        <td class="num">$${m.in_usd}</td>
+        <td class="num">$${m.out_usd}</td>
+      </tr>`).join('')}
+      <tr style="font-size:11px;color:var(--muted)"><td></td><td class="num">输入</td><td class="num">输出</td></tr>
+      </table>
+    </div>`).join('');
+
+  document.getElementById('news').innerHTML = d.news.map(n => `
+    <li><a href="https://cn.bing.com/search?q=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">${n.title}</a>
+    ${n.snippet ? `<div class="snip">${n.snippet}</div>` : ''}</li>`).join('');
+
+  document.getElementById('srcs').innerHTML = d.sources.map(s =>
+    `<span class="src">${s.name} · ${s.mode}</span>`).join('');
+}).catch(e => {
+  document.getElementById('stamp').textContent = '数据加载失败';
+  console.error(e);
+});
+</script>
+<script src='/track.js' defer></script>
+</body>
+</html>

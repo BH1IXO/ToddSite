@@ -88,18 +88,35 @@
 
 <script>
 let ALL = [];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+// 正文已由服务端直出：有内容时 JS 不再重画，只负责论文分组筛选；没有（直出失败）才整页由前端渲染
+const SSR = document.getElementById('papers').children.length > 0;
 
 function renderPapers(g) {
   const list = g === 'all' ? ALL : ALL.filter(p => p.group === g);
   document.getElementById('papers').innerHTML = list.map(p => `
     <div class="pt">
-      <div class="meta"><span class="grp">${p.group}</span><span class="dt">${p.date}</span></div>
-      <a href="${p.url}" target="_blank" rel="noopener">${p.title}</a>
-      ${p.summary ? `<div class="sm">${p.summary}</div>` : ''}
+      <div class="meta"><span class="grp">${esc(p.group)}</span><span class="dt">${esc(p.date)}</span></div>
+      <a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a>
+      ${p.summary ? `<div class="sm">${esc(p.summary)}</div>` : ''}
     </div>`).join('');
 }
 
+function bindFilter() {
+  document.getElementById('filter').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    document.querySelectorAll('#filter button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    renderPapers(b.dataset.g);
+  });
+}
+
 fetch('/daily/inference.json').then(r => r.json()).then(d => {
+  ALL = d.papers || [];
+  bindFilter();
+  if (SSR) return; // 已直出：只接上论文分组筛选，不重画
   document.getElementById('stamp').textContent = '更新于 ' + d.updated;
 
   document.getElementById('fw').innerHTML = d.frameworks.map(f => `
@@ -117,17 +134,8 @@ fetch('/daily/inference.json').then(r => r.json()).then(d => {
   document.getElementById('filter').innerHTML =
     `<button class="on" data-g="all">全部 ${ALL.length}</button>` +
     groups.map(g => `<button data-g="${g}">${g}</button>`).join('');
-  document.getElementById('filter').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    document.querySelectorAll('#filter button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    renderPapers(b.dataset.g);
-  });
   renderPapers('all');
 
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
   document.getElementById('news').innerHTML = (d.news || []).map(n => `
     <li><div class="meta"><span class="grp">${esc(n.source || '资讯')}</span><span class="dt">${esc(n.date || '')}</span></div>
     <a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a>
@@ -136,7 +144,7 @@ fetch('/daily/inference.json').then(r => r.json()).then(d => {
   document.getElementById('srcs').innerHTML = d.sources.map(s =>
     `<span class="src">${s.name} · ${s.mode}</span>`).join('');
 }).catch(e => {
-  document.getElementById('stamp').textContent = '数据加载失败';
+  if (!SSR) document.getElementById('stamp').textContent = '数据加载失败';
   console.error(e);
 });
 </script>
