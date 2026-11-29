@@ -1,0 +1,47 @@
+# aiucc.cn — 爬虫规则
+# AI 爬虫一律显式放行：GEO 的前提是被读到。
+# 这个站想让 AI 搜索引擎（ChatGPT、Perplexity、Claude、豆包、Kimi 等）能正常抓取并引用。
+
+User-agent: *
+Allow: /
+
+# 主流 AI 爬虫显式放行——有些站点会误拦，这里写清楚
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# 后台、接口、统计页不给爬
+Disallow: /admin
+Disallow: /api/
+Disallow: /stats
+
+Sitemap: https://aiucc.cn/sitemap.xml

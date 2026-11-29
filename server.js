@@ -573,10 +573,25 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'not found' });
 }
 
+const PAGES = require('./lib/pages'), SITEMAP = require('./lib/sitemap'), GEO = require('./lib/geo');
 http.createServer(async (req, res) => {
   try {
     let url = decodeURIComponent(req.url.split('?')[0]);
+    // GEO 自检：需要后台登录；默认审本机，?target=live 审正式地址
+    if (url === '/api/admin/geo-audit' && req.method === 'GET') {
+      if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+      const r = await GEO.run(ROOT, PORT, new URL(req.url, 'http://x').searchParams.get('target'));
+      return send(res, r.status, r.body);
+    }
     if (url.startsWith('/api/')) return await api(req, res, url);
+    // 动态 sitemap：每次请求都从真实路由和已发布文章现生成
+    if (url === '/sitemap.xml') return send(res, 200, SITEMAP.sitemapXml(ROOT), 'application/xml; charset=utf-8');
+    // 前台页面：把正文和 meta 直出到 HTML；渲染失败返回 null，继续走下面的静态文件
+    const pg = PAGES.render(ROOT, url);
+    if (pg) {
+      res.writeHead(pg.status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(pg.html);
+    }
     if (url === '/') url = '/index.html';
     if (url === '/admin') url = '/admin.html';
     if (url === '/admin/kb') url = '/kb.html';
