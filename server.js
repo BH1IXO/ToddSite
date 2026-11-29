@@ -64,18 +64,36 @@ const TP = String(process.env.TRUST_PROXY || '').trim();
 const PROXY_HOPS = !TP || TP === '0' || TP.toLowerCase() === 'false' ? 0 : (parseInt(TP, 10) > 0 ? parseInt(TP, 10) : 1);
 const normIp = s => String(s || '').trim().replace(/^::ffff:/, '').slice(0, 64);
 let warnedProxy = false;
+const isLoopback = s => /^(127\.|::1$|$)/.test(String(s || '').trim().replace(/^::ffff:/, ''));
 function clientIp(req) {
   const sock = normIp(req.socket.remoteAddress);
   const xff = String(req.headers['x-forwarded-for'] || '');
-  if (!PROXY_HOPS) {
-    if (xff && !warnedProxy && /^(127\.|::1$)/.test(sock)) { // 本机 nginx 转发过来却没开 TRUST_PROXY：所有人都是 127.0.0.1，一个人输错就锁住所有人
-      warnedProxy = true;
-      console.warn('[auth] 请求经本机反代转发（带 X-Forwarded-For）但没设置 TRUST_PROXY，所有访客 IP 都会记成 ' + sock + '，登录锁定会波及所有人。请设置 TRUST_PROXY=1');
-    }
-    return sock;
+  const xri = normIp(req.headers['x-real-ip']);
+  // 情况一：显式配置了 TRUST_PROXY —— 按配置的跳数取
+  if (PROXY_HOPS) {
+    const parts = xff.split(',').map(s => s.trim()).filter(Boolean);
+    return parts.length >= PROXY_HOPS ? normIp(parts[parts.length - PROXY_HOPS]) : sock;
   }
-  const parts = xff.split(',').map(s => s.trim()).filter(Boolean);
-  return parts.length >= PROXY_HOPS ? normIp(parts[parts.length - PROXY_HOPS]) : sock;
+  // 情况二：没配，但请求来自本机回环（nginx / Caddy 在同一台机器上反代）——
+  // 这种情况下 sock 恒为 127.0.0.1，不信任转发头就等于全站只有一个人。
+  // 只信任 loopback 来源，公网直连进来的 XFF 一律不理，避免伪造。
+  if (isLoopback(sock) && (xff || xri)) {
+    if (!warnedProxy) {
+      warnedProxy = true;
+      console.warn('[ip] 检测到本机反代转发（loopback + 转发头），已自动信任。建议显式设置 TRUST_PROXY=1');
+    }
+    // X-Real-IP 优先：nginx 惯例是用它覆盖成真实客户端；
+    // XFF 取最后一段——那是离我们最近的那层代理追加的，前面的段客户端可随意伪造。
+    if (xri && !isLoopback(xri)) return xri;
+    const parts = xff.split(',').map(s => s.trim()).filter(Boolean);
+    const candidate = normIp(parts.length ? parts[parts.length - 1] : '');
+    if (candidate && !isLoopback(candidate)) return candidate;
+  }
+  if (xff && !warnedProxy && isLoopback(sock)) { // 本机反代但转发头里没有可用地址
+    warnedProxy = true;
+    console.warn('[ip] 请求经本机反代转发但取不到真实 IP，访客会被记成 ' + sock);
+  }
+  return sock;
 }
 function chatLimit(ip) {
   const now = Date.now(), day = new Date().toISOString().slice(0, 10);
