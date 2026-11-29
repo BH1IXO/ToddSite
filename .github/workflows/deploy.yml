@@ -10,14 +10,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 组名从 deploy 换成 deploy-v2：旧组被 2026-11-29 一次卡死的 SSH 步骤占住，PAT 又取消不了它。
 concurrency:
-  group: deploy
+  group: deploy-v2
   cancel-in-progress: false
 
 jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    # 默认 360 分钟太长，SSH 卡住会把后面的部署全堵死
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +30,7 @@ jobs:
         run: tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -czf /tmp/site.tgz .
 
       - name: Upload and restart over SSH
+        timeout-minutes: 10
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           HOST: ${{ secrets.SERVER_HOST }}
@@ -38,11 +42,11 @@ jobs:
           OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
           ok=0
           for i in 1 2 3; do
-            if scp $OPTS /tmp/site.tgz "$SSH_USER@$HOST:/tmp/site.tgz"; then ok=1; break; fi
+            if timeout 120 scp $OPTS /tmp/site.tgz "$SSH_USER@$HOST:/tmp/site.tgz"; then ok=1; break; fi
             echo "scp attempt $i failed"; sleep 5
           done
           [ "$ok" = 1 ]
-          ssh $OPTS "$SSH_USER@$HOST" 'bash -s' <<'REMOTE'
+          timeout 300 ssh $OPTS "$SSH_USER@$HOST" 'bash -s' <<'REMOTE'
           set -eu
           APP=/home/admin/ToddSite
           cd "$APP"
@@ -52,9 +56,9 @@ jobs:
           tar xzf /tmp/site.tgz -C "$APP"
           rm -f /tmp/site.tgz
           mkdir -p data/users
-          pm2 restart toddsite </dev/null
+          timeout 60 pm2 restart toddsite </dev/null
           sleep 3
-          curl -fsS http://127.0.0.1:3000/api/site > /dev/null
-          curl -fsS "http://127.0.0.1:3000/api/chat/history?uid=none" | grep -q '"messages"'
+          curl -fsS -m 10 http://127.0.0.1:3000/api/site > /dev/null
+          curl -fsS -m 10 "http://127.0.0.1:3000/api/chat/history?uid=none" | grep -q '"messages"'
           echo deployed
           REMOTE
