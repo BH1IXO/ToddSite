@@ -208,12 +208,242 @@
  ],
  "news": [
   {
-   "title": "vLLM 本地部署大模型完全指南：性能提升23倍的实战教程 ...",
-   "snippet": "2025年9月13日 · 本文详细介绍了使用vLLM在本地部署高性能大语言模型的全流程，涵盖环境准备、项目初始化、模型下载与管理、 …"
+   "title": "Show HN: Ramgod – Run MoE LLMs bigger than RAM on an 8GB Mac, 3-5x llama.cpp",
+   "date": "2026-11-29",
+   "source": "Hacker News",
+   "url": "https://github.com/Ri4dH/ramgod",
+   "points": 3
   },
   {
-   "title": "大模型推理框架vLLM原理详解！ - 知乎",
-   "snippet": "2025年9月22日 · vLLM 引入了 Continuous Batching，允许 不同的请求同时在一个 batch 中运行： 已在 decode 阶段的老请求，和刚 …"
+   "title": "Show HN: Getting 101 tok/s from Inkling 2 Mini in vLLM on one GB10",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://runtimenotes.com/blog/getting-101-tok-s-from-inkling-2-mini-in-vllm-on-one-gb10/",
+   "points": 60
+  },
+  {
+   "title": "Show HN: A 52 KB WebAssembly engine that runs Qwen3.5-2B in a browser tab",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://tesseracted.com/experiments-llm-os/",
+   "points": 30
+  },
+  {
+   "title": "54% faster LLM token generation by removing the Linux OS and llama.cpp",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://twitter.com/superalesha/status/2125682626056839259",
+   "points": 14
+  },
+  {
+   "title": "Llm.asm – Pure x86-64 Assembly for LLM Inference and Training",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://github.com/alesha-pro/llm.asm",
+   "points": 6
+  },
+  {
+   "title": "Sandboxed AI models talk via GPU rounding errors on shared vLLM servers",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/sandboxed-ai-models-secretly-talk-via-gpu-rounding-errors-on-shared-vllm-servers-with-no-network-or-shared-files-colluding-watchdog-let-all-354-attacks-slip-through",
+   "points": 3
+  },
+  {
+   "title": "Estimating LLM decode speed and the price of a token per second",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://wanabai.com/build-finder/paper.html",
+   "points": 2
+  },
+  {
+   "title": "Show HN: CostPerToken – Rank LLM API providers by your monthly bill",
+   "date": "2026-11-28",
+   "source": "Hacker News",
+   "url": "https://costpertoken.vercel.app",
+   "points": 2
+  },
+  {
+   "title": "刚刚，8192张昇腾训出285B大模型！权重开源，32页训练手册全公开",
+   "date": "2026-11-28",
+   "source": "量子位",
+   "url": "https://www.qbitai.com/2026/11/513535.html",
+   "snippet": "国产芯片训千亿大模型，终于有人把施工图纸摊开了"
+  },
+  {
+   "title": "Netflix将GPU可靠性视为分布式系统的问题",
+   "date": "2026-11-28",
+   "source": "InfoQ",
+   "url": "https://www.infoq.cn/article/PdhfyXFhNVWNK5055l2H",
+   "snippet": "点击查看原文>"
+  },
+  {
+   "title": "谷歌发布新一代 TPU，开发者：真正重要的不是芯片",
+   "date": "2026-11-28",
+   "source": "InfoQ",
+   "url": "https://www.infoq.cn/article/MrxlyksI1KxvEKLuCg5P",
+   "snippet": "点击查看原文>"
+  },
+  {
+   "title": "全国首批首家！商汤大装置获Token工厂智算能力最高评级",
+   "date": "2026-11-27",
+   "source": "量子位",
+   "url": "https://www.qbitai.com/2026/11/513346.html",
+   "snippet": "商汤大装置Token工厂获得中国信通院Token工厂智算能力评估“全栈服务型·领先级”评级认证"
+  },
+  {
+   "title": "给 AI 编码智能体装上知识库，反而更费 Token？JioHotstar 测完六种方案，文件搜索依然能打",
+   "date": "2026-11-27",
+   "source": "InfoQ",
+   "url": "https://www.infoq.cn/article/Ql4GGMIEqA3bI2W2lh7h",
+   "snippet": "点击查看原文>"
+  },
+  {
+   "title": "DoorDash利用AI智能体将生鲜杂货复购延迟从16秒降至2秒",
+   "date": "2026-11-27",
+   "source": "InfoQ",
+   "url": "https://www.infoq.cn/article/2uDBVKjk3kJXRb6CqQfu",
+   "snippet": "点击查看原文>"
+  },
+  {
+   "title": "KORA: Determining whether LLM inference is necessary before invoking it",
+   "date": "2026-11-26",
+   "source": "Hacker News",
+   "url": "https://arxiv.org/abs/2610.35869",
+   "points": 2
+  },
+  {
+   "title": "FastPath Agentic Recipe: 50% more agents at equal P90 interactivity on SGLang",
+   "date": "2026-11-25",
+   "source": "Hacker News",
+   "url": "https://fastpathlabs.ai/blog/fastpath-agentic-recipe",
+   "points": 5
+  },
+  {
+   "title": "Towards Fair Resource Sharing in Agentic LLM Serving",
+   "date": "2026-11-25",
+   "source": "Hacker News",
+   "url": "https://arxiv.org/abs/2611.23558",
+   "points": 2
+  },
+  {
+   "title": "PipeAxes: Decoupling Compute and Communication Granularities for Pipeline-Parallel LLM Serving",
+   "date": "2026-11-25",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.34615v1",
+   "snippet": "Pipeline parallelism can serve long-context language models on PCIe servers and across heterogeneous GPU clusters. Existing engines split prefill into token chu"
+  },
+  {
+   "title": "Asymmetric Speculative Decoding: Unlocking In-Context Learning in Draft Models",
+   "date": "2026-11-25",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.34010v1",
+   "snippet": "Speculative decoding addresses Large Language Model (LLM) inference latency by first drafting and then verifying in parallel. Yet practical speedups fall far sh"
+  },
+  {
+   "title": "Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic",
+   "date": "2026-11-24",
+   "source": "Hacker News",
+   "url": "https://nathan.rs/posts/detllm/",
+   "points": 2
+  },
+  {
+   "title": "RankCast: Phase-Aware Rank Balancing in MoE Serving",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.33542v1",
+   "snippet": "Modern large language model (LLM) inference increasingly adopts disaggregated architectures that separate Prefill (P) and Decode (D) phases. Meanwhile, Expert P"
+  },
+  {
+   "title": "Estimating GPU Roofline Arithmetic Intensity with Off-the-Shelf LLMs and Compiler Artifacts",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32975v1",
+   "snippet": "GPU developers use profiling to understand computation and data movement, but access to target hardware can delay optimization. We investigate whether off-the-s"
+  },
+  {
+   "title": "Scalable Placement for Disaggregated LLM Serving on Heterogeneous Edge Fleets",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32881v1",
+   "snippet": "Serving large language models (LLMs) at the edge is increasingly desirable for privacy-sensitive applications and scenarios that require data to remain on local"
+  },
+  {
+   "title": "ModelLess: A Serverless System for Multi-Tier LLM Inference on Shared GPUs",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32634v1",
+   "snippet": "LLM inference platforms sell online, asynchronous, batch and rollout products on GPUs provisioned per product, so a service's cards sit idle between bursts whil"
+  },
+  {
+   "title": "Breaking Routing And Inter-device Dependencies in Mixture-of-Experts",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32572v1",
+   "snippet": "As Mixture-of-Experts (MoE) models scale, Expert Parallelism (EP) becomes increasingly important for distributing experts across devices. However, the resulting"
+  },
+  {
+   "title": "RePrism: Joint Request and Representation Scheduling for LLM Agent Serving",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32545v1",
+   "snippet": "Agentic workflows often invoke large language models multiple times. When the dependencies are visible to the serving system, it can use them to schedule reques"
+  },
+  {
+   "title": "Joule is FLOP: Optimizing Tensor-Core Kernels Beyond Latency Hiding at the GPU Power Wall",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32440v1",
+   "snippet": "For a tensor-core kernel whose average board power stays near the GPU's power cap, runtime is approximately the energy consumed per call divided by that cap. Da"
+  },
+  {
+   "title": "Norn: Context-Length-Aware Optimization of Weight and KV Cache Placement for Offloaded LLM Inference",
+   "date": "2026-11-24",
+   "source": "arXiv cs.DC",
+   "url": "http://arxiv.org/abs/2611.32295v1",
+   "snippet": "Offloading model weights and the key-value (KV) cache to host memory enables large language models (LLMs) to run on a single memory-constrained GPU. As the KV c"
+  },
+  {
+   "title": "Automated K8s hill-climbing harness and tuning vLLM and SGLang on a single A100",
+   "date": "2026-11-22",
+   "source": "Hacker News",
+   "url": "https://github.com/johnsonshi/a100-inference-hillclimb",
+   "points": 3
+  },
+  {
+   "title": "Hill-climbing vLLM and SGLang configs on a single A100",
+   "date": "2026-11-22",
+   "source": "Hacker News",
+   "url": "https://twitter.com/johnsonshi86/status/2124250717963932121",
+   "points": 2
+  },
+  {
+   "title": "From Closed to Open-Weight LLMs: Choosing the Inference Stack for Voice AI",
+   "date": "2026-11-19",
+   "source": "Hacker News",
+   "url": "https://github.com/KmiQ/articles/blob/main/choosing-the-inference-stack-for-voice-ai.md",
+   "points": 2
+  },
+  {
+   "title": "Show HN: TrnRT – An open-source LLM inference engine for AWS Trainium",
+   "date": "2026-11-18",
+   "source": "Hacker News",
+   "url": "https://github.com/RunanywhereAI/trnrt",
+   "points": 54
+  },
+  {
+   "title": "The efficient frontier of LLM inference",
+   "date": "2026-11-16",
+   "source": "Hacker News",
+   "url": "https://www.baseten.co/blog/the-efficient-frontier-of-llm-inference/#quantization",
+   "points": 13
+  },
+  {
+   "title": "Llama.cpp v1.0 on an RTX 3090: up to 55% faster with speculative decoding",
+   "date": "2026-11-15",
+   "source": "Hacker News",
+   "url": "https://homebrewserver.club/llama-cpp-v1.html",
+   "points": 2
   }
  ],
  "sources": [
@@ -228,9 +458,20 @@
    "mode": "全自动·每日"
   },
   {
-   "name": "Bing CN 深度文章",
-   "url": "https://cn.bing.com",
+   "name": "Hacker News (Algolia)",
+   "url": "https://hn.algolia.com/api/v1/search_by_date",
+   "mode": "全自动·每日"
+  },
+  {
+   "name": "量子位 RSS",
+   "url": "https://www.qbitai.com/feed",
+   "mode": "全自动·每日"
+  },
+  {
+   "name": "InfoQ 中文站 RSS",
+   "url": "https://www.infoq.cn/feed",
    "mode": "全自动·每日"
   }
- ]
+ ],
+ "news_updated": "2026-11-29 00:23"
 }
