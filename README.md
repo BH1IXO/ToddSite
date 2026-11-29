@@ -26,6 +26,12 @@
 
 后台“文章管理”可新建、编辑、存草稿、删除，正文空行分段，`#` 开头的行是小标题。每篇文章网址是 `/post/ID`。
 
+**分享**：文章底部有“复制链接”（复制后提示“已复制”）、微博、X 三个按钮；支持系统分享面板的触屏设备（多为手机）点微博或 X 时优先调起系统分享面板，用户取消则不再回退。分享区由服务端直出（`lib/share.js`），按钮是真实链接，没有 JS 也能点。
+
+**分享卡片**：每篇已发布文章都有一张 1200x630 的黑白极简卡片（标题、日期、分类），地址 `/og/post/ID.png`，由服务端按文章实时渲染（`lib/card.js`），没有配图的文章也有，后台新发的文章自动有。文章页的 `og:image`、`twitter:image` 和 JSON-LD 的 `image` 都指向它，地址带内容哈希 `?v=`，改标题或日期后社交平台会重新抓取；渲染失败时退回全站默认图 `/og-image.png`。
+
+卡片不依赖系统字体和图像库：`lib/card-raster.js` 自己做抗锯齿光栅化和 PNG 编码，字形来自 `lib/card-fonts/*.bin.gz`（Noto Sans SC、Geist、Geist Mono，均为 OFL 协议，许可证在同目录）。要换字体或补字符：用 fontTools 运行 `python3 -I scripts/build-card-font.py 字符表.txt lib/card-fonts noto=NotoSansSC.ttf@500@all geist=Geist-600.ttf@@latin geistmono=GeistMono-500.ttf@@latin`，字符表里没有的汉字在卡片上会留空。测试：`node test/card.test.js`。
+
 ## 分身对话
 
 - 回答前先从知识库检索与问题最相关的几段资料拼进提示词，不再整份倒给模型；知识库为空时自动用网站已公开内容初始化。

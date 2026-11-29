@@ -579,7 +579,7 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'not found' });
 }
 
-const PAGES = require('./lib/pages'), SITEMAP = require('./lib/sitemap'), GEO = require('./lib/geo');
+const PAGES = require('./lib/pages'), SITEMAP = require('./lib/sitemap'), GEO = require('./lib/geo'), CARD = require('./lib/card');
 http.createServer(async (req, res) => {
   try {
     let url = decodeURIComponent(req.url.split('?')[0]);
@@ -592,6 +592,9 @@ http.createServer(async (req, res) => {
     if (url.startsWith('/api/')) return await api(req, res, url);
     // 动态 sitemap：每次请求都从真实路由和已发布文章现生成
     if (url === '/sitemap.xml') return send(res, 200, SITEMAP.sitemapXml(ROOT), 'application/xml; charset=utf-8');
+    // 每篇文章的分享卡片：/og/post/ID.png，服务端实时渲染，渲染失败退回全站默认图
+    const ogm = url.match(/^\/og\/post\/([a-z0-9][a-z0-9-]{0,63})\.png$/);
+    if (ogm) { const r = CARD.serve(ROOT, ogm[1]); return send(res, r.status, r.body, r.type, { 'Cache-Control': r.cache }); }
     // 前台页面：把正文和 meta 直出到 HTML；渲染失败返回 null，继续走下面的静态文件
     const pg = PAGES.render(ROOT, url);
     if (pg) {
