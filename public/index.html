@@ -130,6 +130,14 @@ section#about{padding-top:22px;padding-bottom:24px}
 .contact-list .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute)}
 .contact-list .v{font-size:15px;overflow-wrap:anywhere}
 .contact-list a{text-underline-offset:3px}
+.soc{margin-top:0;border-top:1px solid var(--line);padding-top:18px}
+.soc-h{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.soc-h b{color:inherit;font-weight:600;font-size:17px;letter-spacing:.02em;color:var(--ink,inherit)}
+.soc-row{display:flex;flex-wrap:wrap;gap:8px}
+.soc-row a,.soc-row>span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;line-height:1;color:var(--mute);text-decoration:none;transition:border-color .15s,color .15s}
+.soc-row a:hover{border-color:var(--accent,var(--ink));color:var(--ink,inherit)}
+.soc-row img{display:block;width:16px;height:16px;opacity:.72;flex:none}
+.soc-row a:hover img{opacity:1}
 footer{border-top:1px solid var(--line);padding-top:22px;padding-bottom:40px;font-family:var(--mono);font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-underline-offset:3px}
 @media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
@@ -254,15 +262,22 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     if(c.email)rows.push(['邮箱',esc(c.email)]);
     if(c.wechat)rows.push(['微信',esc(c.wechat)]);
     (c.github||[]).forEach(function(u){var x=safeUrl(u);if(x)rows.push(['GitHub','<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer">'+esc(x.replace(/^https?:\/\/(www\.)?/,''))+'</a>'])});
+    // 社交账号：全平台同名，账号只写一次，平台用 logo 标签排开；有链接的做成可点
+    var socIcon={'小红书':'xiaohongshu','抖音':'douyin','B 站':'bilibili','B站':'bilibili','视频号':'channels'};
+    var handle=(so.map(function(s){return String(s.handle||'').trim()}).filter(Boolean)[0])||'';
     var socialRows=so.map(function(s){
-      var x=safeUrl(s.url);
-      var v=esc(s.name)+' · '+esc(s.handle||'');
-      return '<li><span class="k">'+esc(s.name)+'</span><span class="v">'+(x?'<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer">'+esc(s.handle||x)+'</a>':esc(s.handle||'—'))+'</span></li>';
+      var x=safeUrl(s.url),nm=String(s.name||'').trim(),ic=socIcon[nm]||'';
+      var img=ic?'<img src="/soc/'+ic+'.svg" alt="" width="16" height="16" aria-hidden="true">':'';
+      var ink=img+'<span>'+esc(nm)+'</span>';
+      var tt=esc(nm+' · '+(s.handle||handle));
+      return x?'<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer" title="'+tt+'">'+ink+'</a>'
+              :'<span title="'+tt+'（同名搜）">'+ink+'</span>';
     }).join('');
+    var socBlock=socialRows?('<div class="soc"><p class="soc-h">全平台同名 <b>'+esc(handle||'—')+'</b></p><div class="soc-row">'+socialRows+'</div></div>'):'';
     $('contact-box').innerHTML='<div class="head"><div><p class="kicker">Contact</p><h2>跟我聊聊</h2></div><p class="lead">'+esc(c.note)+'</p></div>'
       +'<p style="margin:0 0 28px"><a class="btn solid" href="/chat">去和我的 AI 分身聊聊 →</a></p>'
       +(rows.length?'<ul class="contact-list">'+rows.map(function(r){return '<li><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></li>'}).join('')+'</ul>':'')
-      +(socialRows?'<ul class="contact-list" style="margin-top:0;border-top:none">'+socialRows+'</ul>':'');
+      +socBlock;
     $('foot').textContent='© '+new Date().getFullYear()+' '+((d.profile&&d.profile.name)||'');
   }
 
