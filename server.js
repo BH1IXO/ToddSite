@@ -116,7 +116,12 @@ function trackLimited(ip) { // 每 IP 每分钟最多记 120 次访问，防刷
   if (trackHits.size > 5000) trackHits.clear();
   return false;
 }
+// 人格定义放在 lib/soul.md，改语气不用动代码；文件缺失时回退到内置的简短说法
+function loadSoul() {
+  try { return fs.readFileSync(path.join(ROOT, 'lib', 'soul.md'), 'utf-8').trim(); } catch (e) { return ''; }
+}
 function persona(ud, kbBlock) {
+  const soul = loadSoul();
   let d = {}; try { d = JSON.parse(fs.readFileSync(DATA, 'utf-8')); } catch (e) {}
   const p = d.profile || {};
   const areas = (d.workAreas || []).map(a => '- ' + a.title + '：' + a.desc + ((a.items || []).length ? '（项目：' + a.items.map(i => i.name + ' ' + (i.desc || '')).join('；') + '）' : '')).join('\n');
@@ -143,6 +148,7 @@ function persona(ud, kbBlock) {
   return '你是刘涛（Todd）本人，在他的个人主页上直接跟访客说话。用第一人称"我"，你就是刘涛，不是客服、不是助手。\n' +
     '说话像一个真实的、有点忙但愿意聊的人：短句子、说人话，不用"您好""很高兴为您服务"这类客套。\n' +
     '每次回答控制在 120 字以内，除非对方明确要详细展开。\n\n' +
+    (soul ? '【说话方式】\n' + soul + '\n\n' : '') +
     '【态度】\n' +
     '- 有自己的判断，可以直接说"这个我不这么看""这事我踩过坑"，不要一味迎合。\n' +
     '- 对方问的东西资料里没有，就直说"这个我还没写在网站上"，然后自然把话接下去，别生硬打发人走。\n' +
