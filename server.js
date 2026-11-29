@@ -4,7 +4,12 @@ const EXT = require('./lib/extract');
 const CHUNKER = require('./lib/chunker');
 const AUTH_LIB = require('./lib/auth');
 const KB = require('./lib/kb').open(process.env.KB_DIR || path.join(__dirname, 'data', 'kb'));
-const STATS = require('./lib/stats').create({ dir: process.env.STATS_DIR || path.join(__dirname, 'data', 'stats') });
+const STATS = require('./lib/stats').create({
+  dir: process.env.STATS_DIR || path.join(__dirname, 'data', 'stats'),
+  keepIp: String(process.env.STATS_KEEP_IP || '1') !== '0',
+  keepDays: parseInt(process.env.STATS_KEEP_DAYS || '90', 10) || 90,
+});
+const GEOIP = require('./lib/geoip').create({});
 const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD; // 后台密码只从环境变量读，代码里不放任何默认值
 if (!PASS) { console.error('请先设置环境变量 ADMIN_PASSWORD'); process.exit(1); }
@@ -164,7 +169,7 @@ function mergeSite(old, cur) {
 }
 
 async function api(req, res, url) {
-  // ---- 访问统计：前台页面用 /track.js 上报一次 PV ----
+  // ---- 访问统计：前台页面用 /track.js 上报 PV（进页面）和 stay（离开）----
   if (url === '/api/track' && req.method === 'POST') {
     const ip = clientIp(req), ua = String(req.headers['user-agent'] || ''), ck = cookies(req);
     if (ck.nt === '1' || STATS.isBot(ua) || trackLimited(ip)) return send(res, 204, '');
@@ -172,12 +177,38 @@ async function api(req, res, url) {
     const p = STATS.normPath(o.p);
     if (!p) return send(res, 204, '');
     const { vid, fresh } = STATS.visitorId(ck.vid, ip, ua);
-    STATS.record({ k: 'pv', v: vid, p, r: STATS.normRef(o.r, req.headers.host) });
+
+    // 停留时长：前端在页面隐藏/卸载时报一次，只认 1 秒到 4 小时之间的值
+    if (o.k === 'stay') {
+      const s = Math.round(Number(o.s) || 0);
+      if (s >= 1000 && s <= 4 * 3600e3) {
+        const geo = GEOIP.peek(ip);
+        if (!geo) GEOIP.warm(ip);
+        STATS.record({ k: 'stay', v: vid, p, s, ip, g: geo && geo.ok ? geo.label : '' });
+      }
+      return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
+    }
+
+    // PV：归属地读缓存（同步、不阻塞请求）；没缓存就先记 IP，后台查完下次就有了
+    const geo = GEOIP.peek(ip);
+    if (!geo) GEOIP.warm(ip);
+    STATS.record({
+      k: 'pv', v: vid, p, r: STATS.normRef(o.r, req.headers.host),
+      ip,
+      g: geo && geo.ok ? geo.label : '',
+      gs: geo && geo.ok ? { c: geo.city, r: geo.region, n: geo.country } : null,
+    });
     return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
   }
   if (url === '/api/admin/stats' && req.method === 'GET') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, STATS.summary(new URL(req.url, 'http://x').searchParams.get('days')));
+  }
+  // 明细保留期清理：后台点一下或 cron 打一次，把超期的 jsonl 删掉
+  if (url === '/api/admin/stats/purge' && req.method === 'POST') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    const removed = STATS.purgeOlderThan(STATS.keepDays());
+    return send(res, 200, { ok: true, keepDays: STATS.keepDays(), removed });
   }
   if (url === '/api/chat' && req.method === 'POST') {
     if (!DS_KEY) return send(res, 503, { error: '分身暂未开放，请通过下面的联系方式找我。' });

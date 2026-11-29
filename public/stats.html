@@ -107,6 +107,21 @@ th{color:var(--mute);font-weight:500}
       <h2>在哪个页面和分身聊天 <span class='mute'>右侧为聊天访客数 / 消息数</span></h2>
       <div class='rank' id='rk-chat'></div>
     </div>
+    <div class='card'>
+      <h2>访客来自哪里 <span class='mute'>按访客数排序，城市由 IP 归属地解析，解析不到归到「未知」</span></h2>
+      <div class='rank' id='rk-cities'></div>
+    </div>
+    <div class='card'>
+      <h2>停留时长 <span class='mute' id='stay-sum'></span></h2>
+      <div class='tiles' id='stay-tiles' style='margin-bottom:14px'></div>
+      <h2 style='font-size:.9rem;margin-bottom:6px'>分布</h2>
+      <div class='rank' id='rk-stay'></div>
+      <p class='mute' style='font-size:.8rem;margin:10px 0 0'>只统计页面可见期间的时长，切到后台或锁屏不计；少于 2 秒的误点不进统计。中位数比平均数更可信——有人开着标签页去吃饭会把平均数拉高。</p>
+    </div>
+    <div class='card'>
+      <h2>访客 IP 明细 <span class='mute' id='ip-note'></span></h2>
+      <details class='tbl' id='ip-box'><summary>展开查看（最多 100 条，按访问次数排序）</summary><div class='scroll' id='ip-tbl'></div></details>
+    </div>
   </div>
   <p id='msg' class='err'></p>
 </div>
@@ -306,6 +321,76 @@ th{color:var(--mute);font-weight:500}
     rank($('rk-pages'),d.pages,'p','var(--s1)');
     rank($('rk-refs'),d.refs,'r','var(--s3)');
     rank($('rk-chat'),d.chatFrom,'p','var(--s2)');
+    rank($('rk-cities'),d.cities,'c','var(--s4)');
+    stayPanel(d.stay||{});
+    ipTable(d.ips||[],d.privacy||{});
+  }
+
+  // 停留时长：中位数/平均/样本数三个大数字 + 分布条
+  function stayPanel(st){
+    var host=$('stay-tiles');host.innerHTML='';
+    var med=st.median||0,avg=st.avg||0,n=st.n||0;
+    var items=[
+      {lb:'停留中位数',val:dur(med),sub:'一半人比这久，一半比这短',c:'var(--s4)'},
+      {lb:'平均停留',val:dur(avg),sub:'容易被极值拉高',c:'var(--s4)'},
+      {lb:'有效样本',val:fmt(n),sub:'次离开上报',c:'var(--s3)'}
+    ];
+    items.forEach(function(it){
+      var t=el('div','tile');
+      var lb=el('div','lb');var dot=el('span','dot');dot.style.background=it.c;
+      lb.appendChild(dot);lb.appendChild(document.createTextNode(it.lb));
+      t.appendChild(lb);t.appendChild(el('div','val',it.val));t.appendChild(el('div','sub',it.sub));
+      host.appendChild(t);
+    });
+    $('stay-sum').textContent = n? '' : '还没有数据（页面离开时才会报一次）';
+    var host2=$('rk-stay');host2.innerHTML='';
+    var bs=st.buckets||[];
+    if(!bs.length){host2.appendChild(el('div','empty','还没有停留数据'));return}
+    var max=Math.max.apply(null,bs.map(function(x){return x.n||0}))||1;
+    bs.forEach(function(x){
+      var row=el('div','rk');
+      row.appendChild(el('div','nm',x.b));
+      row.appendChild(el('div','fg',fmt(x.n)+' 次'));
+      var bar=el('div','bar');var fill=el('i');
+      fill.style.width=Math.max(2,((x.n||0)/max*100))+'%';
+      fill.style.background='var(--s4)';
+      bar.appendChild(fill);row.appendChild(bar);
+      host2.appendChild(row);
+    });
+  }
+
+  // IP 明细表
+  function ipTable(list,privacy){
+    var host=$('ip-tbl');host.innerHTML='';
+    $('ip-note').textContent = (privacy.keepIp===false)
+      ? '（当前未记录 IP）'
+      : ('（保留 '+(privacy.keepDays||90)+' 天，到期自动删除）');
+    if(!list.length){host.appendChild(el('div','empty','还没有访客 IP 记录'));return}
+    var h='<table><thead><tr><th>IP</th><th>归属地</th><th>访问</th><th>访客</th><th>停留中位数</th><th>最后来访</th></tr></thead><tbody>';
+    list.forEach(function(x){
+      h+='<tr><td>'+esc(x.ip)+'</td><td>'+esc(x.g||'—')+'</td>'
+        +'<td>'+fmt(x.n)+'</td><td>'+fmt(x.uv)+'</td>'
+        +'<td>'+(x.stay?dur(x.stay):'—')+'</td>'
+        +'<td>'+esc(tsShort(x.last))+'</td></tr>';
+    });
+    host.innerHTML=h+'</tbody></table>';
+  }
+
+  // 毫秒 -> 人话
+  function dur(ms){
+    ms=Math.round(ms||0);
+    if(ms<=0)return '—';
+    if(ms<1000)return ms+' 毫秒';
+    var s=ms/1000;
+    if(s<60)return s.toFixed(s<10?1:0)+' 秒';
+    var m=s/60;
+    if(m<60)return m.toFixed(m<10?1:0)+' 分钟';
+    return (m/60).toFixed(1)+' 小时';
+  }
+  function tsShort(t){
+    if(!t)return '—';
+    var d=new Date(t),p=function(n){return n<10?'0'+n:''+n};
+    return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
   }
 
   function filters(){
