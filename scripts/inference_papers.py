@@ -99,16 +99,24 @@ def clean(s):
     return ' '.join((s or '').split())
 
 
-def short_abs(s, limit=210):
-    """摘要压到一句话以内：优先在句号处截断"""
+def short_abs(s, limit=200):
+    """摘要压到一句话以内：优先在句末断开，退而求其次在空格处断开，绝不切半个单词"""
     s = clean(s)
     if len(s) <= limit:
         return s
-    cut = s[:limit]
-    m = re.search(r'[.;]\s', cut[::-1])
-    if m and len(cut) - m.start() > limit * 0.55:
-        return cut[:len(cut) - m.start()]
-    return cut.rstrip() + '…'
+    head = s[:limit]
+    # 1) 优先在句号/分号处断开（且不能砍掉太多内容）
+    best = -1
+    for m in re.finditer(r'[.;]\s', head):
+        if m.start() >= limit * 0.55:
+            best = m.start()
+    if best > 0:
+        return head[:best].rstrip() + '…'
+    # 2) 退到最后一个完整单词
+    sp = head.rfind(' ')
+    if sp > limit * 0.5:
+        return head[:sp].rstrip() + '…'
+    return head.rstrip() + '…'
 
 
 def fetch(cat, days, max_scan=200):

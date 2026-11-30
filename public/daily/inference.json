@@ -1,139 +1,139 @@
 {
- "updated": "2026-11-30 09:40",
- "updated_iso": "2026-11-30T09:40:37.724371+08:00",
+ "updated": "2026-11-30 09:44",
+ "updated_iso": "2026-11-30T09:44:09.072343+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
    "title": "Asymmetric Speculative Decoding: Unlocking In-Context Learning in Draft Models",
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.34010v1",
-   "summary": "Speculative decoding addresses Large Language Model (LLM) inference latency by first drafting and then verifying in parallel. Yet practical speedups fall far short of theoretical bounds, especially on reasoning…"
+   "summary": "Speculative decoding addresses Large Language Model (LLM) inference latency by first drafting and then verifying in parallel…"
   },
   {
    "group": "KV cache / 投机解码",
    "title": "Speculative Decoding Is Less Speculative Than You Think",
    "date": "2026-11-20",
    "url": "https://arxiv.org/abs/2611.27891v1",
-   "summary": "Speculative decoding accelerates language-model inference by preparing candidate continuations before the target model generates them. Its efficiency depends on how well limited drafting computation anticipates…"
+   "summary": "Speculative decoding accelerates language-model inference by preparing candidate continuations before the target model generates them…"
   },
   {
    "group": "KV cache / 投机解码",
    "title": "Vega-Fafnir: Is Greedy Decoding the Same Decoding? Where Rounding Noise in Speculative Verification Comes From and What Removing It Costs",
    "date": "2026-11-20",
    "url": "https://arxiv.org/abs/2611.27554v1",
-   "summary": "Serving engines treat the ways of running a greedy language model as interchangeable: cached or not, padded or not, alone or batched, one token or several verified at once (speculative decoding). In finite prec…"
+   "summary": "Serving engines treat the ways of running a greedy language model as interchangeable: cached or not, padded or not, alone or batched, one token or several verified at once (speculative decoding)…"
   },
   {
    "group": "KV cache / 投机解码",
    "title": "Cannot Wait to Verify: Parallel Drafting to Eliminate Verifier Idle Time in Speculative Decoding",
    "date": "2026-11-20",
    "url": "https://arxiv.org/abs/2611.27477v1",
-   "summary": "Autoregressive inference in large transformer models is limited by token-level sequential execution, resulting in high latency and low GPU utilization. Speculative decoding (SD) mitigates this bottleneck by int…"
+   "summary": "Autoregressive inference in large transformer models is limited by token-level sequential execution, resulting in high latency and low GPU utilization…"
   },
   {
    "group": "KV cache / 投机解码",
    "title": "CGSpec: Consistency-Guided Speculative Decoding with Overlap-Aware Verification Scheduling for Edge-Cloud Inference",
    "date": "2026-11-23",
    "url": "https://arxiv.org/abs/2611.30455v1",
-   "summary": "Collaborative speculative decoding accelerates large language model inference by enabling edge clients to draft tokens locally and a shared cloud model to verify them. However, draft target disagreement wastes…"
+   "summary": "Collaborative speculative decoding accelerates large language model inference by enabling edge clients to draft tokens locally and a shared cloud model to verify them…"
   },
   {
    "group": "量化 / 蒸馏",
    "title": "BitShare: Sensitivity-Aware Binning and Bit Sharing for Compacting LLM Weight Storage",
    "date": "2026-11-21",
    "url": "https://arxiv.org/abs/2611.28607v1",
-   "summary": "Decoding with large language models at small batch sizes is limited by memory bandwidth, so the bits stored per weight largely set its cost. Group-wise integer quantization stores every weight of a group at the…"
+   "summary": "Decoding with large language models at small batch sizes is limited by memory bandwidth, so the bits stored per weight largely set its cost…"
   },
   {
    "group": "量化 / 蒸馏",
    "title": "Any-Rate: Half-Bit Multi-Precision LLM Quantization with Coded Bit-Planes",
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.34402v1",
-   "summary": "Nested multi-precision quantization derives multiple precisions from a single checkpoint by reading only the leading bits of each weight, which makes it attractive for on-device deployment under varying memory…"
+   "summary": "Nested multi-precision quantization derives multiple precisions from a single checkpoint by reading only the leading bits of each weight, which makes it attractive for on-device deployment under…"
   },
   {
    "group": "量化 / 蒸馏",
    "title": "PLoQ: A Prompt-Specific Low-Rank Basis for 4-bit Quantization of LLM Activations",
    "date": "2026-11-20",
    "url": "https://arxiv.org/abs/2611.27092v1",
-   "summary": "Low-bit activation quantization of large language models remains challenging, as a small number of dominant directions dictate the quantization range. State-of-the-art methods isolate these directions in a high…"
+   "summary": "Low-bit activation quantization of large language models remains challenging, as a small number of dominant directions dictate the quantization range…"
   },
   {
    "group": "量化 / 蒸馏",
    "title": "Shifter Quantization: Compact Representations for Native Integer Computation",
    "date": "2026-11-24",
    "url": "https://arxiv.org/abs/2611.33080v2",
-   "summary": "Groupwise quantization is used in LLM quantization to improve accuracy at low bit widths, but grouping weights keeps standard integer MMA from spanning the full dot product for efficient GPU inference. We devel…"
+   "summary": "Groupwise quantization is used in LLM quantization to improve accuracy at low bit widths, but grouping weights keeps standard integer MMA from spanning the full dot product for efficient GPU…"
   },
   {
    "group": "量化 / 蒸馏",
    "title": "Quantization and Codebook Stability of Euclidean and KL Lattice Quantizers",
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.33811v1",
-   "summary": "Small edits to raw data can cause large changes in the compressed version, which can be costly in applications such as data synchronization and incremental backup. We study quantization stability, the probabili…"
+   "summary": "Small edits to raw data can cause large changes in the compressed version, which can be costly in applications such as data synchronization and incremental backup…"
   },
   {
    "group": "长上下文加速",
    "title": "ANOR: Scaling Sparse Attention with a GPU-PNM Computing Hierarchy",
    "date": "2026-11-23",
    "url": "https://arxiv.org/abs/2611.30417v1",
-   "summary": "Serving large language models with long contexts requires keeping the key-value (KV) cache of every request, which can exceed GPU memory capacity. Sparse attention reads only a small, query-dependent subset of…"
+   "summary": "Serving large language models with long contexts requires keeping the key-value (KV) cache of every request, which can exceed GPU memory capacity…"
   },
   {
    "group": "长上下文加速",
    "title": "Integral DeltaNet: Improved Linear Attention with Adaptive Memory Integration",
    "date": "2026-11-24",
    "url": "https://arxiv.org/abs/2611.32063v1",
-   "summary": "Linear attention replaces softmax attention with a linear formulation, enabling linear-time computation with a fixed-size recurrent state instead of a growing key-value cache. These computational and memory adv…"
+   "summary": "Linear attention replaces softmax attention with a linear formulation, enabling linear-time computation with a fixed-size recurrent state instead of a growing key-value cache…"
   },
   {
    "group": "长上下文加速",
    "title": "DFly2: Turbocharging Long-Context Speculative Decoding by Sharing the Target's Sparsity",
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.34776v1",
-   "summary": "To avoid the quadratic cost of dense attention over long contexts, models such as DeepSeek-V4 and Hy4 have turned natively sparse, and speculative decoding, which matters most where decoding is slowest, increas…"
+   "summary": "To avoid the quadratic cost of dense attention over long contexts, models such as DeepSeek-V4 and Hy4 have turned natively sparse, and speculative decoding, which matters most where decoding is…"
   },
   {
    "group": "长上下文加速",
    "title": "Near-Far Attention: Region-Aware Sparse Retrieval for Long-Context LLM Decoding",
    "date": "2026-11-23",
    "url": "https://arxiv.org/abs/2611.30554v1",
-   "summary": "Sparse attention reduces the cost of long-context decoding, but token selection introduces additional scoring and ranking overhead. Moreover, uniform page scoring overlooks differences in relevance between near…"
+   "summary": "Sparse attention reduces the cost of long-context decoding, but token selection introduces additional scoring and ranking overhead…"
   },
   {
    "group": "服务框架 / 调度",
    "title": "Scalable Placement for Disaggregated LLM Serving on Heterogeneous Edge Fleets",
    "date": "2026-11-24",
    "url": "https://arxiv.org/abs/2611.32881v1",
-   "summary": "Serving large language models (LLMs) at the edge is increasingly desirable for privacy-sensitive applications and scenarios that require data to remain on local devices. However, edge environments are constrain…"
+   "summary": "Serving large language models (LLMs) at the edge is increasingly desirable for privacy-sensitive applications and scenarios that require data to remain on local devices…"
   },
   {
    "group": "服务框架 / 调度",
    "title": "RankCast: Phase-Aware Rank Balancing in MoE Serving",
    "date": "2026-11-24",
    "url": "https://arxiv.org/abs/2611.33542v1",
-   "summary": "Modern large language model (LLM) inference increasingly adopts disaggregated architectures that separate Prefill (P) and Decode (D) phases. Meanwhile, Expert Parallelism (EP) has been widely adopted in large M…"
+   "summary": "Modern large language model (LLM) inference increasingly adopts disaggregated architectures that separate Prefill (P) and Decode (D) phases…"
   },
   {
    "group": "服务框架 / 调度",
    "title": "When Does Decomposition Help? Empirical Study on Workload-Architecture Affinity in LLM Inference Serving",
    "date": "2026-11-22",
    "url": "https://arxiv.org/abs/2611.29104v1",
-   "summary": "Large language model (LLM) inference can be organized as independent monolithic replicas, tensor- or pipeline-parallel serving groups, or disaggregated prefill and decode services. Although decomposition is oft…"
+   "summary": "Large language model (LLM) inference can be organized as independent monolithic replicas, tensor- or pipeline-parallel serving groups, or disaggregated prefill and decode services…"
   },
   {
    "group": "服务框架 / 调度",
    "title": "LoomKV: Lossless KV Cache Compression from GPU Memory to SSD for LLM Serving",
    "date": "2026-11-24",
    "url": "https://arxiv.org/abs/2611.32954v1",
-   "summary": "Large language model (LLM) serving engines offload the key/value (KV) cache from GPU memory to host DRAM and SSD so multi-turn and agent requests can reuse prompt prefixes. Capacity then limits service at two l…"
+   "summary": "Large language model (LLM) serving engines offload the key/value (KV) cache from GPU memory to host DRAM and SSD so multi-turn and agent requests can reuse prompt prefixes…"
   },
   {
    "group": "服务框架 / 调度",
    "title": "PipeAxes: Decoupling Compute and Communication Granularities for Pipeline-Parallel LLM Serving",
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.34615v1",
-   "summary": "Pipeline parallelism can serve long-context language models on PCIe servers and across heterogeneous GPU clusters. Existing engines split prefill into token chunks to limit decode stalls. The chunk size also se…"
+   "summary": "Pipeline parallelism can serve long-context language models on PCIe servers and across heterogeneous GPU clusters. Existing engines split prefill into token chunks to limit decode stalls…"
   }
  ],
  "frameworks": [
