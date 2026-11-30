@@ -89,6 +89,13 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
     return {label:label,url:url};
   }
   function hostOf(u){try{return u.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'')}catch(e){return u}}
+  // source 偶尔是内部文件名（如 2026-11-29_09-14-40.md），不能给读者看
+  function cleanSrc(s){
+    if(!s) return '';
+    s = String(s).trim();
+    if(/^\S*\.md$/i.test(s)) return '';
+    return s;
+  }
   function render(p){
     var b = p && p.body;
     var out=[],para=[],srcs=[];
@@ -107,7 +114,8 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
     // 优先用文章自带的 link/source 字段（最权威），正文里抠出来的作为补充
     if(p && p.link && /^https?:\/\//.test(p.link)){
       if(!srcs.some(function(x){return x.url===p.link})){
-        srcs.unshift({label: p.source ? (p.source+' 原文') : '原文', url: p.link});
+        var srcName = cleanSrc(p.source);
+        srcs.unshift({label: srcName ? (srcName+' 原文') : '原文', url: p.link});
       }
     }
     // 正文底部：原文来源区块
