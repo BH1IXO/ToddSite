@@ -30,6 +30,15 @@ h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.3;letter-spacing:-.03em;marg
 .err{padding:80px 0;color:var(--mute)}
 .cm{margin-top:56px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.8}.cm h2{font-size:1.35rem;margin:20px 0 4px;letter-spacing:-.02em}.cm-tip{color:var(--mute);font-size:14px;margin:0 0 16px}.cm-item{padding:14px 0;border-bottom:1px solid var(--line)}.cm-item b{font-weight:600}.cm-item small{font-family:var(--mono);color:var(--mute);margin-left:8px;font-size:12px}.cm-item p{margin:4px 0 0;white-space:pre-wrap}.cm-form{display:grid;gap:10px;margin-top:20px}.cm-form input,.cm-form textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px;width:100%}.cm-form textarea{min-height:96px;resize:vertical}.cm-form .cm-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.cm-act{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.cm-act button{font:inherit;font-size:14px;cursor:pointer;color:var(--bg);background:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:8px 18px;min-height:44px}.cm-act button:disabled{opacity:.5}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;line-height:1.4}.share-k{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--mute);margin-right:4px}.share-b{font:inherit;font-size:14px;cursor:pointer;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:4px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}.share-b:hover{border-color:var(--fg)}.share-m{font-size:13px;color:var(--mute)}@media (max-width:480px){.share{margin-top:36px}}
+.src{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.src-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:14px 16px;transition:border-color .15s,background .15s}
+.src-l:hover{border-color:var(--fg);background:rgba(127,127,127,.06)}
+.src-k{font-size:14px;font-weight:600}
+.src-h{font-family:var(--mono);font-size:12px;color:var(--mute);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src-g{font-size:13px;color:var(--mute);white-space:nowrap}
+.src-l:hover .src-g{color:var(--fg)}
+.src-a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--mute)}
+.src-a:hover{text-decoration-color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 防溢出兜底 */
 html,body{max-width:100%;overflow-x:hidden}
@@ -62,18 +71,59 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
 (function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var id=location.pathname.split('/').pop();
-  function render(b){
-    var out=[],para=[];
-    function flush(){if(para.length){out.push('<p>'+esc(para.join('\n')).replace(/\n/g,'<br>')+'</p>');para=[]}}
+  // 裸网址转可点链接（在已转义文本上操作，安全）
+  function autoLink(s){
+    var re=/(https?:\/\/[^\s<>"'）)，。、；]+)/g;
+    return s.replace(re,function(u){
+      var clean=u.replace(/[.,;:！？!?]+$/,'');
+      var tail=u.slice(clean.length);
+      return '<a class="src-a" href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
+    });
+  }
+  // 来源行识别：「原文：」「原文链接：」「论文：」「项目地址：」「代码：」「原推文：」「HN 讨论…：」
+  function srcLine(t){
+    var m=t.match(/^([^：:]{1,20})[：:]\s*(https?:\/\/\S+)\s*$/);
+    if(!m) return null;
+    var label=m[1].trim(), url=m[2].replace(/[.,;:！？!?]+$/,'');
+    if(!/原文|论文|项目|代码|推文|讨论|链接|出处|来源/.test(label)) return null;
+    return {label:label,url:url};
+  }
+  function hostOf(u){try{return u.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'')}catch(e){return u}}
+  function render(p){
+    var b = p && p.body;
+    var out=[],para=[],srcs=[];
+    function flush(){if(para.length){out.push('<p>'+autoLink(esc(para.join('\n'))).replace(/\n/g,'<br>')+'</p>');para=[]}}
     String(b||'').split('\n').forEach(function(l){
       var t=l.trim();
       var m=t.match(/^!\[[^\]]*\]\((\/posts-img\/[^)\s]+)\)$/);
       if(!t){flush();return}
       if(m){flush();out.push('<p><img loading="lazy" alt="" src="'+esc(m[1])+'"></p>');return}
       if(/^#{1,3}\s+/.test(t)){flush();out.push('<h2>'+esc(t.replace(/^#{1,3}\s+/,''))+'</h2>');return}
+      var s=srcLine(t);
+      if(s){flush();srcs.push(s);return}
       para.push(t);
     });
     flush();
+    // 优先用文章自带的 link/source 字段（最权威），正文里抠出来的作为补充
+    if(p && p.link && /^https?:\/\//.test(p.link)){
+      if(!srcs.some(function(x){return x.url===p.link})){
+        srcs.unshift({label: p.source ? (p.source+' 原文') : '原文', url: p.link});
+      }
+    }
+    // 正文底部：原文来源区块
+    if(srcs.length){
+      var box=['<section class="src" aria-label="原文来源">'];
+      srcs.forEach(function(s){
+        var h=hostOf(s.url);
+        box.push('<a class="src-l" href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">');
+        box.push('<span class="src-k">'+esc(s.label)+'</span>');
+        box.push('<span class="src-h">'+esc(h)+'</span>');
+        box.push('<span class="src-g">阅读原文 →</span>');
+        box.push('</a>');
+      });
+      box.push('</section>');
+      out.push(box.join(''));
+    }
     return out.join('');
   }
   function shareBox(p){var u=(document.querySelector('link[rel=canonical]')||{}).href||(location.origin+'/post/'+encodeURIComponent(p.id)),t=p.title+' · 刘涛 Todd';return '<section class="share" id="share" data-url="'+esc(u)+'" data-title="'+esc(t)+'" aria-label="分享"><span class="share-k">分享</span><button type="button" class="share-b" id="share-copy">复制链接</button><a class="share-b" id="share-weibo" href="https://service.weibo.com/share/share.php?url='+encodeURIComponent(u)+'&amp;title='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">微博</a><a class="share-b" id="share-x" href="https://twitter.com/intent/tweet?url='+encodeURIComponent(u)+'&amp;text='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">X</a><span class="share-m" id="share-msg" role="status" aria-live="polite"></span></section>'}
@@ -90,7 +140,7 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
   function initComments(pid){var box=document.getElementById('cm');if(!box)return;box.innerHTML='<h2>留言</h2><p class=cm-tip>留言需要我审核通过后才会公开显示。</p><div id=cm-list></div><div class=cm-form><input id=cm-name maxlength=30 placeholder=昵称 aria-label=昵称><textarea id=cm-text maxlength=1000 placeholder=说点什么… aria-label=留言内容></textarea><input id=cm-web class=cm-hp tabindex=-1 autocomplete=off aria-hidden=true><div class=cm-act><span id=cm-msg role=status></span><button id=cm-send type=button>提交留言</button></div></div>';var api='/api/posts/'+encodeURIComponent(pid)+'/comments';function load(){fetch(api,{cache:'no-store'}).then(function(r){return r.json()}).then(function(l){document.getElementById('cm-list').innerHTML=(Array.isArray(l)&&l.length)?l.map(function(c){return '<div class=cm-item><b>'+esc(c.name)+'</b><small>'+esc(String(c.at||'').slice(0,10))+'</small><p>'+esc(c.content)+'</p></div>'}).join(''):'<p class=cm-tip>还没有公开的留言。</p>'}).catch(function(){})}document.getElementById('cm-send').addEventListener('click',function(){var n=document.getElementById('cm-name').value.trim(),t=document.getElementById('cm-text').value.trim(),m=document.getElementById('cm-msg'),b=this;if(!n||t.length<2){m.textContent='请填写昵称和留言内容';return}b.disabled=true;m.textContent='提交中…';fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,content:t,website:document.getElementById('cm-web').value})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'提交失败');return j})}).then(function(){m.textContent='已提交，审核通过后会显示。';document.getElementById('cm-text').value=''}).catch(function(e){m.textContent=e.message}).then(function(){b.disabled=false})});load()}
   fetch('/api/posts/'+encodeURIComponent(id),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('nf');return r.json()}).then(function(p){
     document.title=p.title+' · 刘涛 Todd';
-    var paras=render(p.body);
+    var paras=render(p);
     document.getElementById('post').innerHTML='<p class="date">'+esc(p.date||'')+'</p><h1>'+esc(p.title)+'</h1>'+(p.summary?'<p class="sum">'+esc(p.summary)+'</p>':'')+'<div class="body">'+paras+'</div>'+shareBox(p)+'<section class=cm id=cm></section>';initShare();initComments(p.id);
   }).catch(function(){document.getElementById('post').innerHTML='<p class="err">文章不存在，或还没有发布。</p>'});
 })();
