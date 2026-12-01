@@ -142,6 +142,8 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
     }).join('');
     document.getElementById('lyrics').innerHTML='<div class="lyrics-win" id="lyrWin" tabindex="0" role="region" aria-label="歌词">'+html+'</div>';
     // 歌词高亮 + 自动滚到窗中间（按 json 里每段的 start 秒数）
+    // json 里 timeline=false 时整段跳过：音频与歌词不是同一版，没有可用的时间轴，硬跟会乱跳
+    if(j.timeline===false)return;
     (function(){
       var win=document.getElementById('lyrWin'),nodes=win.querySelectorAll('.sec'),secs=j.sections||[],cur=-1,hold=0;
       var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
