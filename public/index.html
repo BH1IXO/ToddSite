@@ -189,7 +189,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 <body>
 <header class='top'><div class='frame pad bar'>
 <a class='logo' href='#top'>刘涛 Todd</a>
-<nav><a href='#about'>介绍</a><a href='#work'>工作</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='#life'>生活</a><a href='/chat'>聊聊</a></nav>
+<nav><a href='#about'>介绍</a><a href='#work'>工作</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><a href='#life'>生活</a><a href='/chat'>聊聊</a></nav>
 </div></header>
 <main id='top' class='frame'>
 <section class='sec pad' id='about'><div id='hero'></div></section>
@@ -245,7 +245,9 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     var list=d.life||[];
     if(!list.length){$('life-box').innerHTML='';return}
     var cards=list.map(function(x,i){
-      return '<div class="card life"><span class="idx">'+pad2(i+1)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p></div>';
+      var inner='<span class="idx">'+pad2(i+1)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p>';
+      if(x.title==='音乐创作')return '<a class="card life" href="/music" style="text-decoration:none">'+inner+'<div class="foot"><span>音乐专区</span><span>进入专区 →</span></div></a>';
+      return '<div class="card life">'+inner+'</div>';
     }).join('');
     $('life-box').innerHTML='<div class="head"><div><p class="kicker">Life</p><h2>工作之外</h2></div><p class="lead">这些也是我的一部分，不少想法反而是从这里来的。</p></div><div class="grid3">'+cards+'</div>'+k12Banner(d);
   }

@@ -27,7 +27,7 @@ const AUTH = AUTH_LIB.create({
   logFile: process.env.LOGIN_LOG_FILE || path.join(ROOT, 'data', 'logs', 'admin-login.log'),
 });
 setInterval(AUTH.prune, 10 * 60e3).unref();
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 
 function send(res, code, body, type, extra) {
   res.writeHead(code, Object.assign({ 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, extra));
@@ -611,13 +611,30 @@ http.createServer(async (req, res) => {
     if (url === '/compute') url = '/compute.html';
     if (url === '/inference') url = '/inference.html';
     if (url === '/k12') url = '/k12.html';
+    if (url === '/music') url = '/music.html';
     if (url === '/support') url = '/support.html';
     if (url === '/chat') url = '/chat.html';
     if (/^\/post\/[a-z0-9-]+$/.test(url)) url = '/post.html';
     const file = path.normalize(path.join(PUB, url));
     if (!file.startsWith(PUB + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
     const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    const hdr = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+    // 音频需要 Range：iOS Safari 拿不到 206 就不播放、也不能拖进度条。只对 mp3 生效，其他静态文件行为不变
+    if (ext === '.mp3') {
+      const size = fs.statSync(file).size;
+      hdr['Accept-Ranges'] = 'bytes';
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (m && (m[1] || m[2])) {
+        let a = m[1] ? parseInt(m[1], 10) : size - parseInt(m[2], 10), b = m[1] && m[2] ? parseInt(m[2], 10) : size - 1;
+        if (a < 0) a = 0;
+        if (b >= size) b = size - 1;
+        if (a > b) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+        res.writeHead(206, Object.assign(hdr, { 'Content-Range': 'bytes ' + a + '-' + b + '/' + size, 'Content-Length': b - a + 1 }));
+        return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+      }
+      hdr['Content-Length'] = size;
+    }
+    res.writeHead(200, hdr);
     fs.createReadStream(file).pipe(res);
   } catch (e) {
     send(res, 500, { error: '服务器出错' });
