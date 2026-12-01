@@ -3,8 +3,8 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>一公里 · 刘涛 Todd</title>
-<meta name='description' content='写给北漂第二十年的一首歌。在派出所拿到户口簿的那天晚上，从门口走回家，正好一公里。'>
+<title>一公里的晚风 · 刘涛 Todd</title>
+<meta name='description' content='写给北漂第二十年的一首歌。2024年12月31日，在派出所拿到了户口本。从门口走回家，正好一公里。'>
 <style>
 :root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;--w:72rem;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
@@ -21,8 +21,12 @@ main{padding-top:40px;padding-bottom:80px}
 h1{font-size:clamp(2.4rem,6vw,3.6rem);letter-spacing:-.04em;margin:10px 0 0;font-weight:600;line-height:1.2}
 .lead{color:var(--mute);margin:14px 0 0;font-size:1.05rem;max-width:42em}
 /* 播放器区 */
-.player{display:grid;grid-template-columns:340px minmax(0,1fr);gap:34px;margin:34px 0 8px;align-items:start}
-@media (max-width:860px){.player{grid-template-columns:1fr;gap:20px}}
+/* 播放器区：整页滚动时钉在顶部，封面缩成小图，只剩封面 + 进度条 */
+.player{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:168px minmax(0,1fr);gap:24px;margin:26px 0 0;padding:16px 0;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.player .cover .play i{width:46px;height:46px}
+.player .cover .play i svg{width:18px;height:18px}
+.now{margin:0 0 10px;font-size:17px;font-weight:600;line-height:1.4}
+@media (max-width:620px){.player{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:10px 0}.player .cover .play i{width:36px;height:36px}.player .cover .play i svg{width:14px;height:14px}}
 .cover{width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--soft);position:relative}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cover .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,.16);transition:background .2s}
@@ -41,8 +45,21 @@ h1{font-size:clamp(2.4rem,6vw,3.6rem);letter-spacing:-.04em;margin:10px 0 0;font
 .track .dot{position:absolute;top:50%;width:10px;height:10px;background:var(--accent);border-radius:50%;transform:translate(-50%,-50%);left:0}
 .time{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.05em;margin:8px 0 0;display:flex;justify-content:space-between}
 /* 歌词 */
-.lyrics{margin-top:44px;border-top:1px solid var(--line);padding-top:34px}
+.lyrics{margin-top:22px;position:relative}
+/* 独立滚动的歌词窗：固定高度、细滚动条、上下渐隐；首尾留白让第一段/最后一段也能滚到窗中间 */
+.lyrics-win{position:relative;height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;padding:calc(min(60vh,520px)*.38) 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.lyrics-win::-webkit-scrollbar{width:6px}
+.lyrics-win::-webkit-scrollbar-track{background:transparent}
+.lyrics-win::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.lyrics-win:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .lyrics .sec{margin:0 0 34px}
+.lyrics .sec:last-child{margin-bottom:0}
+.lyrics-win.live .sec{opacity:.38;transition:opacity .3s}
+.lyrics-win.live .sec.on{opacity:1}
+.lyrics-win .sec.on h3{color:var(--fg)}
+@media (min-width:621px){.player{grid-template-columns:128px minmax(0,1fr)}}
+/* html+body 都是 overflow-x:hidden 时 body 会变成滚动容器，sticky 会失效；clip 不建立滚动容器 */
+@supports (overflow:clip){html body{overflow-x:clip}}
 .lyrics .sec h3{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:400;margin:0 0 10px}
 .lyrics p{margin:0;font-size:19px;line-height:2.1;color:var(--fg)}
 .lyrics p .ln{display:block;transition:color .15s}
@@ -64,17 +81,19 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
 <div class='bar pad'><a href='/'>← 刘涛 Todd</a><nav><a href='/'>首页</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a class='on' href='/music'>音乐</a><a href='/chat'>聊聊</a></nav></div>
 <main class='pad'>
 <p class='kicker'>Beyond work · Music</p>
-<h1 id='ttl'>一公里</h1>
+<h1 id='ttl'>一公里的晚风</h1>
 <p class='lead' id='sub'></p>
+
+<p class='credits' id='credits' style='margin:18px 0 8px'></p>
+<p class='lead' id='intro' style='margin:0 0 6px'></p>
 
 <div class='player'>
   <div class='cover' id='coverWrap'>
-    <img id='coverImg' alt='一公里 封面'>
-    <div class='play' id='playBtn'><i><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z'/></svg></i></div>
+    <img id='coverImg' alt='一公里的晚风 封面'>
+    <div class='play' id='playBtn' role='button' tabindex='0' aria-label='播放 / 暂停'><i><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z'/></svg></i></div>
   </div>
   <div class='meta'>
-    <p class='credits' id='credits'></p>
-    <p class='lead' id='intro' style='margin:0 0 20px'></p>
+    <p class='now' id='nowTitle'>一公里的晚风</p>
     <div class='bar-wrap'>
       <button id='toggle' aria-label='播放'><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z'/></svg></button>
       <div class='track' id='track'><div class='fill' id='fill'></div><div class='dot' id='dot'></div></div>
@@ -121,7 +140,27 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
     var html=(j.sections||[]).map(function(s){
       return '<div class="sec"><h3>'+esc(s.name)+'</h3><p>'+s.lines.map(function(l){return '<span class="ln">'+esc(l)+'</span>'}).join('')+'</p></div>';
     }).join('');
-    document.getElementById('lyrics').innerHTML=html;
+    document.getElementById('lyrics').innerHTML='<div class="lyrics-win" id="lyrWin" tabindex="0" role="region" aria-label="歌词">'+html+'</div>';
+    // 歌词高亮 + 自动滚到窗中间（按 json 里每段的 start 秒数）
+    (function(){
+      var win=document.getElementById('lyrWin'),nodes=win.querySelectorAll('.sec'),secs=j.sections||[],cur=-1,hold=0;
+      var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+      ['wheel','touchstart','keydown'].forEach(function(n){win.addEventListener(n,function(){hold=Date.now()+4000},{passive:true})});
+      function center(i,instant){
+        var n=nodes[i];if(!n)return;
+        win.scrollTo({top:n.offsetTop-(win.clientHeight-n.offsetHeight)/2,behavior:(instant||reduce)?'auto':'smooth'});
+      }
+      function sync(){
+        var t=au.currentTime,idx=-1;
+        for(var k=0;k<secs.length;k++){if(typeof secs[k].start==='number'&&t>=secs[k].start)idx=k}
+        if(idx===cur)return;
+        var jump=cur===-1;cur=idx;
+        for(var m=0;m<nodes.length;m++)nodes[m].classList.toggle('on',m===idx);
+        win.classList.toggle('live',idx>=0);
+        if(idx>=0&&Date.now()>hold)center(idx,jump);
+      }
+      au.addEventListener('timeupdate',sync);au.addEventListener('seeked',sync);
+    })();
   }).catch(function(){});
 
   function setIcon(play){
@@ -135,6 +174,7 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
   }
   btn.addEventListener('click',toggle);
   playBtn.addEventListener('click',toggle);
+  playBtn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
   au.addEventListener('play',function(){setIcon(true)});
   au.addEventListener('pause',function(){setIcon(false)});
   function upd(){

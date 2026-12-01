@@ -183,6 +183,35 @@ footer{padding-bottom:72px}
 footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 }
 @media (hover:none){.card:hover{transform:none}}
+/* 音乐卡：3D 翻面（桌面悬停；键盘 Enter；触屏点击） */
+.card.flip{border:0;background:transparent;perspective:1200px;position:relative}
+.card.flip:hover{transform:none}
+.flip-in{position:relative;flex:1;display:flex;transform-style:preserve-3d;transition:transform .6s var(--ease)}
+.flip-front,.flip-back{-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:4px}
+.flip-front{flex:1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card)}
+.flip-front>p{margin:10px 0 0;padding:0 18px;font-size:15px;line-height:1.8;color:var(--mute);flex:1}
+.flip-toggle{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.flip-toggle:hover{text-decoration:underline;text-underline-offset:3px}
+.flip-front :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.flip-back{position:absolute;inset:0;transform:rotateY(180deg);overflow:hidden;background:#111 center/cover no-repeat;color:#fff;visibility:hidden;transition:visibility 0s .3s}
+.flip-back::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.flip-back :focus-visible{outline:2px solid #fff;outline-offset:3px}
+.flip-ctl{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.flip-play{width:60px;height:60px;border-radius:50%;border:0;padding:0;cursor:pointer;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.35);transition:transform .2s var(--ease)}
+.flip-play:hover{transform:scale(1.06)}
+.flip-play svg{width:24px;height:24px;fill:#111}
+.flip-play .i-play{margin-left:3px}
+.flip-play .i-pause{display:none}
+.flip-play.playing .i-play{display:none}
+.flip-play.playing .i-pause{display:block}
+.flip-title{color:#fff;font-size:19px;letter-spacing:.1em;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:2px}
+.flip-title:hover{border-bottom-color:#fff}
+.flip-close{position:absolute;z-index:2;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;background:rgba(0,0,0,.35);font-size:16px;line-height:1}
+.flip.is-flipped .flip-in{transform:rotateY(180deg)}
+.flip.is-flipped .flip-back{visibility:visible;transition-delay:0s}
+.flip.is-flipped .flip-front{visibility:hidden;transition:visibility 0s .3s}
+@media (hover:hover) and (pointer:fine){.flip:hover .flip-in{transform:rotateY(180deg)}.flip:hover .flip-back{visibility:visible;transition-delay:0s}.flip:hover .flip-front{visibility:hidden;transition:visibility 0s .3s}}
+@media (max-width:760px){.card .foot .flip-toggle{padding:11px 0 11px 16px;margin:-11px 0}.flip-close{width:44px;height:44px;top:4px;right:4px}}
 </style>
 <link rel='stylesheet' href='/theme.css'>
 </head>
@@ -246,7 +275,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     if(!list.length){$('life-box').innerHTML='';return}
     var cards=list.map(function(x,i){
       var inner='<span class="idx">'+pad2(i+1)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p>';
-      if(x.title==='音乐创作')return '<a class="card life" href="/music" style="text-decoration:none">'+inner+'<div class="foot"><span>音乐专区</span><span>进入专区 →</span></div></a>';
+      if(x.title==='音乐创作')return '<div class="card life flip" id="music-flip"><div class="flip-in"><div class="flip-front">'+inner+'<div class="foot"><span>音乐专区</span><button type="button" class="flip-toggle" aria-expanded="false" aria-controls="music-back">翻面听听 →</button></div></div><div class="flip-back" id="music-back" style="background-image:url(/music/yigongli-cover.jpg)"><button type="button" class="flip-close" aria-label="翻回正面">↺</button><div class="flip-ctl"><button type="button" class="flip-play" aria-label="播放《一公里的晚风》"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><a class="flip-title" href="/music">一公里的晚风</a></div></div></div></div>';
       return '<div class="card life">'+inner+'</div>';
     }).join('');
     $('life-box').innerHTML='<div class="head"><div><p class="kicker">Life</p><h2>工作之外</h2></div><p class="lead">这些也是我的一部分，不少想法反而是从这里来的。</p></div><div class="grid3">'+cards+'</div>'+k12Banner(d);
@@ -313,6 +342,41 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
       }else box.style.height='auto';
     }).catch(function(){});
   }
+
+  // 音乐卡翻面：桌面悬停由 CSS 完成；键盘（Tab 到「翻面听听」按钮 + Enter）、触屏点击、Esc 收回由这里处理；
+  // 背面播放按钮直接在首页播放，事件委托到 document，服务端直出和前端重渲染两种 DOM 都能用
+  (function(){
+    var au=null;
+    function cardOf(el){return el&&el.closest?el.closest('.flip'):null}
+    function setFlip(c,on){
+      c.classList.toggle('is-flipped',on);
+      var t=c.querySelector('.flip-toggle');if(t)t.setAttribute('aria-expanded',on?'true':'false');
+    }
+    function sync(){
+      var b=document.querySelector('.flip-play');if(!b||!au)return;
+      var p=!au.paused;b.classList.toggle('playing',p);b.setAttribute('aria-label',(p?'暂停':'播放')+'《一公里的晚风》');
+    }
+    function audio(){
+      if(au)return au;
+      au=new Audio('/music/yigongli.mp3');au.preload='none';
+      ['play','pause','ended'].forEach(function(n){au.addEventListener(n,sync)});
+      return au;
+    }
+    function closeCard(c){setFlip(c,false);var t=c.querySelector('.flip-toggle');if(t)t.focus()}
+    document.addEventListener('click',function(e){
+      var t=e.target,c=cardOf(t);if(!c)return;
+      if(t.closest('.flip-play')){var a=audio();if(a.paused){a.play().catch(function(){})}else{a.pause()}return}
+      if(t.closest('.flip-close')){closeCard(c);return}
+      if(t.closest('.flip-title'))return;
+      if(t.closest('.flip-front')&&(t.closest('.flip-toggle')||window.matchMedia('(hover:none)').matches)){
+        setFlip(c,true);var pb=c.querySelector('.flip-play');if(pb)pb.focus();
+      }
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      var c=cardOf(document.activeElement);if(c&&c.classList.contains('is-flipped'))closeCard(c);
+    });
+  })();
 
   fetch('/api/site',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();
