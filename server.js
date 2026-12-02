@@ -10,6 +10,7 @@ const STATS = require('./lib/stats').create({
   keepDays: parseInt(process.env.STATS_KEEP_DAYS || '90', 10) || 90,
 });
 const GEOIP = require('./lib/geoip').create({});
+const COURSE = require('./lib/course');
 const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD; // 后台密码只从环境变量读，代码里不放任何默认值
 if (!PASS) { console.error('请先设置环境变量 ADMIN_PASSWORD'); process.exit(1); }
@@ -27,6 +28,10 @@ const AUTH = AUTH_LIB.create({
   logFile: process.env.LOGIN_LOG_FILE || path.join(ROOT, 'data', 'logs', 'admin-login.log'),
 });
 setInterval(AUTH.prune, 10 * 60e3).unref();
+// 课程讲次页：留邮箱的读者凭证（HMAC 签名 cookie）和读者名单
+const READER = COURSE.makeAuth({ secret: COURSE.loadSecret(ROOT) });
+const READERS = COURSE.readers(process.env.COURSE_READERS_FILE || path.join(ROOT, 'data', 'course-readers.jsonl'));
+const isReader = req => READER.verify(cookies(req)[COURSE.COOKIE]);
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 
 function send(res, code, body, type, extra) {
@@ -55,7 +60,7 @@ const NT_COOKIE = 'nt=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
 const DS_KEY = process.env.DEEPSEEK_API_KEY || '';
 const DS_URL = process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/chat/completions';
 const DS_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const chatHits = new Map(), commentHits = new Map(), trackHits = new Map();
+const chatHits = new Map(), commentHits = new Map(), trackHits = new Map(), unlockHits = new Map();
 let siteDay = { d: '', n: 0 };
 // 反向代理后面：可信代理把来源 IP 追加在 x-forwarded-for 末尾，取倒数第 N 段（N=TRUST_PROXY 的数值，默认 1）。
 // 不取第一段：那是客户端自己带的，可以随意伪造来绕过登录锁定和限流。
@@ -431,6 +436,33 @@ async function api(req, res, url) {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, { ok: true, stats: KB.compact() });
   }
+  // ---- 课程：留邮箱解锁全部讲次全文（不收费）。JSON 给页面脚本用；表单直接提交（没有 JS）时 303 跳回讲次页 ----
+  if (url === '/api/course/unlock' && req.method === 'POST') {
+    const ip = clientIp(req), isForm = /application\/x-www-form-urlencoded/i.test(String(req.headers['content-type'] || ''));
+    let o = {};
+    try { const raw = await readBody(req, 4000); o = (isForm ? Object.fromEntries(new URLSearchParams(raw)) : JSON.parse(raw)) || {}; } catch (e) { return send(res, 400, { error: '请求格式不对' }); }
+    const cid = COURSE.ID_RE.test(String(o.course || '')) ? String(o.course) : '', no = parseInt(o.lesson, 10) || 0;
+    let back = '/courses'; try { if (cid && COURSE.lesson(COURSE.load(ROOT, cid), no)) back = COURSE.lessonUrl(cid, no); } catch (e) {}
+    const fail = (code, msg) => isForm
+      ? send(res, code, `<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>没解锁成功</title><p style='font:16px/1.8 sans-serif;padding:40px 20px'>${msg} <a href='${back}#unlock'>返回重试</a></p>`, 'text/html; charset=utf-8')
+      : send(res, code, { error: msg });
+    const now = Date.now(), h = (unlockHits.get(ip) || []).filter(t => now - t < 3600000);
+    if (h.length >= 20) return fail(429, '试得太频繁了，请稍后再来。');
+    h.push(now); unlockHits.set(ip, h); if (unlockHits.size > 5000) unlockHits.clear();
+    if (o.website) return isForm ? send(res, 303, '', null, { Location: back }) : send(res, 200, { ok: true }); // 蜜罐字段，真人不会填，不发凭证
+    const email = COURSE.normEmail(o.email);
+    if (!email) return fail(400, '邮箱格式不对，再看一眼？');
+    try { READERS.add({ at: new Date().toISOString(), email, course: cid, lesson: no || undefined }); } catch (e) { console.warn('[course] 读者名单写入失败：' + e.message); return fail(500, '服务器出了点问题，请稍后再试。'); }
+    let https = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+    try { https = https || new URL(require('./lib/seo').SITE_URL).host === String(req.headers.host || ''); } catch (e) {}
+    const ck = COURSE.COOKIE + '=' + READER.issue() + '; Path=/; Max-Age=34560000; SameSite=Lax; HttpOnly' + (https ? '; Secure' : '');
+    return isForm ? send(res, 303, '', null, { Location: back, 'Set-Cookie': ck }) : send(res, 200, { ok: true }, null, { 'Set-Cookie': ck });
+  }
+  if (url === '/api/admin/course-readers' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    const list = READERS.all().reverse();
+    return send(res, 200, { count: list.length, list });
+  }
   // ---- 评论：访客提交先进待审，审核通过才对外显示 ----
   const CF = path.join(ROOT, 'data', 'comments.json');
   const loadC = () => { try { const a = JSON.parse(fs.readFileSync(CF, 'utf-8')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -596,11 +628,15 @@ http.createServer(async (req, res) => {
     const ogm = url.match(/^\/og\/post\/([a-z0-9][a-z0-9-]{0,63})\.png$/);
     if (ogm) { const r = CARD.serve(ROOT, ogm[1]); return send(res, r.status, r.body, r.type, { 'Cache-Control': r.cache }); }
     // 前台页面：把正文和 meta 直出到 HTML；渲染失败返回 null，继续走下面的静态文件
-    const pg = PAGES.render(ROOT, url);
+    // 讲次页按读者 cookie 决定下发多少正文，所以标 private + Vary: Cookie，任何共享缓存都不能把全文版给别人
+    const pg = PAGES.render(ROOT, url, { reader: url.startsWith('/courses/') && isReader(req) });
     if (pg) {
-      res.writeHead(pg.status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      res.writeHead(pg.status, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }, pg.private ? { 'Cache-Control': 'private, no-cache', Vary: 'Cookie' } : {}));
       return res.end(pg.html);
     }
+    // /courses/<课程id> 没有单独页面，跳到课程目录里这门课的位置
+    const cgm = url.match(/^\/courses\/([a-z0-9][a-z0-9-]{0,47})\/?$/);
+    if (cgm && COURSE.load(ROOT, cgm[1])) { res.writeHead(301, { Location: '/courses#c-' + cgm[1] }); return res.end(); }
     if (url === '/') url = '/index.html';
     if (url === '/admin') url = '/admin.html';
     if (url === '/admin/kb') url = '/kb.html';
