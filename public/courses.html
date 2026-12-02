@@ -34,6 +34,8 @@ a.card.go{text-decoration:none;color:inherit;overflow:hidden}
 a.card.go:hover{color:inherit}
 a.card.go:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .card .cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--soft);border-bottom:1px solid var(--line)}
+/* 竖版封面（web3-pm）：完整显示，两侧留出 --soft 底色；横版封面不受影响 */
+.card .cover.contain{object-fit:contain}
 a.card.go ul{padding-bottom:14px}
 .card .chars{display:block;margin-top:auto;padding:11px 20px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;color:var(--mute)}
 /* 多课程分组：每门课一个区块 */

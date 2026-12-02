@@ -36,7 +36,7 @@ const READERS = USERS_LIB.create({
   reviewerPhone: process.env.REVIEWER_PHONE || '',
 });
 const { maskPhone, maskWechat } = USERS_LIB;
-// 课程全文按讲授权：读者在讲次页点打赏提交申请，作者在后台同意后只开这一讲。记录在 data/lesson-requests.json
+// 课程全文按讲授权：读者在讲次页点申请按钮提交申请，作者在后台同意后只开这一讲。记录在 data/lesson-requests.json
 const ACCESS = require('./lib/course-access').create({ file: process.env.LESSON_REQUESTS_FILE || path.join(ROOT, 'data', 'lesson-requests.json') });
 const reader = req => READERS.fromCookie(cookies(req)[READERS.COOKIE]);
 // 审批员：读者账号里 role 为 admin / reviewer 的人。和 ADMIN_PASSWORD 后台是两套身份，互不影响。
@@ -521,7 +521,7 @@ async function api(req, res, url) {
   if (url === '/api/user/me' && req.method === 'GET') {
     return send(res, 200, { user: READERS.pub(reader(req), true) }, null, { 'Cache-Control': 'private, no-store' });
   }
-  // ---- 讲次阅读申请：读者在锁住的讲次底部点打赏 = 提交申请（暂不真付款）----
+  // ---- 讲次阅读申请：读者在锁住的讲次底部点申请按钮 = 提交申请（暂不真付款）----
   if (url === '/api/lesson-requests' && req.method === 'POST') {
     if (!isJson(req)) return send(res, 415, { error: '请求格式不对' });
     const u = reader(req);
@@ -766,7 +766,7 @@ http.createServer(async (req, res) => {
     if (ogm) { const r = CARD.serve(ROOT, ogm[1]); return send(res, r.status, r.body, r.type, { 'Cache-Control': r.cache }); }
     // 旧的全文开通链接（/read/...）：按设备开通的机制已停用，改成登录后在讲次页申请
     if (url.startsWith('/read/')) {
-      return send(res, 410, readPage('链接已停用', `<p>全文阅读改成了按讲申请：登录后，在想读的那一讲底部点“打赏”提交申请，作者同意后就能读这一讲的全文。</p><p><a class='btn' href='/login'>登录 / 注册</a></p>`), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+      return send(res, 410, readPage('链接已停用', `<p>全文阅读改成了按讲申请：登录后，在想读的那一讲底部点“申请”提交申请，作者同意后就能读这一讲的全文。</p><p><a class='btn' href='/login'>登录 / 注册</a></p>`), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     }
     // 微信网页授权登录：先占好位置，还没开通。以后在环境变量里配 WECHAT_APPID / WECHAT_SECRET 后在这里实现：
     //   /auth/wechat           → 302 到 open.weixin.qq.com/connect/oauth2/authorize（scope=snsapi_userinfo，state 防 CSRF）

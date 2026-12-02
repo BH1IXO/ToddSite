@@ -1,8 +1,8 @@
 // 课程讲次页端到端测试：起一个真实的 server.js（随机密码、随机端口、临时账号和申请记录），走 HTTP 验证。
 // 重点：
 //   1) 没开通时每讲只下发开头三成，后面的正文一句都不能出现在页面里，后面的插图也取不到；
-//   2) 页面上没有"免费""收费"（课程正文里本来就有的除外）、没有留邮箱表单，结尾是小字"想读全文，可以请作者喝杯咖啡"+打赏按钮；
-//   3) 读者注册登录（手机号+微信号+密码，scrypt 加盐、签名 cookie）→ 在锁住的讲次点打赏提交申请 → 后台同意后只能读这一讲，
+//   2) 页面上没有"免费""收费"（课程正文里本来就有的除外）、没有留邮箱表单，结尾是小字"想读全文，可以请作者喝杯咖啡"+申请按钮；
+//   3) 读者注册登录（手机号+微信号+密码，scrypt 加盐、签名 cookie）→ 在锁住的讲次点申请按钮提交申请 → 后台同意后只能读这一讲，
 //      其他讲、其他课的同号讲次仍然锁着；拒绝后立刻读不了；微信登录两个路由先返回"暂未开通"；
 //   4) 全文模式下正文原样输出（不改字），web3-pm 的 115 张插图都按 [FIG:x_y] 标记插进去；第 8 讲有时效提示。
 // 用法：node test/course.test.js
@@ -59,7 +59,7 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
         assert(r.body.includes(`<link rel='canonical' href='https://aiucc.cn/courses/${id}/${l.no}'>`), 'canonical');
         assert(r.body.includes("<p class='gate-t'>想读全文，可以请作者喝杯咖啡</p>"), '请作者喝杯咖啡应是小字提示 ' + id + ' ' + l.no);
         assert(!/<h2[^>]*>想读全文/.test(r.body), '请作者喝杯咖啡不应再是大标题');
-        assert(r.body.includes(`<a class='gate-btn' href='/login?next=${encodeURIComponent(`/courses/${id}/${l.no}#more`)}'>打赏</a>`), '没登录时打赏按钮引导去登录');
+        assert(r.body.includes(`<a class='gate-btn' href='/login?next=${encodeURIComponent(`/courses/${id}/${l.no}#more`)}'>申请</a>`), '没登录时申请按钮引导去登录');
         assert(!r.body.includes('待填'), 'contact 没填时不显示"待填"之类的占位');
         assert(!/gate-f|type='email'|\/api\/course\/unlock|留邮箱|留个邮箱/.test(r.body), '不应再有留邮箱表单');
         // 免费/收费：网站自己的文字（导航、面包屑、字数行、咖啡框、开通提示）里不能有；课程正文、节标题里原本就有的不算
@@ -138,9 +138,9 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
     assert.strictEqual(json(await req('/api/user/me')).user, null);
     // 改过签名的 cookie 不认
     assert.strictEqual(json(await req('/api/user/me', { cookie: A.slice(0, -3) + 'AAA' })).user, null, '伪造 cookie');
-    // 登录后看锁住的讲次：打赏按钮可点，显示登录账号
+    // 登录后看锁住的讲次：申请按钮可点，显示登录账号
     let pg3 = await req('/courses/web3-pm/3', { cookie: A });
-    assert(pg3.body.includes("id='gate-apply' data-course='web3-pm' data-lesson='3'"), '登录后有打赏按钮');
+    assert(pg3.body.includes("id='gate-apply' data-course='web3-pm' data-lesson='3'"), '登录后有申请按钮');
     assert(pg3.body.includes('已登录 138****8000'));
     // 申请：不存在的讲次 400；第 3 讲 → 待处理；重复点不重复建
     assert.strictEqual((await post('/api/lesson-requests', { course: 'web3-pm', lesson: 99 }, A)).status, 400);
