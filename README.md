@@ -39,20 +39,23 @@
   - 纯文本格式（web3-pm）：`lessons[].secs[{lv, t, x}]`，正文按换行分段；`[FIG:10_1]` 是插图标记，按标记位置插入 `public/web3-img/10_1.png`（插图目录在 `lib/course.js` 的 `FIG_DIRS` 登记，默认 `public/<课程id>-img/`）。
   - 正文原样输出，不改字。数据文件里旧的 `free`/`freeChars`/`freeUpto` 等字段不再使用。
 - 封面：`public/course-img/<课程id>/cover/NN.jpg`（或 `NN-01.jpg`）；vibe-coding 沿用老位置 `public/course-img/cover/`。没有封面就不显示。
-- 每讲只下发开头三成：按字数累加，切在段落末尾（纯文本段落可切在句末），不超过本讲 30%。后面的正文、节标题、参考文献服务端一律不下发，页面里搜不到；后面的插图直接访问也返回 404。开头之后显示“想读全文，可以请作者喝杯咖啡”和 `site.json` 里 `contact` 的邮箱、微信，都没填时显示“联系方式待填”。
+- 每讲只下发开头三成：按字数累加，切在段落末尾（纯文本段落可切在句末），不超过本讲 30%。后面的正文、节标题、参考文献服务端一律不下发，页面里搜不到；后面的插图直接访问也返回 404。开头之后是一行灰色小字“想读全文，可以请作者喝杯咖啡”、一个“打赏”按钮（见下），以及 `site.json` 里 `contact` 的邮箱、微信（没填就不显示）。
 - 单讲提示写在 `lib/course.js` 的 `NOTICES`（目前是 web3-pm 第 8 讲的时效提示），显示在讲次标题下，不改正文。
 - `site.json` 里没登记的课程，只要有 `data/course-<id>.json`，`/courses` 也会自动列出。
 - 部署：`data/` 下只有 `course-*.json` 会随代码发布并覆盖线上同名文件，其余数据照旧不动。
 
-### 给某个人开通全文
+### 读者账号与按讲申请全文
 
-- 后台 `/admin` → “READERS · 全文开通”：写备注（给谁开）、选课程（或全部课程）、设备上限（默认 3），点“生成链接”，把链接私下发给对方。
-- 对方打开链接 `/read/<id>.<签名>`，点“在这台设备上开通”，这个浏览器就能读全文（cookie `ra`，约 400 天）。只打开不点按钮不占名额（防聊天软件预抓取）。
-- 后台可随时“停用”（已开通的设备立刻读不了）、“恢复”、“清空设备”（对方换手机时用）、“删除”。
-- 开通记录在 `data/reader-grants.json`（不进仓库，不随部署覆盖）；签名密钥优先取环境变量 `COURSE_SECRET`，否则首次启动时生成在 `data/course-secret`。换密钥会让所有链接和已开通设备失效。
-- 接口（都要登录）：`GET/POST /api/admin/reader-grants`，`POST /api/admin/reader-grants/<id>` `{action: revoke|restore|reset|delete}`。
-- 讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。原来的留邮箱解锁（`/api/course/unlock`、cookie `cr`）已删除，带旧 cookie 来的浏览器会被清掉；线上旧的 `data/course-readers.jsonl` 不再读写，可自行删除。
-- 测试：`node test/course.test.js`（CI 里也会跑）：两门课逐讲检查后面的内容一句都不出现、开通后全文与数据一字不差、115 张插图都在、开通/停用/设备上限都生效。
+- 读者账号：`/login` 页面，手机号 + 密码注册登录，注册时手机号和微信号都必填。密码用 scrypt 加盐存（`scrypt$N$r$p$盐$哈希`）；账号在 `data/users.json`（不进仓库，不随部署覆盖），逻辑在 `lib/users.js`。
+- 登录状态在 HttpOnly cookie `us` 里（`<用户id>.<到期>.<签名>`，30 天），由服务端密钥签名、不另存会话表，重启和部署后仍有效。签名密钥优先取环境变量 `COURSE_SECRET`，否则首次启动时生成在 `data/course-secret`；换密钥会让所有读者重新登录。
+- 申请：读者在锁住的讲次底部点“打赏”（暂不真付款，点一下即提交）→ 记录用户、课程、第几讲、申请时间，状态“待处理”。没登录点打赏会先去登录页，登录后回到原讲次。同一人同一讲只有一条记录，被拒后可再申请。
+- 审批：后台 `/admin` →“REQUESTS · 阅读申请”，列出手机号、微信号、哪门课哪一讲、申请时间、状态（待处理/已同意/已拒绝），每条可“同意”“拒绝”；已同意的再拒绝即收回。
+- 粒度是讲次：同意后这位读者只能读这一讲的全文（课程 + 讲次两个字段都要对上），同课其他讲、别的课仍然锁着；授权跟账号走，换设备登录同一账号照样能读。记录在 `data/lesson-requests.json`，逻辑在 `lib/course-access.js`。
+- 接口：读者 `POST /api/user/register|login|logout`、`GET /api/user/me`、`POST /api/lesson-requests {course, lesson}`（只收 JSON，防跨站表单）；后台（要登录）`GET /api/admin/lesson-requests`、`POST /api/admin/lesson-requests/<id> {action: approve|reject}`。
+- 微信网页授权登录先占位：`/auth/wechat`、`/auth/wechat/callback` 目前返回“暂未开通”，接入步骤写在 `server.js` 对应位置的注释里。
+- 原来后台生成专属链接、按设备开通的机制（`/read/...`、cookie `ra`、`data/reader-grants.json`）已停用：旧链接显示“已停用”并引导登录，带旧 cookie 的浏览器会被清掉。原来的留邮箱解锁（cookie `cr`）同样清掉。
+- 讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。
+- 测试：`node test/course.test.js`（CI 里也会跑）：两门课逐讲检查后面的内容一句都不出现；注册登录、申请、同意后只开这一讲、拒绝收回；全文与数据一字不差、115 张插图都在。
 
 ## 分身对话
 

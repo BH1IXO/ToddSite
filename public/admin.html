@@ -127,18 +127,13 @@ select{min-height:44px}
     <div id='groups-list'></div>
     <button id='groups-add' class='add' type='button'>+ 添加一门课</button>
   </fieldset>
-  <fieldset><legend>READERS · 全文开通（单独保存，不用顶部保存按钮）</legend>
-    <p class="mute">课程讲次页对外只放每讲开头三成。要给某个人开通全文：写上是谁、选课程，点“生成链接”，把链接私下发给对方。对方打开链接、点一下“在这台设备上开通”就能读全文。每个链接有设备上限，停用后对方立刻读不了。</p>
-    <div class="row">
-      <div class="two">
-        <div><label for="gr-note">给谁开（备注，只有你看得到）</label><input id="gr-note" maxlength="60" placeholder="比如：微信 张三 · 12 月 2 日"></div>
-        <div><label for="gr-course">课程</label><select id="gr-course"><option value="*">全部课程</option></select></div>
-        <div><label for="gr-max">最多几台设备</label><input id="gr-max" type="number" min="1" max="10" value="3"></div>
-      </div>
-      <div class="acts"><button id="gr-add" class="primary" type="button">生成链接</button><span id="gr-msg" class="msg" role="status"></span></div>
+  <fieldset><legend>REQUESTS · 阅读申请（按讲开通，单独保存，不用顶部保存按钮）</legend>
+    <p class="mute">课程讲次页对外只放每讲开头三成。读者登录后在锁住的那一讲底部点“打赏”，就会在这里出现一条申请。点“同意”后，这位读者只能读这一讲的全文，其他讲仍然锁着；已同意的再点“拒绝”就收回。</p>
+    <div class="acts" style="justify-content:flex-start;margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="lr-filter" style="width:auto"><option value="pending">待处理</option><option value="approved">已同意</option><option value="rejected">已拒绝</option><option value="all">全部</option></select>
+      <button id="lr-refresh" type="button">刷新</button><span id="lr-sum" class="mute"></span><span id="lr-msg" class="msg" role="status" style="margin:0"></span>
     </div>
-    <div class="acts" style="justify-content:flex-start;margin-top:12px"><button id="gr-refresh" type="button">刷新</button><span id="gr-sum" class="mute"></span></div>
-    <div id="gr-list" class="plist"></div>
+    <div id="lr-list" class="plist"></div>
   </fieldset>
   <fieldset><legend>WORK AREAS · 工作方向</legend>
     <div id='areas-list'></div>
@@ -270,36 +265,25 @@ select{min-height:44px}
   function fmt(t){return esc(String(t||'').slice(0,16).replace('T',' '))}
   function loadComments(){api('GET','/api/admin/comments?status=all').then(function(r){var N={pending:'待审',approved:'已通过',rejected:'已拒绝'};$('cm-sum').textContent='待审 '+r.pending+' 条，共 '+r.list.length+' 条';$('cm-admin').innerHTML=r.list.length?r.list.map(function(c){return '<div class="pitem"><div><b>'+esc(c.name)+'</b> <small>'+fmt(c.at)+' · '+(N[c.status]||esc(c.status))+' · 《'+esc(c.postTitle)+'》</small><div style="white-space:pre-wrap">'+esc(c.content)+'</div></div><div class="acts">'+(c.status!=='approved'?'<button type="button" class="primary" data-cmset="'+esc(c.id)+'" data-st="approved">通过</button>':'')+(c.status!=='rejected'?'<button type="button" data-cmset="'+esc(c.id)+'" data-st="rejected">拒绝</button>':'')+'<button type="button" class="danger" data-cmdel="'+esc(c.id)+'">删除</button></div></div>'}).join(''):'<p class="mute">还没有留言。</p>'}).catch(function(e){say('save-msg',e.message,'err')})}
   function loadVisitors(){api('GET','/api/admin/chats').then(function(r){$('vs-sum').textContent='共 '+r.visitors+' 位访客聊过，'+r.messages+' 条提问，今天活跃 '+r.activeToday+' 位';$('vs-list').innerHTML=r.list.length?r.list.map(function(v){return '<div class="pitem"><div><b>访客 '+esc(v.uid.slice(0,6))+'</b> <small>首次 '+fmt(v.firstSeen)+' · 最近 '+fmt(v.lastSeen)+' · '+v.visits+' 次到访 · '+v.turns+' 问</small><div class="mute">'+esc(v.first)+'</div></div><div class="acts"><button type="button" data-vs="'+esc(v.uid)+'">查看对话</button></div></div>'}).join(''):'<p class="mute">还没有人聊过。</p>'}).catch(function(e){say('save-msg',e.message,'err')})}
-  // ---- 全文开通 ----
-  var grCourses={};
-  function grLink(g){return g.link}
-  function copyText(t,btn){var done=function(){var o=btn.textContent;btn.textContent="已复制";setTimeout(function(){btn.textContent=o},1500)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){window.prompt("复制这个链接",t)})}else{window.prompt("复制这个链接",t)}}
-  function loadGrants(){api("GET","/api/admin/reader-grants").then(function(r){
-    var sel=$("gr-course"),cur=sel.value;sel.innerHTML="<option value=\"*\">全部课程</option>"+r.courses.map(function(c){grCourses[c.id]=c.title;return "<option value=\""+esc(c.id)+"\">"+esc(c.title)+"</option>"}).join("");sel.value=cur||"*";if(!sel.value)sel.value="*";
-    var live=r.list.filter(function(g){return !g.revokedAt}).length;$("gr-sum").textContent="共 "+r.list.length+" 条，生效 "+live+" 条";
-    $("gr-list").innerHTML=r.list.length?r.list.map(function(g){
-      var st=g.revokedAt?"已停用":(g.devices.length+"/"+g.max+" 台设备");
-      return "<div class=\"pitem\"><div style=\"min-width:0\"><b>"+esc(g.note)+"</b> <small>"+esc(g.course==="*"?"全部课程":(grCourses[g.course]||g.course))+" · "+st+" · "+fmt(g.createdAt)+"</small>"+
-        "<div class=\"mute\" style=\"font-family:var(--mono);overflow-wrap:anywhere\">"+esc(grLink(g))+"</div>"+
-        (g.devices.length?"<div class=\"mute\">"+g.devices.map(function(d){return fmt(d.at)+" "+esc(d.ua.slice(0,60))}).join("<br>")+"</div>":"")+"</div>"+
-        "<div class=\"acts\"><button type=\"button\" data-grcopy=\""+esc(grLink(g))+"\">复制链接</button>"+
-        (g.devices.length?"<button type=\"button\" data-gr=\""+g.id+"\" data-act=\"reset\">清空设备</button>":"")+
-        (g.revokedAt?"<button type=\"button\" data-gr=\""+g.id+"\" data-act=\"restore\">恢复</button>":"<button type=\"button\" class=\"danger\" data-gr=\""+g.id+"\" data-act=\"revoke\">停用</button>")+
-        "<button type=\"button\" class=\"danger\" data-gr=\""+g.id+"\" data-act=\"delete\">删除</button></div></div>"}).join(""):"<p class=\"mute\">还没有给任何人开通。</p>";
-  }).catch(function(e){say("gr-msg",e.message,"err")})}
-  $("gr-refresh").addEventListener("click",loadGrants);
-  $("gr-add").addEventListener("click",function(){
-    say("gr-msg","生成中…");
-    api("POST","/api/admin/reader-grants",{note:$("gr-note").value,course:$("gr-course").value,max:$("gr-max").value}).then(function(g){
-      $("gr-note").value="";say("gr-msg","已生成，链接在下面列表第一条，点“复制链接”发给对方","ok");loadGrants();
-    }).catch(function(e){say("gr-msg",e.message,"err")});
-  });
-  $("gr-list").addEventListener("click",function(e){
-    var c=e.target.closest("[data-grcopy]");if(c){copyText(c.getAttribute("data-grcopy"),c);return}
-    var b=e.target.closest("[data-gr]");if(!b)return;
-    var act=b.getAttribute("data-act");
-    if((act==="delete"||act==="revoke")&&b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent=act==="delete"?"再点一次确认删除":"再点一次确认停用";return}
-    api("POST","/api/admin/reader-grants/"+b.getAttribute("data-gr"),{action:act}).then(loadGrants).catch(function(x){say("gr-msg",x.message,"err")});
+  // ---- 阅读申请（按讲）----
+  var LR_ST={pending:'待处理',approved:'已同意',rejected:'已拒绝'};
+  // 申请时间按本机时区显示（存的是 UTC）
+  function fmtL(t){var d=new Date(t);if(isNaN(d))return fmt(t);var z=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())}
+  function loadRequests(){api('GET','/api/admin/lesson-requests').then(function(r){
+    var f=$('lr-filter').value,list=r.list.filter(function(x){return f==='all'||x.status===f});
+    $('lr-sum').textContent='待处理 '+r.pending+' · 已同意 '+r.approved+' · 已拒绝 '+r.rejected+' · 注册读者 '+r.users+' 人';
+    $('lr-list').innerHTML=list.length?list.map(function(x){
+      return '<div class="pitem"><div style="min-width:0"><b>'+esc(x.phone)+'</b> <small>微信 '+esc(x.wechat)+'</small>'+
+        '<div><a href="'+esc(x.href)+'" target="_blank" rel="noopener">《'+esc(x.courseTitle)+'》第 '+x.lesson+' 讲'+(x.lessonTitle?' '+esc(x.lessonTitle):'')+'</a></div>'+
+        '<small>申请于 '+fmtL(x.at)+' · '+(LR_ST[x.status]||esc(x.status))+(x.decidedAt?'（'+fmtL(x.decidedAt)+'）':'')+'</small></div>'+
+        '<div class="acts">'+(x.status!=='approved'?'<button type="button" class="primary" data-lr="'+esc(x.id)+'" data-act="approve">同意</button>':'')+
+        (x.status!=='rejected'?'<button type="button" class="danger" data-lr="'+esc(x.id)+'" data-act="reject">拒绝</button>':'')+'</div></div>'}).join(''):'<p class="mute">'+(f==='pending'?'没有待处理的申请。':'没有记录。')+'</p>';
+  }).catch(function(e){say('lr-msg',e.message,'err')})}
+  $('lr-refresh').addEventListener('click',loadRequests);$('lr-filter').addEventListener('change',loadRequests);
+  $('lr-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-lr]');if(!b)return;
+    b.disabled=true;
+    api('POST','/api/admin/lesson-requests/'+encodeURIComponent(b.getAttribute('data-lr')),{action:b.getAttribute('data-act')}).then(function(){say('lr-msg','');loadRequests()}).catch(function(x){b.disabled=false;say('lr-msg',x.message,'err')});
   });
   $('cm-refresh').addEventListener('click',loadComments);$('vs-refresh').addEventListener('click',loadVisitors);
   document.addEventListener('click',function(e){
@@ -316,7 +300,7 @@ select{min-height:44px}
     $('f-name').value=p.name||'';$('f-alias').value=p.alias||'';$('f-headline').value=p.headline||'';$('f-intro').value=p.intro||'';$('f-avatar').value=p.avatar||'';
     fillList('facts-list',d.facts,factRow);fillList('offers-list',d.offers,offerRow);fillList('projects-list',d.projects,projRow);
     var cs=d.courses||{},gs=Array.isArray(cs.groups)?cs.groups:(cs.lessons?[{id:'vibe-coding',title:cs.title,subtitle:cs.intro,status:'open',lessons:cs.lessons}]:[]);fillList('groups-list',gs,groupRow);
-    fillList('areas-list',d.workAreas,areaRow);loadPosts();loadComments();loadVisitors();loadGrants();fillList('life-list',d.life,lifeRow);fillList('socials-list',d.socials,socialRow);
+    fillList('areas-list',d.workAreas,areaRow);loadPosts();loadComments();loadVisitors();loadRequests();fillList('life-list',d.life,lifeRow);fillList('socials-list',d.socials,socialRow);
     $('f-email').value=c.email||'';$('f-wechat').value=c.wechat||'';$('f-github').value=(c.github||[]).join('\n');$('f-note').value=c.note||'';
   }
   function rows(id,keys){

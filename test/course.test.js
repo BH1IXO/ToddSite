@@ -1,8 +1,9 @@
-// 课程讲次页端到端测试：起一个真实的 server.js（随机密码、随机端口、临时开通记录），走 HTTP 验证。
+// 课程讲次页端到端测试：起一个真实的 server.js（随机密码、随机端口、临时账号和申请记录），走 HTTP 验证。
 // 重点：
 //   1) 没开通时每讲只下发开头三成，后面的正文一句都不能出现在页面里，后面的插图也取不到；
-//   2) 页面上没有"免费""收费"（课程正文里本来就有的除外）、没有留邮箱表单，结尾是"想读全文，可以请作者喝杯咖啡"+联系方式；
-//   3) 作者在后台生成开通链接 → 对方打开、点按钮 → 这台设备能读全文；设备上限、停用、恢复、清空设备都生效；
+//   2) 页面上没有"免费""收费"（课程正文里本来就有的除外）、没有留邮箱表单，结尾是小字"想读全文，可以请作者喝杯咖啡"+打赏按钮；
+//   3) 读者注册登录（手机号+微信号+密码，scrypt 加盐、签名 cookie）→ 在锁住的讲次点打赏提交申请 → 后台同意后只能读这一讲，
+//      其他讲、其他课的同号讲次仍然锁着；拒绝后立刻读不了；微信登录两个路由先返回"暂未开通"；
 //   4) 全文模式下正文原样输出（不改字），web3-pm 的 115 张插图都按 [FIG:x_y] 标记插进去；第 8 讲有时效提示。
 // 用法：node test/course.test.js
 'use strict';
@@ -25,7 +26,7 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
 (async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'course-e2e-')), PORT = await freePort(), PASS = crypto.randomBytes(16).toString('hex');
   const srv = spawn(process.execPath, [SERVER], {
-    env: Object.assign({}, process.env, { ADMIN_PASSWORD: PASS, PORT: String(PORT), READER_GRANTS_FILE: path.join(TMP, 'grants.json'), COURSE_SECRET_FILE: path.join(TMP, 'secret'), LOGIN_LOG_FILE: path.join(TMP, 'login.log') }),
+    env: Object.assign({}, process.env, { ADMIN_PASSWORD: PASS, PORT: String(PORT), USERS_FILE: path.join(TMP, 'users.json'), LESSON_REQUESTS_FILE: path.join(TMP, 'requests.json'), COURSE_SECRET_FILE: path.join(TMP, 'secret'), LOGIN_LOG_FILE: path.join(TMP, 'login.log') }),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let out = ''; srv.stdout.on('data', d => out += d); srv.stderr.on('data', d => out += d);
@@ -56,8 +57,10 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
         assert(/private/.test(r.headers.get('cache-control')), 'private 缓存');
         assert(/^cr=;/.test(String(r.headers.get('set-cookie') || '')), '旧的留邮箱 cookie 应被清掉');
         assert(r.body.includes(`<link rel='canonical' href='https://aiucc.cn/courses/${id}/${l.no}'>`), 'canonical');
-        assert(r.body.includes('想读全文，可以请作者喝杯咖啡'), '应有请作者喝杯咖啡 ' + id + ' ' + l.no);
-        assert(r.body.includes('联系方式待填'), 'contact 没填时应显示联系方式待填');
+        assert(r.body.includes("<p class='gate-t'>想读全文，可以请作者喝杯咖啡</p>"), '请作者喝杯咖啡应是小字提示 ' + id + ' ' + l.no);
+        assert(!/<h2[^>]*>想读全文/.test(r.body), '请作者喝杯咖啡不应再是大标题');
+        assert(r.body.includes(`<a class='gate-btn' href='/login?next=${encodeURIComponent(`/courses/${id}/${l.no}#more`)}'>打赏</a>`), '没登录时打赏按钮引导去登录');
+        assert(!r.body.includes('待填'), 'contact 没填时不显示"待填"之类的占位');
         assert(!/gate-f|type='email'|\/api\/course\/unlock|留邮箱|留个邮箱/.test(r.body), '不应再有留邮箱表单');
         // 免费/收费：网站自己的文字（导航、面包屑、字数行、咖啡框、开通提示）里不能有；课程正文、节标题里原本就有的不算
         const openTxt = l.open.flatMap(s => s.blocks).map(blockText).join('\n');
@@ -95,78 +98,138 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
     assert.strictEqual((await req('/api/course/unlock', { method: 'POST', body: { email: 'a@example.com' } })).status, 404, '留邮箱接口应已删除');
     assert.strictEqual((await req('/api/admin/course-readers')).status, 404, '读者名单接口应已删除');
 
-    // 4) 后台开通
-    assert.strictEqual((await req('/api/admin/reader-grants')).status, 401, '开通接口要登录');
-    assert.strictEqual((await req('/api/admin/reader-grants', { method: 'POST', body: { note: 'x' } })).status, 401, '开通接口要登录');
+    // 4) 读者账号 + 按讲申请
+    const post = (p, body, cookie, token) => req(p, { method: 'POST', body, cookie, token });
+    const ckOf = r => String(r.headers.get('set-cookie') || '').split(';')[0];
+    const json = r => JSON.parse(r.body);
+    // 微信登录占位、登录页
+    for (const p of ['/auth/wechat', '/auth/wechat/callback']) { const r = await req(p); assert.strictEqual(r.status, 200, p); assert(r.body.includes('暂未开通'), p); }
+    const lp = await req('/login'); assert.strictEqual(lp.status, 200); assert(lp.body.includes('微信号') && lp.body.includes('/auth/wechat'));
+    // 没登录不能申请
+    assert.strictEqual((await post('/api/lesson-requests', { course: 'web3-pm', lesson: 3 })).status, 401, '没登录不能申请');
+    // 注册校验：手机号、微信号必填，密码至少 8 位
+    assert.strictEqual((await post('/api/user/register', { phone: '13800138000', wechat: '', password: 'longenough' })).status, 400, '微信号必填');
+    assert.strictEqual((await post('/api/user/register', { phone: '', wechat: 'wx1', password: 'longenough' })).status, 400, '手机号必填');
+    assert.strictEqual((await post('/api/user/register', { phone: '12345', wechat: 'wx1', password: 'longenough' })).status, 400, '手机号格式');
+    assert.strictEqual((await post('/api/user/register', { phone: '13800138000', wechat: 'wx1', password: 'short' })).status, 400, '密码太短');
+    // 不是 JSON 的请求不收（防跨站表单）
+    const form = await fetch(B + '/api/user/register', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'phone=13800138000&wechat=x&password=longenough' });
+    assert.strictEqual(form.status, 415, '表单提交应被拒');
+    // 注册成功：发登录 cookie（HttpOnly），返回打码手机号
+    const PW_A = 'reader-pass-' + crypto.randomBytes(4).toString('hex');
+    const ra1 = await post('/api/user/register', { phone: '+86 138-0013-8000', wechat: 'wx_reader_a', password: PW_A });
+    assert.strictEqual(ra1.status, 200, ra1.body);
+    assert.strictEqual(json(ra1).user.phone, '138****8000');
+    assert(/^us=[a-f0-9]{12}\.[a-z0-9]+\.[A-Za-z0-9_-]{22}$/.test(ckOf(ra1)), '登录 cookie：' + ckOf(ra1));
+    assert(/HttpOnly/.test(ra1.headers.get('set-cookie')) && /SameSite=Lax/.test(ra1.headers.get('set-cookie')));
+    assert.strictEqual((await post('/api/user/register', { phone: '13800138000', wechat: 'x', password: 'whatever-123' })).status, 409, '同一手机号不能重复注册');
+    // 密码加盐存，不落明文
+    const udb = JSON.parse(fs.readFileSync(path.join(TMP, 'users.json'), 'utf-8')).users;
+    assert.strictEqual(udb.length, 1); assert.strictEqual(udb[0].phone, '13800138000'); assert.strictEqual(udb[0].wechat, 'wx_reader_a');
+    assert(/^scrypt\$\d+\$\d+\$\d+\$[A-Za-z0-9+/=]{20,}\$[A-Za-z0-9+/=]{40,}$/.test(udb[0].pw), '密码应以 scrypt 加盐存');
+    assert(!fs.readFileSync(path.join(TMP, 'users.json'), 'utf-8').includes(PW_A), '不能存明文密码');
+    // 登录：错密码 401，对的 200
+    assert.strictEqual((await post('/api/user/login', { phone: '13800138000', password: 'wrong-password' })).status, 401);
+    assert.strictEqual((await post('/api/user/login', { phone: '13900000000', password: PW_A })).status, 401, '没注册的手机号');
+    const la = await post('/api/user/login', { phone: '13800138000', password: PW_A });
+    assert.strictEqual(la.status, 200);
+    const A = ckOf(la);
+    assert.strictEqual(json(await req('/api/user/me', { cookie: A })).user.wechat, 'wx_reader_a');
+    assert.strictEqual(json(await req('/api/user/me')).user, null);
+    // 改过签名的 cookie 不认
+    assert.strictEqual(json(await req('/api/user/me', { cookie: A.slice(0, -3) + 'AAA' })).user, null, '伪造 cookie');
+    // 登录后看锁住的讲次：打赏按钮可点，显示登录账号
+    let pg3 = await req('/courses/web3-pm/3', { cookie: A });
+    assert(pg3.body.includes("id='gate-apply' data-course='web3-pm' data-lesson='3'"), '登录后有打赏按钮');
+    assert(pg3.body.includes('已登录 138****8000'));
+    // 申请：不存在的讲次 400；第 3 讲 → 待处理；重复点不重复建
+    assert.strictEqual((await post('/api/lesson-requests', { course: 'web3-pm', lesson: 99 }, A)).status, 400);
+    assert.strictEqual((await post('/api/lesson-requests', { course: 'nope', lesson: 1 }, A)).status, 400);
+    const ap = await post('/api/lesson-requests', { course: 'web3-pm', lesson: 3 }, A);
+    assert.strictEqual(ap.status, 200); assert.strictEqual(json(ap).status, 'pending'); assert(!isNaN(Date.parse(json(ap).at)));
+    assert.strictEqual(json(await post('/api/lesson-requests', { course: 'web3-pm', lesson: 3 }, A)).fresh, false, '重复申请不新建');
+    pg3 = await req('/courses/web3-pm/3', { cookie: A });
+    assert(pg3.body.includes('已申请') && !pg3.body.includes("id='gate-apply'"), '已申请状态');
+    assert(pg3.body.includes('想读全文') && !pg3.body.includes('已开通全文'), '待处理时仍然锁着');
+    // 后台申请列表：要后台登录；能看到谁、哪门课、哪一讲、什么时候、状态
+    assert.strictEqual((await req('/api/admin/lesson-requests')).status, 401);
+    assert.strictEqual((await post('/api/admin/lesson-requests/0123456789', { action: 'approve' })).status, 401);
     const token = JSON.parse((await req('/api/login', { method: 'POST', body: { password: PASS } })).body).token;
     assert(token, '登录拿 token');
-    assert.strictEqual((await req('/api/admin/reader-grants', { method: 'POST', token, body: { note: '', course: 'web3-pm' } })).status, 400, '没写备注不让开');
-    assert.strictEqual((await req('/api/admin/reader-grants', { method: 'POST', token, body: { note: 'x', course: 'nope' } })).status, 400, '不存在的课程');
-    const g = JSON.parse((await req('/api/admin/reader-grants', { method: 'POST', token, body: { note: '测试读者', course: 'web3-pm', max: 1 } })).body);
-    assert(/^https:\/\/aiucc\.cn\/read\/[a-f0-9]{10}\.[A-Za-z0-9_-]{22}$/.test(g.link), '开通链接格式：' + g.link);
-    // 伪造/改过的链接无效
-    assert.strictEqual((await req('/read/' + g.id + '.' + 'A'.repeat(22))).status, 404, '伪造链接');
-    // 打开链接只显示说明，不占名额
-    const land = await req(g.path);
-    assert.strictEqual(land.status, 200); assert(land.body.includes('在这台设备上开通')); assert(!land.headers.get('set-cookie'));
-    const land2 = await req(g.path); assert.strictEqual(land2.status, 200, 'GET 多次也不占名额');
-    // 点按钮开通
-    const act = await req(g.path, { method: 'POST' });
-    assert.strictEqual(act.status, 303); assert.strictEqual(act.headers.get('location'), '/courses/web3-pm/1');
-    const ra = String(act.headers.get('set-cookie') || '').split(';')[0];
-    assert(/^ra=[a-f0-9]{10}\.[a-f0-9]{10}\.[A-Za-z0-9_-]{22}$/.test(ra), '设备凭证 cookie：' + ra);
-    assert(/HttpOnly/.test(act.headers.get('set-cookie')));
-    // 同一设备再打开链接：显示已开通
-    assert((await req(g.path, { cookie: ra })).body.includes('已开通'));
-    // 名额 1：第二台设备开不了
-    assert.strictEqual((await req(g.path, { method: 'POST' })).status, 403, '设备数已满');
-    // 全文：每讲所有正文都在、原样输出，插图都在，没有咖啡框
+    let lr = json(await req('/api/admin/lesson-requests', { token }));
+    assert.strictEqual(lr.list.length, 1); assert.strictEqual(lr.pending, 1); assert.strictEqual(lr.users, 1);
+    const q = lr.list[0];
+    assert.strictEqual(q.phone, '13800138000'); assert.strictEqual(q.wechat, 'wx_reader_a'); assert.strictEqual(q.course, 'web3-pm'); assert.strictEqual(q.lesson, 3);
+    assert.strictEqual(q.courseTitle, DATA['web3-pm'].course.title); assert.strictEqual(q.lessonTitle, C.lesson(DATA['web3-pm'], 3).title);
+    assert.strictEqual(q.status, 'pending'); assert(!isNaN(Date.parse(q.at)));
+    const decide = (id, action) => post('/api/admin/lesson-requests/' + id, { action }, null, token);
+    assert.strictEqual((await decide(q.id, 'bogus')).status, 400);
+    assert.strictEqual((await decide('ffffffffff', 'approve')).status, 404);
+    // 同意 → 只能读第 3 讲全文；第 2、4 讲和 vibe-coding 第 3 讲仍然锁着（课程 + 讲次都要对上）
+    assert.strictEqual((await decide(q.id, 'approve')).status, 200);
+    const l3 = C.lesson(DATA['web3-pm'], 3), full3 = await req('/courses/web3-pm/3', { cookie: A });
+    assert(full3.body.includes('已开通全文') && !full3.body.includes('想读全文'), '同意后能读第 3 讲');
+    assert.strictEqual(flat(lbody(full3.body)), l3.secs.flatMap(s => [s.title.replace(/\s+/g, '')].concat(s.blocks.map(blockText))).join(''), '第 3 讲全文一字不差');
+    for (const [cid, no] of [['web3-pm', 2], ['web3-pm', 4], ['vibe-coding', 3]]) assert((await req(`/courses/${cid}/${no}`, { cookie: A })).body.includes('想读全文'), `${cid} 第 ${no} 讲应仍然锁着`);
+    assert((await req('/courses/web3-pm/3')).body.includes('想读全文'), '没登录的人仍然锁着');
+    // 插图：第 3 讲后面的图能取到，别的讲后面的图仍然取不到
+    const fig3 = figs.find(f => f[1].no === 3 && !f[1].open), figX = figs.find(f => f[1].no !== 3 && !f[1].open);
+    if (fig3) assert.strictEqual((await req('/web3-img/' + fig3[0] + '.png', { cookie: A })).status, 200, '已开通讲次的插图');
+    assert.strictEqual((await req('/web3-img/' + figX[0] + '.png', { cookie: A })).status, 404, '其他讲的插图仍然取不到');
+    // 另一个读者读不了 A 的讲次
+    const rb = await post('/api/user/register', { phone: '13900139000', wechat: 'wx_reader_b', password: 'reader-b-pass' });
+    const Bk = ckOf(rb);
+    assert((await req('/courses/web3-pm/3', { cookie: Bk })).body.includes('想读全文'), '授权只给申请的那个人');
+    // 拒绝 → 立刻读不了，显示可以再申请；再申请回到待处理
+    assert.strictEqual(json(await decide(q.id, 'reject')).status, 'rejected');
+    pg3 = await req('/courses/web3-pm/3', { cookie: A });
+    assert(pg3.body.includes('想读全文') && pg3.body.includes('上次申请没有通过') && pg3.body.includes("id='gate-apply'"), '拒绝后锁回并可再申请');
+    assert.strictEqual(json(await post('/api/lesson-requests', { course: 'web3-pm', lesson: 3 }, A)).status, 'pending');
+    lr = json(await req('/api/admin/lesson-requests', { token }));
+    assert.strictEqual(lr.list.length, 1, '同一人同一讲只有一条记录'); assert.strictEqual(lr.list[0].status, 'pending');
+    // 退出登录：cookie 清掉
+    const lo = await post('/api/user/logout', {}, A);
+    assert(/^us=;/.test(String(lo.headers.get('set-cookie'))) && /Max-Age=0/.test(lo.headers.get('set-cookie')));
+    // 旧的按设备开通链接和 cookie 作废
+    assert.strictEqual((await req('/read/0123456789.' + 'A'.repeat(22))).status, 410, '旧开通链接已停用');
+    assert.strictEqual((await req('/api/admin/reader-grants', { token })).status, 404, '旧开通接口已删除');
+    assert(/(^|, )ra=;/.test(String((await req('/courses/web3-pm/1', { cookie: 'ra=x' })).headers.get('set-cookie') || '')), '旧的 ra cookie 应被清掉');
+
+    // 全文原样：读者 A 申请 web3-pm 全部 12 讲、读者 B 申请 vibe-coding 全部 20 讲，后台全部同意
+    const approveAll = async (ck, cid) => {
+      for (const l of DATA[cid].lessons) assert.strictEqual((await post('/api/lesson-requests', { course: cid, lesson: l.no }, ck)).status, 200);
+      for (const x of json(await req('/api/admin/lesson-requests', { token })).list) if (x.course === cid && x.status !== 'approved') assert.strictEqual((await decide(x.id, 'approve')).status, 200);
+    };
+    await approveAll(A, 'web3-pm');
     let imgs = 0;
     for (const l of DATA['web3-pm'].lessons) {
-      const r = await req('/courses/web3-pm/' + l.no, { cookie: ra });
+      const r = await req('/courses/web3-pm/' + l.no, { cookie: A });
       assert(!r.body.includes('想读全文'), '已开通不应再有咖啡框 ' + l.no);
       assert(r.body.includes('已开通全文'));
       const want = l.secs.flatMap(s => [s.title.replace(/\s+/g, '')].concat(s.blocks.map(blockText))).join('');
-      const got = flat(lbody(r.body));
-      assert.strictEqual(got, want, 'web3-pm 第 ' + l.no + ' 讲全文应与数据一字不差');
+      assert.strictEqual(flat(lbody(r.body)), want, 'web3-pm 第 ' + l.no + ' 讲全文应与数据一字不差');
       imgs += (r.body.match(/<img src='\/web3-img\//g) || []).length;
     }
     assert.strictEqual(imgs, 115, '115 张插图都应插入正文');
-    assert.strictEqual((await req('/web3-img/' + lockedFig[0] + '.png', { cookie: ra })).status, 200, '开通后插图能取到');
-    // 只开了 web3-pm：vibe-coding 仍然只有开头
-    assert((await req('/courses/vibe-coding/1', { cookie: ra })).body.includes('想读全文'), '开通范围只限所选课程');
-    // 停用 → 立刻读不了；恢复 → 又能读；清空设备 → 这台设备失效，名额空出来
-    const op = a => req('/api/admin/reader-grants/' + g.id, { method: 'POST', token, body: { action: a } });
-    assert.strictEqual((await op('revoke')).status, 200);
-    assert((await req('/courses/web3-pm/2', { cookie: ra })).body.includes('想读全文'), '停用后应读不了');
-    assert.strictEqual((await req(g.path)).status, 410, '停用后链接显示已停用');
-    await op('restore');
-    assert(!(await req('/courses/web3-pm/2', { cookie: ra })).body.includes('想读全文'), '恢复后又能读');
-    await op('reset');
-    assert((await req('/courses/web3-pm/2', { cookie: ra })).body.includes('想读全文'), '清空设备后这台设备失效');
-    assert.strictEqual((await req(g.path, { method: 'POST' })).status, 303, '清空后名额空出来');
-    assert.strictEqual((await op('bogus')).status, 400);
-    // 全部课程的开通：vibe-coding 全文原样（每节 HTML 原样输出）、参考文献在
-    const all = JSON.parse((await req('/api/admin/reader-grants', { method: 'POST', token, body: { note: '全部', course: '*' } })).body);
-    const ck2 = String((await req(all.path, { method: 'POST' })).headers.get('set-cookie') || '').split(';')[0];
+    assert.strictEqual((await req('/web3-img/' + lockedFig[0] + '.png', { cookie: A })).status, 200, '开通后插图能取到');
+    assert((await req('/courses/vibe-coding/1', { cookie: A })).body.includes('想读全文'), '开通范围只限申请过的讲次');
+    await approveAll(Bk, 'vibe-coding');
     const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'course-vibe-coding.json'), 'utf-8'));
     for (const l of raw.lessons) {
-      const r = await req('/courses/vibe-coding/' + l.no, { cookie: ck2 });
+      const r = await req('/courses/vibe-coding/' + l.no, { cookie: Bk });
       assert(!r.body.includes('想读全文'), 'vibe-coding 全文 ' + l.no);
       const pg = r.body.replace(/>\s+</g, '><');
       for (const s of l.sections) assert(pg.includes(s.html.replace(/>\s+</g, '><').trim()), 'vibe-coding 第 ' + l.no + ' 讲正文应原样输出：' + s.title);
       if (l.refs) assert(r.body.includes("id='refs'"), '参考文献 ' + l.no);
     }
-    const gl = JSON.parse((await req('/api/admin/reader-grants', { token })).body);
-    assert.strictEqual(gl.list.length, 2); assert.strictEqual(gl.list[0].note, '全部');
-    assert.strictEqual((await op('delete')).status, 200);
-    assert.strictEqual((await req(g.path)).status, 404, '删除后链接无效');
+    lr = json(await req('/api/admin/lesson-requests', { token }));
+    assert.strictEqual(lr.approved, 32); assert.strictEqual(lr.users, 2);
 
     // 5) sitemap 收录两门课；其他页面照常
     const sm = await req('/sitemap.xml');
     for (const id of COURSES) for (const l of DATA[id].lessons) assert(sm.body.includes(`<loc>https://aiucc.cn/courses/${id}/${l.no}</loc>`), 'sitemap ' + id + ' ' + l.no);
-    assert(!sm.body.includes('/read/'), '开通链接不进 sitemap');
-    for (const p of ['/', '/blog', '/music', '/inference', '/compute', '/support', '/chat', '/k12', '/admin']) assert.strictEqual((await req(p)).status, 200, p);
+    assert(!sm.body.includes('/read/') && !sm.body.includes('/login'), '开通链接、登录页不进 sitemap');
+    for (const p of ['/', '/blog', '/music', '/inference', '/compute', '/support', '/chat', '/k12', '/admin', '/login']) assert.strictEqual((await req(p)).status, 200, p);
     assert.strictEqual((await req('/courses/vibe-coding/21')).status, 404);
     assert.strictEqual((await req('/courses/web3-pm/13')).status, 404);
     assert.strictEqual((await req('/courses/web3-pm')).status, 301);

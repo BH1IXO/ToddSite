@@ -233,6 +233,8 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 (function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function safeUrl(u){return /^https?:\/\//.test(u||'')?u:''}
+  // 联系方式的值：空的、或者只是"待填"之类的占位文字，都当没填，整行不显示
+  function filled(v){var s=String(v==null?'':v).trim();return s&&!/待填|待补|待定|暂无|未填|^(无|TBD|TODO|N\/?A|[-—–_.·…]+)$/i.test(s)?s:''}
   function pad2(n){n=parseInt(n,10)||0;return (n<10?'0':'')+n}
   var $=function(id){return document.getElementById(id)};
 
@@ -292,22 +294,22 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 
   function renderContact(d){
     var c=d.contact||{},so=d.socials||[],rows=[];
-    if(c.email)rows.push(['邮箱',esc(c.email)]);
-    if(c.wechat)rows.push(['微信',esc(c.wechat)]);
+    if(filled(c.email))rows.push(['邮箱',esc(filled(c.email))]);
+    if(filled(c.wechat))rows.push(['微信',esc(filled(c.wechat))]);
     (c.github||[]).forEach(function(u){var x=safeUrl(u);if(x)rows.push(['GitHub','<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer">'+esc(x.replace(/^https?:\/\/(www\.)?/,''))+'</a>'])});
     // 社交账号：全平台同名，账号只写一次，平台用 logo 标签排开；有链接的做成可点
     var socIcon={'小红书':'xiaohongshu','抖音':'douyin','B 站':'bilibili','B站':'bilibili','视频号':'channels'};
-    var handle=(so.map(function(s){return String(s.handle||'').trim()}).filter(Boolean)[0])||'';
+    var handle=(so.map(function(s){return filled(s.handle)}).filter(Boolean)[0])||'';
     var socialRows=so.map(function(s){
       var x=safeUrl(s.url),nm=String(s.name||'').trim(),ic=socIcon[nm]||'';
       var img=ic?'<img src="/soc/'+ic+'.svg" alt="" width="16" height="16" aria-hidden="true">':'';
       var ink=img+'<span>'+esc(nm)+'</span>';
-      var tt=esc(nm+' · '+(s.handle||handle));
+      var hd=filled(s.handle)||handle,tt=esc(hd?nm+' · '+hd:nm);
       return x?'<a href="'+esc(x)+'" target="_blank" rel="noopener noreferrer" title="'+tt+'">'+ink+'</a>'
-              :'<span title="'+tt+'（同名搜）">'+ink+'</span>';
+              :'<span title="'+tt+(hd?'（同名搜）':'')+'">'+ink+'</span>';
     }).join('');
-    var socBlock=socialRows?('<div class="soc"><p class="soc-h">全平台同名 <b>'+esc(handle||'—')+'</b></p><div class="soc-row">'+socialRows+'</div></div>'):'';
-    $('contact-box').innerHTML='<div class="head"><div><p class="kicker">Contact</p><h2>跟我聊聊</h2></div><p class="lead">'+esc(c.note)+'</p></div>'
+    var socBlock=socialRows?('<div class="soc">'+(handle?'<p class="soc-h">全平台同名 <b>'+esc(handle)+'</b></p>':'')+'<div class="soc-row">'+socialRows+'</div></div>'):'';
+    $('contact-box').innerHTML='<div class="head"><div><p class="kicker">Contact</p><h2>跟我聊聊</h2></div>'+(filled(c.note)?'<p class="lead">'+esc(c.note)+'</p>':'')+'</div>'
       +'<p style="margin:0 0 28px"><a class="btn solid" href="/chat">去和我的 AI 分身聊聊 →</a></p>'
       +(rows.length?'<ul class="contact-list">'+rows.map(function(r){return '<li><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></li>'}).join('')+'</ul>':'')
       +socBlock;

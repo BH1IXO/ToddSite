@@ -12,3 +12,9 @@ data/logs/
 data/kb/
 data/course-readers.jsonl
 data/course-secret
+data/reader-grants.json
+data/reader-grants.json.tmp
+data/users.json
+data/users.json.tmp
+data/lesson-requests.json
+data/lesson-requests.json.tmp

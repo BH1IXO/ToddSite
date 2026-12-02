@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='robots' content='noindex,nofollow'>
+<title>登录 / 注册 · 刘涛 Todd</title>
+<style>
+/* 读者登录 / 注册：手机号 + 密码；注册时微信号必填。登录状态在 HttpOnly cookie 里，页面脚本不碰 */
+:root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--soft:#F7F7F8;--err:#C62828;--ok:#2E7D32;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--soft:#16161A;--err:#EF5350;--ok:#66BB6A;color-scheme:dark}}
+:root[data-theme='dark']{--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--soft:#16161A;--err:#EF5350;--ok:#66BB6A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+main{max-width:24rem;margin:0 auto;padding:12vh 22px 64px}
+.back{font-size:14px;color:var(--mute);text-decoration:none}
+h1{font-size:1.5rem;margin:14px 0 4px;letter-spacing:-.02em}
+.sub{margin:0 0 20px;font-size:14px;color:var(--mute)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{flex:1;font:inherit;font-size:15px;padding:10px 0;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected='true']{color:var(--fg);border-bottom-color:var(--fg)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.btn{display:block;width:100%;margin-top:20px;font:inherit;font-size:16px;cursor:pointer;color:var(--bg);background:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:11px 0}
+.btn[disabled]{opacity:.6;cursor:default}
+.msg{min-height:1.5em;margin:12px 0 0;font-size:14px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.alt{margin-top:28px;padding-top:16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute)}
+.who{padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+</style>
+<link rel='stylesheet' href='/theme.css'>
+</head>
+<body>
+<main>
+<a class='back' href='/courses'>← 课程目录</a>
+<h1>登录 / 注册</h1>
+<p class='sub'>登录后，在想读的那一讲底部点“打赏”提交阅读申请，作者同意后就能读这一讲的全文。</p>
+<div id='who' class='who' hidden></div>
+<div id='forms'>
+<div class='tabs' role='tablist'><button type='button' role='tab' id='t-login' aria-selected='true'>登录</button><button type='button' role='tab' id='t-reg' aria-selected='false'>注册</button></div>
+<form id='f' novalidate>
+  <label for='phone'>手机号</label><input id='phone' name='phone' type='tel' inputmode='numeric' autocomplete='tel' maxlength='16' required>
+  <div id='wx-row' hidden><label for='wechat'>微信号（方便作者联系你）</label><input id='wechat' name='wechat' maxlength='40' autocomplete='off'></div>
+  <label for='pw'>密码<span id='pw-tip' hidden>（至少 8 位）</span></label><input id='pw' name='password' type='password' autocomplete='current-password' maxlength='128' required>
+  <button class='btn' id='go' type='submit'>登录</button>
+  <p class='msg' id='msg' role='status'></p>
+</form>
+<p class='alt'><a href='/auth/wechat'>微信登录</a>（暂未开通）</p>
+</div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var mode='login';
+  // 登录后回到哪里：只接受站内路径
+  var next=new URLSearchParams(location.search).get('next')||'/courses';
+  if(!/^\/(?!\/)/.test(next)||/^\/\\/.test(next))next='/courses';
+  function setMode(m){
+    mode=m;
+    $('t-login').setAttribute('aria-selected',m==='login'?'true':'false');
+    $('t-reg').setAttribute('aria-selected',m==='reg'?'true':'false');
+    $('wx-row').hidden=m!=='reg';$('pw-tip').hidden=m!=='reg';
+    $('pw').setAttribute('autocomplete',m==='reg'?'new-password':'current-password');
+    $('go').textContent=m==='reg'?'注册并登录':'登录';
+    say('');
+  }
+  function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+  $('t-login').addEventListener('click',function(){setMode('login')});
+  $('t-reg').addEventListener('click',function(){setMode('reg')});
+  $('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var body={phone:$('phone').value.trim(),password:$('pw').value};
+    if(mode==='reg')body.wechat=$('wechat').value.trim();
+    if(!body.phone){say('请填写手机号','err');return}
+    if(mode==='reg'&&!body.wechat){say('请填写微信号','err');return}
+    if(!body.password){say('请填写密码','err');return}
+    $('go').disabled=true;say(mode==='reg'?'注册中…':'登录中…');
+    fetch(mode==='reg'?'/api/user/register':'/api/user/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'出错了，请稍后再试');return j})})
+      .then(function(){say('成功，正在跳转…','ok');location.href=next})
+      .catch(function(x){say(x.message,'err');$('go').disabled=false});
+  });
+  // 已登录：显示当前账号，可退出或直接回去
+  fetch('/api/user/me',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(!j.user)return;
+    var w=$('who');w.hidden=false;$('forms').hidden=true;
+    w.innerHTML='';w.appendChild(document.createTextNode('已登录 '+j.user.phone+' · '));
+    var a=document.createElement('a');a.href=next;a.textContent='返回';w.appendChild(a);
+    w.appendChild(document.createTextNode(' · '));
+    var o=document.createElement('a');o.href='#';o.textContent='退出登录';w.appendChild(o);
+    o.addEventListener('click',function(e){e.preventDefault();fetch('/api/user/logout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin'}).then(function(){location.reload()})});
+  }).catch(function(){});
+  if(location.hash==='#reg')setMode('reg');
+})();
+</script>
+<script src='/theme.js'></script>
+</body>
+</html>
