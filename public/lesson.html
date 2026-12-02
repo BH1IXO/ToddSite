@@ -61,15 +61,19 @@ h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.3;letter-spacing:-.03em;marg
 .lbody tr:last-child td{border-bottom:0}
 .lbody th{background:var(--soft);font-weight:600}
 .lbody .refs{font-size:14.5px;line-height:1.7;color:var(--mute)}
-/* 开头三成之后：请作者喝杯咖啡 + 联系方式 */
+/* 开头三成之后：小字提示 + 打赏按钮（点一下即提交本讲的阅读申请）+ 联系方式 */
 .gate{margin:2.4em 0 1em;padding:28px clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:6px;background:var(--soft);scroll-margin-top:16px}
 .gate-k{margin:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--mute)}
-.gate h2{margin:8px 0 0;font-size:1.4rem;line-height:1.4;letter-spacing:-.02em}
+.gate-t{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--mute)}
+.gate-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.gate-btn{display:inline-flex;align-items:center;min-height:38px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--bg);background:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:0 18px;text-decoration:none}
+.gate-btn[disabled]{cursor:default;color:var(--mute);background:transparent;border-color:var(--line)}
+.gate-s{font-size:13px;color:var(--mute)}
+.gate-u{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
 .gate-c{list-style:none;margin:14px 0 0;padding:0;font-size:15.5px}
 .gate-c li{display:flex;gap:12px;margin:.3em 0}
 .gate-c .k{color:var(--mute);min-width:3em}
 .gate-c .v{overflow-wrap:anywhere}
-.gate-tbd{color:var(--mute)}
 /* 时效提示、出处 */
 .notice{margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;background:var(--soft);font-size:14.5px;line-height:1.7}
 .lsrc{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
@@ -116,7 +120,6 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
 .lbody h3{font-size:1.08rem}
 .lbody table{font-size:13.5px}
 .lbody th,.lbody td{padding:7px 9px}
-.gate h2{font-size:1.2rem}
 .pager{grid-template-columns:1fr;gap:10px;margin-top:40px}
 .pager .nx{text-align:left}
 }
@@ -148,6 +151,21 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
     },{rootMargin:'0px 0px -70% 0px'});
     Array.prototype.forEach.call(document.querySelectorAll('.lbody .sec, #more'),function(s){io.observe(s)});
   }
+  /* 打赏 = 提交本讲的阅读申请（暂不真付款）；没登录时按钮是去登录页的链接 */
+  var ap=document.getElementById('gate-apply'),st=document.getElementById('gate-s');
+  if(ap)ap.addEventListener('click',function(){
+    ap.disabled=true;st.textContent='提交中…';
+    fetch('/api/lesson-requests',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({course:ap.getAttribute('data-course'),lesson:+ap.getAttribute('data-lesson')})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401){location.href='/login?next='+encodeURIComponent(location.pathname+'#more');return}
+        if(!r.ok)throw new Error(j.error||'提交失败，请稍后再试');
+        if(j.status==='approved'){location.reload();return}
+        ap.textContent='已申请';st.textContent='已提交申请，作者同意后刷新本页即可读全文';
+      })})
+      .catch(function(x){ap.disabled=false;st.textContent=x.message});
+  });
+  var out=document.getElementById('gate-out');
+  if(out)out.addEventListener('click',function(e){e.preventDefault();fetch('/api/user/logout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin'}).then(function(){location.reload()})});
 })();
 </script>
 <script src='/theme.js'></script>
