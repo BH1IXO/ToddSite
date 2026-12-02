@@ -29,10 +29,41 @@ const AUTH = AUTH_LIB.create({
 });
 setInterval(AUTH.prune, 10 * 60e3).unref();
 // 读者账号（手机号 + 密码，登录态在签名 cookie 里）：data/users.json
-const READERS = require('./lib/users').create({ secret: COURSE.loadSecret(ROOT), file: process.env.USERS_FILE || path.join(ROOT, 'data', 'users.json') });
+const USERS_LIB = require('./lib/users');
+const READERS = USERS_LIB.create({
+  secret: COURSE.loadSecret(ROOT),
+  file: process.env.USERS_FILE || path.join(ROOT, 'data', 'users.json'),
+  reviewerPhone: process.env.REVIEWER_PHONE || '',
+});
+const { maskPhone, maskWechat } = USERS_LIB;
 // 课程全文按讲授权：读者在讲次页点打赏提交申请，作者在后台同意后只开这一讲。记录在 data/lesson-requests.json
 const ACCESS = require('./lib/course-access').create({ file: process.env.LESSON_REQUESTS_FILE || path.join(ROOT, 'data', 'lesson-requests.json') });
 const reader = req => READERS.fromCookie(cookies(req)[READERS.COOKIE]);
+// 审批员：读者账号里 role 为 admin / reviewer 的人。和 ADMIN_PASSWORD 后台是两套身份，互不影响。
+const REVIEW_ROLES = ['admin', 'reviewer'];
+const staff = req => { const u = reader(req); return u && REVIEW_ROLES.indexOf(u.role) >= 0 ? u : null; };
+// 申请列表 / 同意拒绝 / 查看完整联系方式：老的 ADMIN_PASSWORD token 或审批员读者 cookie 都行
+const mayReview = req => authed(req) || !!staff(req);
+// 已登录但没权限 → 403；完全没登录 → 401
+const denyReview = (req, res) => {
+  const loggedIn = !!reader(req) || authed(req);
+  return send(res, loggedIn ? 403 : 401, { error: loggedIn ? '没有审批权限' : '未登录或登录已过期' });
+};
+// 列表和外部拉取接口共用：课程名 + 讲次标题（读不到就退回 id / 空串）
+function lessonInfo(courseId, lessonNo) {
+  let d = null; try { d = COURSE.load(ROOT, courseId); } catch (e) {}
+  const l = d && COURSE.lesson(d, lessonNo);
+  return { courseTitle: d ? d.course.title : courseId, lessonTitle: l ? l.title : '' };
+}
+// 查看完整联系方式的审计日志，格式与 data/logs/admin-login.log 一致（一行一条 JSON）
+const CONTACT_LOG = process.env.CONTACT_LOG_FILE || path.join(ROOT, 'data', 'logs', 'contact-view.log');
+function auditContact(ev) {
+  try {
+    fs.mkdirSync(path.dirname(CONTACT_LOG), { recursive: true });
+    try { if (fs.statSync(CONTACT_LOG).size > 5 * 1024 * 1024) fs.renameSync(CONTACT_LOG, CONTACT_LOG + '.1'); } catch (e) {}
+    fs.appendFileSync(CONTACT_LOG, JSON.stringify(Object.assign({ time: new Date().toISOString() }, ev)) + '\n', { mode: 0o600 });
+  } catch (e) { console.warn('[audit] 写 contact-view.log 失败：' + e.message); }
+}
 const canRead = (req, courseId, no) => { const u = reader(req); return !!u && ACCESS.canRead(u.id, courseId, no); };
 const userCookie = (req, val, maxAge) => READERS.COOKIE + '=' + val + '; Path=/; Max-Age=' + maxAge + '; SameSite=Lax; HttpOnly' + (isHttps(req) ? '; Secure' : '');
 const isHttps = req => {
@@ -471,7 +502,7 @@ async function api(req, res, url) {
     const r = await READERS.register({ phone: o.phone, wechat: o.wechat, password: o.password });
     if (!r.ok) return send(res, r.code === 'exists' ? 409 : 400, { error: r.error });
     limited(regHits, ip, 3600e3, 5);
-    return send(res, 200, { ok: true, user: READERS.pub(r.user) }, null, { 'Set-Cookie': userCookie(req, READERS.issue(r.user), READERS.TTL_MS / 1000) });
+    return send(res, 200, { ok: true, user: READERS.pub(r.user, true) }, null, { 'Set-Cookie': userCookie(req, READERS.issue(r.user), READERS.TTL_MS / 1000) });
   }
   if (url === '/api/user/login' && req.method === 'POST') {
     if (!isJson(req)) return send(res, 415, { error: '请求格式不对' });
@@ -482,13 +513,13 @@ async function api(req, res, url) {
     if (limited(userFails, ip, 15 * 60e3, 10, true) || limited(userFails, pk, 15 * 60e3, 10, true)) return send(res, 429, { error: '尝试次数过多，请 15 分钟后再试' });
     const r = await READERS.login(o.phone, o.password);
     if (!r.ok) { limited(userFails, ip, 15 * 60e3, 10); limited(userFails, pk, 15 * 60e3, 10); return send(res, 401, { error: '手机号或密码不对' }); }
-    return send(res, 200, { ok: true, user: READERS.pub(r.user) }, null, { 'Set-Cookie': userCookie(req, READERS.issue(r.user), READERS.TTL_MS / 1000) });
+    return send(res, 200, { ok: true, user: READERS.pub(r.user, true) }, null, { 'Set-Cookie': userCookie(req, READERS.issue(r.user), READERS.TTL_MS / 1000) });
   }
   if (url === '/api/user/logout' && req.method === 'POST') {
     return send(res, 200, { ok: true }, null, { 'Set-Cookie': userCookie(req, '', 0) });
   }
   if (url === '/api/user/me' && req.method === 'GET') {
-    return send(res, 200, { user: READERS.pub(reader(req)) }, null, { 'Cache-Control': 'private, no-store' });
+    return send(res, 200, { user: READERS.pub(reader(req), true) }, null, { 'Cache-Control': 'private, no-store' });
   }
   // ---- 讲次阅读申请：读者在锁住的讲次底部点打赏 = 提交申请（暂不真付款）----
   if (url === '/api/lesson-requests' && req.method === 'POST') {
@@ -504,27 +535,70 @@ async function api(req, res, url) {
     const r = ACCESS.apply(u.id, course, no);
     return send(res, 200, { ok: true, status: r.req.status, fresh: r.fresh, at: r.req.at });
   }
-  // ---- 后台：申请列表，同意 / 拒绝 ----
+  // ---- 审批：申请列表（脱敏），同意 / 拒绝，按条查看完整联系方式 ----
+  // 老后台（ADMIN_PASSWORD token）和 /review 审批员（读者 cookie 里的 role）共用这套接口。
   if (url === '/api/admin/lesson-requests' && req.method === 'GET') {
-    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
-    const titles = {};
-    const lessonOf = (cid, no) => {
-      if (!(cid in titles)) { let d = null; try { d = COURSE.load(ROOT, cid); } catch (e) {} titles[cid] = d; }
-      const d = titles[cid], l = d && COURSE.lesson(d, no);
-      return { courseTitle: d ? d.course.title : cid, lessonTitle: l ? l.title : '' };
-    };
+    if (!mayReview(req)) return denyReview(req, res);
+    // 手机号、微信号服务端直接脱敏下发，页面上拿不到明文；要看完整得单独调 contact 接口（会写审计日志）
     const list = ACCESS.list().map(r => {
-      const u = READERS.byId(r.uid) || {};
-      return Object.assign({ id: r.id, phone: u.phone || '（账号已删除）', wechat: u.wechat || '', course: r.course, lesson: r.lesson, at: r.at, status: r.status, decidedAt: r.decidedAt || null, href: COURSE.lessonUrl(r.course, r.lesson) }, lessonOf(r.course, r.lesson));
+      const u = READERS.byId(r.uid);
+      return Object.assign({
+        id: r.id,
+        phone: u ? maskPhone(u.phone) : '（账号已删除）',
+        wechat: u ? maskWechat(u.wechat) : '',
+        course: r.course, lesson: r.lesson, at: r.at, status: r.status, decidedAt: r.decidedAt || null,
+        href: COURSE.lessonUrl(r.course, r.lesson),
+      }, lessonInfo(r.course, r.lesson));
     });
     const n = k => list.filter(r => r.status === k).length;
     return send(res, 200, { list, pending: n('pending'), approved: n('approved'), rejected: n('rejected'), users: READERS.list().length });
   }
   const lrm = url.match(/^\/api\/admin\/lesson-requests\/([a-f0-9]{10})$/);
   if (lrm && req.method === 'POST') {
-    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    if (!mayReview(req)) return denyReview(req, res);
     let o = {}; try { o = JSON.parse(await readBody(req, 1000)) || {}; } catch (e) { return send(res, 400, { error: '请求格式不对' }); }
     try { const r = ACCESS.decide(lrm[1], String(o.action || '')); return r ? send(res, 200, { ok: true, status: r.status }) : send(res, 404, { error: '没有这条申请' }); } catch (e) { return send(res, 400, { error: e.message }); }
+  }
+  // 单条完整联系方式：一次只给一条，且每次查看都记审计日志（谁、什么时候、从哪个 IP 看的）
+  const lrc = url.match(/^\/api\/admin\/lesson-requests\/([a-f0-9]{10})\/contact$/);
+  if (lrc && req.method === 'GET') {
+    if (!mayReview(req)) return denyReview(req, res);
+    const r = ACCESS.byId(lrc[1]);
+    if (!r) return send(res, 404, { error: '没有这条申请' });
+    const u = READERS.byId(r.uid);
+    const viewer = staff(req) || null, tokenOk = !viewer && authed(req);
+    auditContact({
+      requestId: r.id,
+      uid: viewer ? viewer.id : null,
+      role: viewer ? viewer.role : 'password',
+      ip: clientIp(req),
+      ua: String(req.headers['user-agent'] || ''),
+      via: tokenOk ? 'ADMIN_PASSWORD' : 'reader-cookie',
+    });
+    return send(res, 200, { id: r.id, phone: u ? u.phone : '', wechat: u ? u.wechat : '' }, null, { 'Cache-Control': 'private, no-store' });
+  }
+  // ---- 给外部定时任务拉取新申请（站上不做任何推送）。只认 REVIEW_FEED_TOKEN，不认读者/后台登录态 ----
+  if (url === '/api/review/pending' && req.method === 'GET') {
+    const want = String(process.env.REVIEW_FEED_TOKEN || '');
+    if (!want) return send(res, 503, { error: '服务未配置' }); // 没配 token 时宁可不服务，也不裸奔；不透露配置细节
+    const qs = new URL(req.url, 'http://x').searchParams;
+    const got = String(req.headers['x-review-token'] || qs.get('token') || '');
+    if (!got || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return send(res, 401, { error: 'token 不对' });
+    const sinceRaw = qs.get('since') || '';
+    let since = 0;
+    if (sinceRaw) { const t = Date.parse(sinceRaw); if (!Number.isFinite(t)) return send(res, 400, { error: 'since 要是 ISO 时间戳' }); since = t; }
+    const items = ACCESS.list()
+      .filter(r => r.status === 'pending' && (!since || Date.parse(r.at) > since))
+      .map(r => {
+        const u = READERS.byId(r.uid), info = lessonInfo(r.course, r.lesson);
+        // 严格只给脱敏值：不带 uid、不带明文手机号/微信号
+        return {
+          id: r.id, phoneMasked: u ? maskPhone(u.phone) : '', wechatMasked: u ? maskWechat(u.wechat) : '',
+          course: r.course, courseTitle: info.courseTitle, lesson: r.lesson, lessonTitle: info.lessonTitle,
+          at: r.at, href: COURSE.lessonUrl(r.course, r.lesson),
+        };
+      });
+    return send(res, 200, { pending: items.length, items }, null, { 'Cache-Control': 'no-store' });
   }
   // ---- 评论：访客提交先进待审，审核通过才对外显示 ----
   const CF = path.join(ROOT, 'data', 'comments.json');
@@ -724,6 +798,14 @@ http.createServer(async (req, res) => {
     const cgm = url.match(/^\/courses\/([a-z0-9][a-z0-9-]{0,47})\/?$/);
     if (cgm && COURSE.load(ROOT, cgm[1])) { res.writeHead(301, { Location: '/courses#c-' + cgm[1] }); return res.end(); }
     if (url === '/') url = '/index.html';
+    // 审批页 /review：读者账号登录（不是 ADMIN_PASSWORD）。没登录先去登录页，登录了但没有审批员角色返回 403 页面。
+    // /review.html 也走同一道门，避免绕过 /review 直接拿静态页。
+    if (url === '/review' || url === '/review/' || url === '/review.html') {
+      const ru = reader(req);
+      if (!ru) { res.writeHead(302, { Location: '/login?next=/review', 'Cache-Control': 'no-store' }); return res.end(); }
+      if (REVIEW_ROLES.indexOf(ru.role) < 0) return send(res, 403, readPage('无权访问', '<p>这个页面只对审批员开放。当前账号 ' + maskPhone(ru.phone) + ' 还没有审批权限。</p><p>如果是作者本人，请确认注册手机号与环境变量 <code>REVIEWER_PHONE</code> 一致。</p>'), 'text/html; charset=utf-8');
+      url = '/review.html';
+    }
     if (url === '/admin') url = '/admin.html';
     if (url === '/admin/kb') url = '/kb.html';
     if (url === '/admin/stats') url = '/stats.html';

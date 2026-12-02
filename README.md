@@ -13,6 +13,9 @@
 - `DEEPSEEK_MODEL`、`DEEPSEEK_API_URL` 可选，默认 deepseek-chat 与官方地址。
 - `PORT` 默认 3000；`TRUST_PROXY=1` 在反向代理后面时设置（N 层代理写 N）。会取 `X-Forwarded-For` 从右数第 N 个值，所以 nginx 要配 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`。在 nginx 后面却没设它，所有访客都会被当成 127.0.0.1，锁定会波及所有人（日志里会告警）。
 - `KB_DIR` 可选，知识库目录，默认 `data/kb`。测试用临时目录时不污染正式数据。
+- `REVIEWER_PHONE` 可选，审批员手机号（11 位）。这个手机号注册读者账号后自动获得审批员角色（`role: 'admin'`），可以打开 `/review` 审批阅读申请；还没注册时会记住，等注册那一刻生效。改这个值重启后，新号码下次登录注册时补上角色。
+- `REVIEW_FEED_TOKEN` 可选，外部定时任务拉取待处理申请用的密钥。没设置时 `/api/review/pending` 一律返回 503，接口不对外开放。设置后建议用 32 位以上随机串（`openssl rand -hex 24`）。
+- `CONTACT_LOG_FILE` 可选，查看完整联系方式的审计日志，默认 `data/logs/contact-view.log`。
 
 ## 后台登录防护
 
@@ -52,10 +55,14 @@
 - 审批：后台 `/admin` →“REQUESTS · 阅读申请”，列出手机号、微信号、哪门课哪一讲、申请时间、状态（待处理/已同意/已拒绝），每条可“同意”“拒绝”；已同意的再拒绝即收回。
 - 粒度是讲次：同意后这位读者只能读这一讲的全文（课程 + 讲次两个字段都要对上），同课其他讲、别的课仍然锁着；授权跟账号走，换设备登录同一账号照样能读。记录在 `data/lesson-requests.json`，逻辑在 `lib/course-access.js`。
 - 接口：读者 `POST /api/user/register|login|logout`、`GET /api/user/me`、`POST /api/lesson-requests {course, lesson}`（只收 JSON，防跨站表单）；后台（要登录）`GET /api/admin/lesson-requests`、`POST /api/admin/lesson-requests/<id> {action: approve|reject}`。
+- 手机号、微信号默认脱敏：申请列表统一返回 `138****5678` 和保留前 2 后 2 的微信号（不足 6 位整串打 `*`），响应里不会出现明文。要看完整联系方式，用 `GET /api/admin/lesson-requests/<id>/contact` 单条查看，每次查看都追加一行审计日志到 `data/logs/contact-view.log`（时间、申请 id、查看者 uid、角色、IP）。读者看自己的 `/api/user/me` 仍返回完整微信号。
+- 审批页 `/review`：用读者账号登录（不是 `ADMIN_PASSWORD`），只有 `role` 为 `admin` 或 `reviewer` 的账号能打开，其他人访问页面本身返回 403；未登录跳到 `/login?next=/review`。页面按待处理/已同意/已拒绝筛选，每条可同意或拒绝，点了立即生效。`REVIEWER_PHONE` 指定的手机号注册后自动获得 `role: 'admin'`。老的 `/admin` 密码后台继续可用，两个入口共用同一套接口。
+- 外部定时任务（每 10 分钟）拉取新增待处理申请：`GET /api/review/pending?since=<ISO 时间戳>&token=<REVIEW_FEED_TOKEN>`，也可以把 token 放在请求头 `x-review-token`。只返回 `status=pending` 且申请时间严格晚于 `since` 的条目，字段为 `{ id, phoneMasked, wechatMasked, course, courseTitle, lesson, lessonTitle, at, href }`，不含 uid 和明文联系方式。这个接口不认读者/后台登录态，只认 token，站上不做任何主动推送。
 - 微信网页授权登录先占位：`/auth/wechat`、`/auth/wechat/callback` 目前返回“暂未开通”，接入步骤写在 `server.js` 对应位置的注释里。
 - 原来后台生成专属链接、按设备开通的机制（`/read/...`、cookie `ra`、`data/reader-grants.json`）已停用：旧链接显示“已停用”并引导登录，带旧 cookie 的浏览器会被清掉。原来的留邮箱解锁（cookie `cr`）同样清掉。
 - 讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。
 - 测试：`node test/course.test.js`（CI 里也会跑）：两门课逐讲检查后面的内容一句都不出现；注册登录、申请、同意后只开这一讲、拒绝收回；全文与数据一字不差、115 张插图都在。
+- 审批与脱敏测试：`node test/review.test.js`（CI 里也会跑）：普通读者 /review 403、审批员 200；列表脱敏且响应无明文；contact 返回完整值并写审计日志；拉取接口错 token 拒绝、没配 token 503；`/api/user/me` 本人微信号仍完整。
 
 ## 分身对话
 

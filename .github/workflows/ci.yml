@@ -27,6 +27,8 @@ jobs:
         run: node test/card.test.js
       - name: Course lesson pages tests
         run: node test/course.test.js
+      - name: Review page, masking and feed tests
+        run: node test/review.test.js
       - name: Content gate
         run: python3 scripts/predeploy_gate.py --all
       - name: Validate content JSON

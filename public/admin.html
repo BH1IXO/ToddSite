@@ -273,7 +273,7 @@ select{min-height:44px}
     var f=$('lr-filter').value,list=r.list.filter(function(x){return f==='all'||x.status===f});
     $('lr-sum').textContent='待处理 '+r.pending+' · 已同意 '+r.approved+' · 已拒绝 '+r.rejected+' · 注册读者 '+r.users+' 人';
     $('lr-list').innerHTML=list.length?list.map(function(x){
-      return '<div class="pitem"><div style="min-width:0"><b>'+esc(x.phone)+'</b> <small>微信 '+esc(x.wechat)+'</small>'+
+      return '<div class="pitem" data-lrrow="'+esc(x.id)+'"><div style="min-width:0"><b data-lrphone>'+esc(x.phone)+'</b> <button type="button" data-lrcontact="'+esc(x.id)+'" style="font-size:.78rem;padding:2px 8px">查看完整</button> <small data-lrwechat>微信 '+esc(x.wechat)+'</small>'+
         '<div><a href="'+esc(x.href)+'" target="_blank" rel="noopener">《'+esc(x.courseTitle)+'》第 '+x.lesson+' 讲'+(x.lessonTitle?' '+esc(x.lessonTitle):'')+'</a></div>'+
         '<small>申请于 '+fmtL(x.at)+' · '+(LR_ST[x.status]||esc(x.status))+(x.decidedAt?'（'+fmtL(x.decidedAt)+'）':'')+'</small></div>'+
         '<div class="acts">'+(x.status!=='approved'?'<button type="button" class="primary" data-lr="'+esc(x.id)+'" data-act="approve">同意</button>':'')+
@@ -281,6 +281,17 @@ select{min-height:44px}
   }).catch(function(e){say('lr-msg',e.message,'err')})}
   $('lr-refresh').addEventListener('click',loadRequests);$('lr-filter').addEventListener('change',loadRequests);
   $('lr-list').addEventListener('click',function(e){
+    var c=e.target.closest('[data-lrcontact]');
+    if(c){
+      c.disabled=true;
+      api('GET','/api/admin/lesson-requests/'+encodeURIComponent(c.getAttribute('data-lrcontact'))+'/contact').then(function(j){
+        var row=c.closest('[data-lrrow]');if(!row)return;
+        row.querySelector('[data-lrphone]').textContent=j.phone||'—';
+        row.querySelector('[data-lrwechat]').textContent='微信 '+(j.wechat||'—')+'（完整）';
+        c.remove();
+      }).catch(function(x){c.disabled=false;say('lr-msg',x.message,'err')});
+      return;
+    }
     var b=e.target.closest('[data-lr]');if(!b)return;
     b.disabled=true;
     api('POST','/api/admin/lesson-requests/'+encodeURIComponent(b.getAttribute('data-lr')),{action:b.getAttribute('data-act')}).then(function(){say('lr-msg','');loadRequests()}).catch(function(x){b.disabled=false;say('lr-msg',x.message,'err')});

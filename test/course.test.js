@@ -159,7 +159,7 @@ const lbody = html => { const a = html.indexOf("<div class='lbody'>"), b = html.
     let lr = json(await req('/api/admin/lesson-requests', { token }));
     assert.strictEqual(lr.list.length, 1); assert.strictEqual(lr.pending, 1); assert.strictEqual(lr.users, 1);
     const q = lr.list[0];
-    assert.strictEqual(q.phone, '13800138000'); assert.strictEqual(q.wechat, 'wx_reader_a'); assert.strictEqual(q.course, 'web3-pm'); assert.strictEqual(q.lesson, 3);
+    assert.strictEqual(q.phone, '138****8000'); assert.strictEqual(q.wechat, 'wx*******_a'); assert.strictEqual(q.course, 'web3-pm'); assert.strictEqual(q.lesson, 3);
     assert.strictEqual(q.courseTitle, DATA['web3-pm'].course.title); assert.strictEqual(q.lessonTitle, C.lesson(DATA['web3-pm'], 3).title);
     assert.strictEqual(q.status, 'pending'); assert(!isNaN(Date.parse(q.at)));
     const decide = (id, action) => post('/api/admin/lesson-requests/' + id, { action }, null, token);
