@@ -1,7 +1,8 @@
 name: Deploy
 
 # 服务器直连 github.com 不稳定（TLS 中断 / 连接超时），所以不再在服务器上 git fetch。
-# 现在由 runner 检出代码、打包，再经 SSH 推到服务器解包并重启；data/ 不动。
+# 现在由 runner 检出代码、打包，再经 SSH 推到服务器解包并重启；data/ 不动，
+# 唯一例外是课程全文 data/course-*.json：它随代码发布，线上不在后台编辑，每次部署用仓库里的版本覆盖。
 
 on:
   workflow_run:
@@ -28,7 +29,10 @@ jobs:
 
       - name: Package
         run: |
-          tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -czf /tmp/site.tgz .
+          tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -cf /tmp/site.tar .
+          # 课程全文随代码发布（data/ 下其余内容不打包）
+          tar -rf /tmp/site.tar ./data/course-*.json
+          gzip -c /tmp/site.tar > /tmp/site.tgz && rm -f /tmp/site.tar
           ls -lh /tmp/site.tgz
 
       # 整包约 80MB，2026-11-29 run 46256055364 三次 scp 全部卡到 120s 超时。
@@ -56,7 +60,8 @@ jobs:
           for i in 1 2 3 4; do
             if [ "$MODE" = rsync ]; then
               if timeout 180 rsync -rlpz --checksum --partial --delete --timeout=60 --stats -e "ssh $OPTS" \
-                   --exclude=/.git --exclude=/.github --exclude=/data --exclude=/node_modules \
+                   --exclude=/.git --exclude=/.github --exclude=/node_modules \
+                   --include=/data/ --include='/data/course-*.json' --exclude='/data/*' \
                    ./ "$S:deploy-stage/"; then ok=1; break; fi
             else
               if timeout 180 scp $OPTS /tmp/site.tgz "$S:/tmp/site.tgz"; then ok=1; break; fi
@@ -73,7 +78,7 @@ jobs:
           cp -a data ~/backup/data-$(date +%F-%H%M%S)
           ls -dt ~/backup/data-* 2>/dev/null | tail -n +15 | xargs -r rm -rf
           if [ "$MODE" = rsync ]; then
-            # 只覆盖不删除，与原来 tar 解包的语义一致；data/ 不在 staging 里
+            # 只覆盖不删除，与原来 tar 解包的语义一致；staging 里的 data/ 只有课程全文 course-*.json
             cp -a ~/deploy-stage/. "$APP"/
           else
             tar xzf /tmp/site.tgz -C "$APP"
@@ -84,5 +89,6 @@ jobs:
           sleep 3
           curl -fsS -m 10 http://127.0.0.1:3000/api/site > /dev/null
           curl -fsS -m 10 "http://127.0.0.1:3000/api/chat/history?uid=none" | grep -q '"messages"'
+          curl -fsS -m 10 http://127.0.0.1:3000/courses/vibe-coding/1 | grep -q "id='gate-f'"
           echo deployed
           REMOTE

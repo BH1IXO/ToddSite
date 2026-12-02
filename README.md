@@ -32,6 +32,15 @@
 
 卡片不依赖系统字体和图像库：`lib/card-raster.js` 自己做抗锯齿光栅化和 PNG 编码，字形来自 `lib/card-fonts/*.bin.gz`（Noto Sans SC、Geist、Geist Mono，均为 OFL 协议，许可证在同目录）。要换字体或补字符：用 fontTools 运行 `python3 -I scripts/build-card-font.py 字符表.txt lib/card-fonts noto=NotoSansSC.ttf@500@all geist=Geist-600.ttf@@latin geistmono=GeistMono-500.ttf@@latin`，字符表里没有的汉字在卡片上会留空。测试：`node test/card.test.js`。
 
+## 课程讲次页
+
+- 每讲一个页面：`/courses/<课程id>/<讲次>`，如 `/courses/vibe-coding/1` 到 `/20`。全文在 `data/course-<课程id>.json`（每讲 `no/title/chars/freeChars/sections`，节上 `free: true` 为免费），封面在 `public/course-img/cover/NN.jpg`（找不到时用 `NN-01.jpg`）。有全文数据的课程，`/courses` 上的卡片整张可点，带封面和字数。
+- 页面由服务端直出（`lib/course.js`、模板 `public/lesson.html`）：左栏本讲目录，右栏分节正文；有单独的 title、canonical、description、JSON-LD，并进 sitemap。
+- 免费的节直接下发；其余的节只有留过邮箱的读者才下发——没留邮箱时 HTML 里根本没有这些内容，目录里只列节标题。留邮箱走 `POST /api/course/unlock`，成功后种一个 HMAC 签名的 cookie `cr`（约 400 天），全部讲次都能读，不收费。讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。
+- 读者名单追加在 `data/course-readers.jsonl`（同一邮箱只记一次，不进仓库），后台登录后 `GET /api/admin/course-readers` 查看。签名密钥优先取环境变量 `COURSE_SECRET`，否则首次启动时生成在 `data/course-secret`。
+- 部署：`data/` 下只有 `course-*.json` 会随代码发布并覆盖线上同名文件，其余数据照旧不动。
+- 测试：`node test/course.test.js`（CI 里也会跑），逐讲检查没留邮箱时锁住的内容一段都不出现。
+
 ## 分身对话
 
 - 回答前先从知识库检索与问题最相关的几段资料拼进提示词，不再整份倒给模型；知识库为空时自动用网站已公开内容初始化。

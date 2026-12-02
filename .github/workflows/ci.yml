@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 20
       - name: Syntax check
-        run: node --check server.js && node --check lib/auth.js && node --check scripts/kb.js && node --check lib/chunker.js && node --check lib/card.js && node --check lib/card-raster.js && node --check lib/share.js && for f in lib/kb/*.js; do node --check "$f"; done
+        run: node --check server.js && node --check lib/auth.js && node --check scripts/kb.js && node --check lib/chunker.js && node --check lib/card.js && node --check lib/card-raster.js && node --check lib/share.js && node --check lib/course.js && node --check lib/pages.js && for f in lib/kb/*.js; do node --check "$f"; done
       - name: Login protection tests
         run: |
           node test/auth.test.js
@@ -25,9 +25,11 @@ jobs:
         run: node test/chunker.test.js
       - name: Share card tests
         run: node test/card.test.js
+      - name: Course lesson pages tests
+        run: node test/course.test.js
       - name: Validate content JSON
         run: |
-          node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('data/site.json','utf8'));if(!s.profile||!s.profile.headline||!Array.isArray(s.projects))throw new Error('site.json invalid');for(const f of fs.readdirSync('data/posts')){if(f.endsWith('.json'))JSON.parse(fs.readFileSync('data/posts/'+f,'utf8'))}console.log('content ok')"
+          node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('data/site.json','utf8'));if(!s.profile||!s.profile.headline||!Array.isArray(s.projects))throw new Error('site.json invalid');for(const f of fs.readdirSync('data/posts')){if(f.endsWith('.json'))JSON.parse(fs.readFileSync('data/posts/'+f,'utf8'))}for(const f of fs.readdirSync('data')){if(/^course-.*\\.json$/.test(f)){const c=JSON.parse(fs.readFileSync('data/'+f,'utf8'));if(!Array.isArray(c.lessons)||!c.lessons.every(l=>l.no&&l.title&&Array.isArray(l.sections)))throw new Error(f+' invalid')}}console.log('content ok')"
       - name: Start server and smoke test
         run: |
           # 每次随机生成测试用密码，仓库里不放任何固定密码
@@ -37,3 +39,5 @@ jobs:
           curl -fsS http://localhost:3999/admin -o /dev/null
           curl -fsS http://localhost:3999/api/posts -o /dev/null
           curl -fsS http://localhost:3999/api/site | grep -q '"headline"'
+          curl -fsS http://localhost:3999/courses/vibe-coding/1 | grep -q "id='gate-f'"
+          curl -fsS http://localhost:3999/sitemap.xml | grep -q '/courses/vibe-coding/20<'

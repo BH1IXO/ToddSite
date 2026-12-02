@@ -10,3 +10,5 @@ public/posts-img/uploads/
 !.env.example
 data/logs/
 data/kb/
+data/course-readers.jsonl
+data/course-secret
