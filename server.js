@@ -11,6 +11,7 @@ const STATS = require('./lib/stats').create({
 });
 const GEOIP = require('./lib/geoip').create({});
 const COURSE = require('./lib/course');
+const { esc } = require('./lib/seo');
 const PORT = process.env.PORT || 3000;
 const PASS = process.env.ADMIN_PASSWORD; // 后台密码只从环境变量读，代码里不放任何默认值
 if (!PASS) { console.error('请先设置环境变量 ADMIN_PASSWORD'); process.exit(1); }
@@ -28,12 +29,22 @@ const AUTH = AUTH_LIB.create({
   logFile: process.env.LOGIN_LOG_FILE || path.join(ROOT, 'data', 'logs', 'admin-login.log'),
 });
 setInterval(AUTH.prune, 10 * 60e3).unref();
-// 课程讲次页：留邮箱的读者凭证（HMAC 签名 cookie）和读者名单
-const READER = COURSE.makeAuth({ secret: COURSE.loadSecret(ROOT) });
-const READERS = COURSE.readers(process.env.COURSE_READERS_FILE || path.join(ROOT, 'data', 'course-readers.jsonl'));
-const isReader = req => READER.verify(cookies(req)[COURSE.COOKIE]);
+// 课程全文：作者在后台给某个人开通（专属链接 + 设备上限），开通记录在 data/reader-grants.json
+const ACCESS = require('./lib/course-access').create({ secret: COURSE.loadSecret(ROOT), file: process.env.READER_GRANTS_FILE || path.join(ROOT, 'data', 'reader-grants.json') });
+const canRead = (req, courseId) => ACCESS.canRead(cookies(req)[ACCESS.COOKIE], courseId);
+const isHttps = req => {
+  let h = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  try { h = h || new URL(require('./lib/seo').SITE_URL).host === String(req.headers.host || ''); } catch (e) {}
+  return h;
+};
+// 旧的"留邮箱解锁"cookie（cr）已经作废：带着它来的浏览器顺手清掉
+const OLD_READER_COOKIE = 'cr=; Path=/; Max-Age=0; SameSite=Lax; HttpOnly';
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 
+// 全文开通链接的落地页（/read/...）：极简单页，不进 sitemap、不让搜索引擎收录
+const readPage = (title, body) => `<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'><title>${title} · 刘涛 Todd</title>` +
+  `<style>body{margin:0;font:17px/1.85 'PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,sans-serif;background:#fff;color:#111}main{max-width:34rem;margin:0 auto;padding:12vh 22px}h1{font-size:1.6rem;margin:0 0 .6em}.btn{display:inline-block;font:inherit;font-size:16px;cursor:pointer;color:#fff;background:#111;border:1px solid #111;border-radius:4px;padding:10px 22px;text-decoration:none}.mute{color:#6b6b72;font-size:14px}@media (prefers-color-scheme:dark){body{background:#0b0b0d;color:#f2f2f3}.btn{color:#0b0b0d;background:#f2f2f3;border-color:#f2f2f3}}</style></head>` +
+  `<body><main><h1>${title}</h1>${body}<p class='mute'><a href='/courses' style='color:inherit'>课程目录</a></p></main></body></html>`;
 function send(res, code, body, type, extra) {
   res.writeHead(code, Object.assign({ 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, extra));
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -60,7 +71,7 @@ const NT_COOKIE = 'nt=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
 const DS_KEY = process.env.DEEPSEEK_API_KEY || '';
 const DS_URL = process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/chat/completions';
 const DS_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const chatHits = new Map(), commentHits = new Map(), trackHits = new Map(), unlockHits = new Map();
+const chatHits = new Map(), commentHits = new Map(), trackHits = new Map();
 let siteDay = { d: '', n: 0 };
 // 反向代理后面：可信代理把来源 IP 追加在 x-forwarded-for 末尾，取倒数第 N 段（N=TRUST_PROXY 的数值，默认 1）。
 // 不取第一段：那是客户端自己带的，可以随意伪造来绕过登录锁定和限流。
@@ -436,32 +447,27 @@ async function api(req, res, url) {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, { ok: true, stats: KB.compact() });
   }
-  // ---- 课程：留邮箱解锁全部讲次全文（不收费）。JSON 给页面脚本用；表单直接提交（没有 JS）时 303 跳回讲次页 ----
-  if (url === '/api/course/unlock' && req.method === 'POST') {
-    const ip = clientIp(req), isForm = /application\/x-www-form-urlencoded/i.test(String(req.headers['content-type'] || ''));
-    let o = {};
-    try { const raw = await readBody(req, 4000); o = (isForm ? Object.fromEntries(new URLSearchParams(raw)) : JSON.parse(raw)) || {}; } catch (e) { return send(res, 400, { error: '请求格式不对' }); }
-    const cid = COURSE.ID_RE.test(String(o.course || '')) ? String(o.course) : '', no = parseInt(o.lesson, 10) || 0;
-    let back = '/courses'; try { if (cid && COURSE.lesson(COURSE.load(ROOT, cid), no)) back = COURSE.lessonUrl(cid, no); } catch (e) {}
-    const fail = (code, msg) => isForm
-      ? send(res, code, `<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>没解锁成功</title><p style='font:16px/1.8 sans-serif;padding:40px 20px'>${msg} <a href='${back}#unlock'>返回重试</a></p>`, 'text/html; charset=utf-8')
-      : send(res, code, { error: msg });
-    const now = Date.now(), h = (unlockHits.get(ip) || []).filter(t => now - t < 3600000);
-    if (h.length >= 20) return fail(429, '试得太频繁了，请稍后再来。');
-    h.push(now); unlockHits.set(ip, h); if (unlockHits.size > 5000) unlockHits.clear();
-    if (o.website) return isForm ? send(res, 303, '', null, { Location: back }) : send(res, 200, { ok: true }); // 蜜罐字段，真人不会填，不发凭证
-    const email = COURSE.normEmail(o.email);
-    if (!email) return fail(400, '邮箱格式不对，再看一眼？');
-    try { READERS.add({ at: new Date().toISOString(), email, course: cid, lesson: no || undefined }); } catch (e) { console.warn('[course] 读者名单写入失败：' + e.message); return fail(500, '服务器出了点问题，请稍后再试。'); }
-    let https = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
-    try { https = https || new URL(require('./lib/seo').SITE_URL).host === String(req.headers.host || ''); } catch (e) {}
-    const ck = COURSE.COOKIE + '=' + READER.issue() + '; Path=/; Max-Age=34560000; SameSite=Lax; HttpOnly' + (https ? '; Secure' : '');
-    return isForm ? send(res, 303, '', null, { Location: back, 'Set-Cookie': ck }) : send(res, 200, { ok: true }, null, { 'Set-Cookie': ck });
-  }
-  if (url === '/api/admin/course-readers' && req.method === 'GET') {
+  // ---- 课程全文开通（只有登录后台的作者能操作）：生成专属链接发给对方，对方打开链接点一下就能在那台设备上读全文 ----
+  const grantView = g => {
+    const tok = ACCESS.linkToken(g);
+    return { id: g.id, note: g.note, course: g.course, max: g.max, createdAt: g.createdAt, revokedAt: g.revokedAt || null,
+      devices: (g.devices || []).map(d => ({ at: d.at, ua: d.ua })), link: require('./lib/seo').SITE_URL.replace(/\/$/, '') + '/read/' + tok, path: '/read/' + tok };
+  };
+  if (url === '/api/admin/reader-grants') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
-    const list = READERS.all().reverse();
-    return send(res, 200, { count: list.length, list });
+    if (req.method === 'GET') return send(res, 200, { list: ACCESS.list().map(grantView), courses: COURSE.courseIds(ROOT).map(id => { let d = null; try { d = COURSE.load(ROOT, id); } catch (e) {} return { id, title: d ? d.course.title : id }; }) });
+    if (req.method === 'POST') {
+      let o = {}; try { o = JSON.parse(await readBody(req, 4000)) || {}; } catch (e) { return send(res, 400, { error: '请求格式不对' }); }
+      const course = String(o.course || '*');
+      if (course !== '*' && !COURSE.courseIds(ROOT).includes(course)) return send(res, 400, { error: '没有这门课' });
+      try { return send(res, 200, grantView(ACCESS.add({ note: o.note, course, max: o.max }))); } catch (e) { return send(res, 400, { error: e.message }); }
+    }
+  }
+  const grm = url.match(/^\/api\/admin\/reader-grants\/([a-f0-9]{10})$/);
+  if (grm && req.method === 'POST') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    let o = {}; try { o = JSON.parse(await readBody(req, 1000)) || {}; } catch (e) { return send(res, 400, { error: '请求格式不对' }); }
+    try { const g = ACCESS.update(grm[1], String(o.action || '')); return g ? send(res, 200, { ok: true }) : send(res, 404, { error: '没有这条开通记录' }); } catch (e) { return send(res, 400, { error: e.message }); }
   }
   // ---- 评论：访客提交先进待审，审核通过才对外显示 ----
   const CF = path.join(ROOT, 'data', 'comments.json');
@@ -627,11 +633,39 @@ http.createServer(async (req, res) => {
     // 每篇文章的分享卡片：/og/post/ID.png，服务端实时渲染，渲染失败退回全站默认图
     const ogm = url.match(/^\/og\/post\/([a-z0-9][a-z0-9-]{0,63})\.png$/);
     if (ogm) { const r = CARD.serve(ROOT, ogm[1]); return send(res, r.status, r.body, r.type, { 'Cache-Control': r.cache }); }
+    // 全文开通链接：/read/<开通id>.<签名>。打开只显示说明，点按钮（POST）才在这台设备上开通，
+    // 免得微信等聊天软件预抓取链接时把设备名额用掉
+    const rdm = url.match(/^\/read\/([a-f0-9]{10}\.[A-Za-z0-9_-]{22})$/);
+    if (rdm || url.startsWith('/read/')) {
+      const g = rdm ? ACCESS.fromLink(rdm[1]) : null, ck = cookies(req)[ACCESS.COOKIE] || '';
+      const page = (code, title, body, extra) => send(res, code, readPage(title, body), 'text/html; charset=utf-8', Object.assign({ 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' }, extra));
+      if (!g) return page(404, '链接无效', `<p>这个链接无效，可能复制时少了几个字符。请找作者重新要一次。</p>`);
+      const ttl = g.course === '*' ? '全部课程' : (() => { try { return '《' + esc(COURSE.load(ROOT, g.course).course.title) + '》'; } catch (e) { return '课程'; } })();
+      const go = g.course === '*' ? '/courses' : COURSE.lessonUrl(g.course, 1);
+      if (g.revokedAt) return page(410, '链接已停用', `<p>这个链接已经停用。如有疑问请联系作者。</p>`);
+      if (req.method === 'POST') {
+        const r = ACCESS.activate(g, ck, req.headers['user-agent']);
+        if (!r.ok) return page(403, '设备数已满', `<p>这个链接已经在 ${g.max} 台设备上开通过，名额用完了。换了设备的话，请联系作者帮你重置。</p>`);
+        return send(res, 303, '', null, { Location: go, 'Cache-Control': 'no-store', 'Set-Cookie': ACCESS.COOKIE + '=' + r.cookie + '; Path=/; Max-Age=34560000; SameSite=Lax; HttpOnly' + (isHttps(req) ? '; Secure' : '') });
+      }
+      if (ACCESS.activeOn(ck, g)) return page(200, '已开通', `<p>这台设备已经开通了${ttl}的全文阅读。</p><p><a class='btn' href='${go}'>去读</a></p>`);
+      const left = Math.max(0, g.max - (g.devices || []).length);
+      if (!left) return page(403, '设备数已满', `<p>这个链接已经在 ${g.max} 台设备上开通过，名额用完了。换了设备的话，请联系作者帮你重置。</p>`);
+      return page(200, '开通全文阅读', `<p>作者为你开通了${ttl}的全文阅读。</p><p>点下面的按钮，就在这台设备的这个浏览器上开通。这个链接最多能在 ${g.max} 台设备上用，还剩 ${left} 台。</p>` +
+        `<form method='post'><button class='btn' type='submit'>在这台设备上开通</button></form><p class='mute'>请不要把链接转发给别人。清除浏览器数据后需要重新打开这个链接。</p>`);
+    }
+    // 插图：不在开头三成里的图，只有开通了全文的设备才能取到
+    const fgm = url.match(/^\/([a-z0-9][a-z0-9-]{0,47})\/([0-9]{1,3}_[0-9]{1,3})\.png$/);
+    if (fgm) {
+      const fi = COURSE.figInfo(ROOT, fgm[1], fgm[2]);
+      if (fi && !fi.open && !canRead(req, fi.course)) return send(res, 404, 'Not found', 'text/plain; charset=utf-8', { 'Cache-Control': 'private, no-store' });
+    }
     // 前台页面：把正文和 meta 直出到 HTML；渲染失败返回 null，继续走下面的静态文件
-    // 讲次页按读者 cookie 决定下发多少正文，所以标 private + Vary: Cookie，任何共享缓存都不能把全文版给别人
-    const pg = PAGES.render(ROOT, url, { reader: url.startsWith('/courses/') && isReader(req) });
+    // 讲次页按开通凭证决定下发多少正文，所以标 private + Vary: Cookie，任何共享缓存都不能把全文版给别人
+    const pg = PAGES.render(ROOT, url, { canRead: id => canRead(req, id) });
     if (pg) {
-      res.writeHead(pg.status, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }, pg.private ? { 'Cache-Control': 'private, no-cache', Vary: 'Cookie' } : {}));
+      const oldCk = pg.private && cookies(req).cr !== undefined ? { 'Set-Cookie': OLD_READER_COOKIE } : {}; // 旧的留邮箱 cookie 顺手清掉
+      res.writeHead(pg.status, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }, pg.private ? { 'Cache-Control': 'private, no-cache', Vary: 'Cookie' } : {}, oldCk));
       return res.end(pg.html);
     }
     // /courses/<课程id> 没有单独页面，跳到课程目录里这门课的位置

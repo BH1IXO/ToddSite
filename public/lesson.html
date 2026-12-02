@@ -5,7 +5,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>课程 · 刘涛 Todd</title>
 <style>
-/* 讲次页：线框内左栏目录、右栏正文；正文由服务端直出（lib/course.js），没有前端取数 */
+/* 讲次页：线框内左栏目录、右栏正文；正文由服务端直出（lib/course.js），没有前端取数。两门课共用这一个模板 */
 :root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;--w:72rem;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
 :root[data-theme='dark']{--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}
@@ -34,7 +34,6 @@ a{color:inherit}
 .toc li.lv3 a{padding-left:22px;font-size:13.5px}
 .toc li a:hover{color:var(--fg)}
 .toc li a.on{color:var(--fg);border-left-color:var(--accent);font-weight:500}
-.toc li.lk a{opacity:.5}
 .toc li.lk-k{margin:16px 0 4px;padding:8px 10px 0;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--mute)}
 /* 正文 */
 .lesson{min-width:0;max-width:46em;padding-top:28px}
@@ -62,18 +61,21 @@ h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.3;letter-spacing:-.03em;marg
 .lbody tr:last-child td{border-bottom:0}
 .lbody th{background:var(--soft);font-weight:600}
 .lbody .refs{font-size:14.5px;line-height:1.7;color:var(--mute)}
-/* 留邮箱 */
+/* 开头三成之后：请作者喝杯咖啡 + 联系方式 */
 .gate{margin:2.4em 0 1em;padding:28px clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:6px;background:var(--soft);scroll-margin-top:16px}
 .gate-k{margin:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--mute)}
 .gate h2{margin:8px 0 0;font-size:1.4rem;line-height:1.4;letter-spacing:-.02em}
-.gate-p{margin:8px 0 18px;color:var(--mute);font-size:15.5px}
-.gate-f{display:flex;gap:10px;flex-wrap:wrap}
-.gate-f input[type=email]{flex:1 1 16rem;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px;min-height:46px}
-.gate-f input[type=email]:focus{outline:none;border-color:var(--fg)}
-.gate-f button{font:inherit;font-size:15px;cursor:pointer;color:var(--bg);background:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 20px;min-height:46px}
-.gate-f button:disabled{opacity:.55;cursor:default}
-.gate-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.gate-m{margin:12px 0 0;font-size:13.5px;color:var(--mute);min-height:1.5em}
+.gate-c{list-style:none;margin:14px 0 0;padding:0;font-size:15.5px}
+.gate-c li{display:flex;gap:12px;margin:.3em 0}
+.gate-c .k{color:var(--mute);min-width:3em}
+.gate-c .v{overflow-wrap:anywhere}
+.gate-tbd{color:var(--mute)}
+/* 时效提示、出处 */
+.notice{margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;background:var(--soft);font-size:14.5px;line-height:1.7}
+.lsrc{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+/* 插图 */
+.lbody .fig{margin:1.4em 0;text-align:center}
+.lbody .fig img{display:inline-block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 /* 上一讲 / 下一讲 */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
 .pager a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:4px;text-decoration:none;line-height:1.5;min-width:0}
@@ -115,7 +117,6 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
 .lbody table{font-size:13.5px}
 .lbody th,.lbody td{padding:7px 9px}
 .gate h2{font-size:1.2rem}
-.gate-f button{width:100%}
 .pager{grid-template-columns:1fr;gap:10px;margin-top:40px}
 .pager .nx{text-align:left}
 }
@@ -145,23 +146,7 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
       if(best&&links[best]&&best!==cur){if(cur&&links[cur])links[cur].classList.remove('on');links[best].classList.add('on');cur=best;
         var a=links[best],box=toc;if(box.scrollHeight>box.clientHeight&&getComputedStyle(box).position==='sticky'){var r=a.offsetTop-box.clientHeight/2;box.scrollTop=r<0?0:r}}
     },{rootMargin:'0px 0px -70% 0px'});
-    Array.prototype.forEach.call(document.querySelectorAll('.lbody .sec, #unlock'),function(s){io.observe(s)});
-  }
-  /* 留邮箱解锁：成功后服务端已种下读者 cookie，重新加载就是全文 */
-  var f=document.getElementById('gate-f');
-  if(f){
-    var m=document.getElementById('gate-m'),b=f.querySelector('button');
-    f.addEventListener('submit',function(e){
-      e.preventDefault();
-      var em=String(f.email.value||'').trim();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){m.textContent='邮箱格式不对，再看一眼？';f.email.focus();return}
-      b.disabled=true;m.textContent='正在解锁…';
-      fetch('/api/course/unlock',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
-        body:JSON.stringify({email:em,website:f.website.value,course:f.course.value,lesson:f.lesson.value})})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'解锁没成功，请稍后再试。');return j})})
-      .then(function(){m.textContent='已解锁，正在载入全文…';var to=f.getAttribute('data-next');if(to&&history.replaceState)history.replaceState(null,'','#'+to);location.reload()})
-      .catch(function(err){b.disabled=false;m.textContent=err.message||'解锁没成功，请稍后再试。'});
-    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lbody .sec, #more'),function(s){io.observe(s)});
   }
 })();
 </script>

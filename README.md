@@ -34,12 +34,25 @@
 
 ## 课程讲次页
 
-- 每讲一个页面：`/courses/<课程id>/<讲次>`，如 `/courses/vibe-coding/1` 到 `/20`。全文在 `data/course-<课程id>.json`（每讲 `no/title/chars/freeChars/sections`，节上 `free: true` 为免费），封面在 `public/course-img/cover/NN.jpg`（找不到时用 `NN-01.jpg`）。有全文数据的课程，`/courses` 上的卡片整张可点，带封面和字数。
-- 页面由服务端直出（`lib/course.js`、模板 `public/lesson.html`）：左栏本讲目录，右栏分节正文；有单独的 title、canonical、description、JSON-LD，并进 sitemap。
-- 免费的节直接下发；其余的节只有留过邮箱的读者才下发——没留邮箱时 HTML 里根本没有这些内容，目录里只列节标题。留邮箱走 `POST /api/course/unlock`，成功后种一个 HMAC 签名的 cookie `cr`（约 400 天），全部讲次都能读，不收费。讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。
-- 读者名单追加在 `data/course-readers.jsonl`（同一邮箱只记一次，不进仓库），后台登录后 `GET /api/admin/course-readers` 查看。签名密钥优先取环境变量 `COURSE_SECRET`，否则首次启动时生成在 `data/course-secret`。
+- 每讲一个页面：`/courses/<课程id>/<讲次>`。现有两门：`/courses/vibe-coding/1`–`/20`、`/courses/web3-pm/1`–`/12`。全文在 `data/course-<课程id>.json`，两种格式都认，读入时统一成同一种结构，页面逻辑和模板（`lib/course.js`、`public/lesson.html`）只有一套：
+  - HTML 格式（vibe-coding）：`lessons[].sections[{level, title, html}]`，可带 `refs`。
+  - 纯文本格式（web3-pm）：`lessons[].secs[{lv, t, x}]`，正文按换行分段；`[FIG:10_1]` 是插图标记，按标记位置插入 `public/web3-img/10_1.png`（插图目录在 `lib/course.js` 的 `FIG_DIRS` 登记，默认 `public/<课程id>-img/`）。
+  - 正文原样输出，不改字。数据文件里旧的 `free`/`freeChars`/`freeUpto` 等字段不再使用。
+- 封面：`public/course-img/<课程id>/cover/NN.jpg`（或 `NN-01.jpg`）；vibe-coding 沿用老位置 `public/course-img/cover/`。没有封面就不显示。
+- 每讲只下发开头三成：按字数累加，切在段落末尾（纯文本段落可切在句末），不超过本讲 30%。后面的正文、节标题、参考文献服务端一律不下发，页面里搜不到；后面的插图直接访问也返回 404。开头之后显示“想读全文，可以请作者喝杯咖啡”和 `site.json` 里 `contact` 的邮箱、微信，都没填时显示“联系方式待填”。
+- 单讲提示写在 `lib/course.js` 的 `NOTICES`（目前是 web3-pm 第 8 讲的时效提示），显示在讲次标题下，不改正文。
+- `site.json` 里没登记的课程，只要有 `data/course-<id>.json`，`/courses` 也会自动列出。
 - 部署：`data/` 下只有 `course-*.json` 会随代码发布并覆盖线上同名文件，其余数据照旧不动。
-- 测试：`node test/course.test.js`（CI 里也会跑），逐讲检查没留邮箱时锁住的内容一段都不出现。
+
+### 给某个人开通全文
+
+- 后台 `/admin` → “READERS · 全文开通”：写备注（给谁开）、选课程（或全部课程）、设备上限（默认 3），点“生成链接”，把链接私下发给对方。
+- 对方打开链接 `/read/<id>.<签名>`，点“在这台设备上开通”，这个浏览器就能读全文（cookie `ra`，约 400 天）。只打开不点按钮不占名额（防聊天软件预抓取）。
+- 后台可随时“停用”（已开通的设备立刻读不了）、“恢复”、“清空设备”（对方换手机时用）、“删除”。
+- 开通记录在 `data/reader-grants.json`（不进仓库，不随部署覆盖）；签名密钥优先取环境变量 `COURSE_SECRET`，否则首次启动时生成在 `data/course-secret`。换密钥会让所有链接和已开通设备失效。
+- 接口（都要登录）：`GET/POST /api/admin/reader-grants`，`POST /api/admin/reader-grants/<id>` `{action: revoke|restore|reset|delete}`。
+- 讲次页响应带 `Cache-Control: private` 和 `Vary: Cookie`。原来的留邮箱解锁（`/api/course/unlock`、cookie `cr`）已删除，带旧 cookie 来的浏览器会被清掉；线上旧的 `data/course-readers.jsonl` 不再读写，可自行删除。
+- 测试：`node test/course.test.js`（CI 里也会跑）：两门课逐讲检查后面的内容一句都不出现、开通后全文与数据一字不差、115 张插图都在、开通/停用/设备上限都生效。
 
 ## 分身对话
 
