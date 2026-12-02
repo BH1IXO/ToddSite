@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-01 07:01",
- "updated_iso": "2026-12-01T07:01:01.296783+08:00",
+ "updated": "2026-12-03 07:01",
+ "updated_iso": "2026-12-03T07:01:00.122040+08:00",
  "papers": [
+  {
+   "group": "KV cache / 投机解码",
+   "title": "SplitVerify: CPU-GPU Speculative Verification for Exact Long-Context Decoding",
+   "date": "2026-11-29",
+   "url": "https://arxiv.org/abs/2611.39543v1",
+   "summary": "When a long context's KV cache exceeds GPU memory capacity, it must be offloaded to host memory and transferred over PCIe, which often becomes the performance bottleneck…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Glimpse: Exploiting Draft Attention for Bandwidth-Efficient Verification in Mobile Edge Speculative Decoding",
+   "date": "2026-11-29",
+   "url": "https://arxiv.org/abs/2611.39994v1",
+   "summary": "Large language models (LLMs) deployed on edge devices face a severe memory-bandwidth bottleneck during autoregressive decoding, which is further worsened by the ever-growing KV cache of emerging…"
+  },
   {
    "group": "KV cache / 投机解码",
    "title": "Parallel-Parallel Speculative Decoding",
@@ -22,27 +36,6 @@
    "date": "2026-11-23",
    "url": "https://arxiv.org/abs/2611.30455v1",
    "summary": "Collaborative speculative decoding accelerates large language model inference by enabling edge clients to draft tokens locally and a shared cloud model to verify them…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Draft Calibration for Speculative Decoding: Accelerating LLM Serving by Matching Draft and Target Distributions",
-   "date": "2026-11-24",
-   "url": "https://arxiv.org/abs/2611.33111v1",
-   "summary": "Speculative decoding accelerates large language model (LLM) inference by employing a lightweight draft model to propose draft tokens and allowing the target model to verify the new tokens in parallel…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Improving Tail-Augmented Speculative Drafting with Hidden State Mixing and Gradient Detach",
-   "date": "2026-11-25",
-   "url": "https://arxiv.org/abs/2611.34092v1",
-   "summary": "Multi-token prediction (MTP) modules and EAGLE-style drafters support efficient speculative decoding by reusing target-model hidden states…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "BitShare: Sensitivity-Aware Binning and Bit Sharing for Compacting LLM Weight Storage",
-   "date": "2026-11-21",
-   "url": "https://arxiv.org/abs/2611.28607v1",
-   "summary": "Decoding with large language models at small batch sizes is limited by memory bandwidth, so the bits stored per weight largely set its cost…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -67,6 +60,13 @@
   },
   {
    "group": "量化 / 蒸馏",
+   "title": "NestMSQ: Nested Multi-State Quantization for Fast and Accurate LLM Prefill and Decoding",
+   "date": "2026-11-29",
+   "url": "https://arxiv.org/abs/2611.39201v1",
+   "summary": "Nested quantization of large language models embeds lower-precision models in the bits of a higher-precision one, so one checkpoint serves requests with different latency and accuracy needs without…"
+  },
+  {
+   "group": "量化 / 蒸馏",
    "title": "RTAQ: Reasoning Termination Aware Quantization for Mixture of Experts Architectures",
    "date": "2026-11-27",
    "url": "https://arxiv.org/abs/2611.37751v1",
@@ -74,31 +74,31 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Native Position Reindexing for Sparse Attention",
-   "date": "2026-11-27",
-   "url": "https://arxiv.org/abs/2611.37952v1",
-   "summary": "Sparse attention typically inherits positional encodings designed for dense attention, despite changing each query's context…"
+   "title": "From Dilution to Alignment: Understanding and Mitigating Long-Context Safety Degradation",
+   "date": "2026-12-01",
+   "url": "https://arxiv.org/abs/2612.01078v1",
+   "summary": "As large language models (LLMs) become more capable, their safety risks become increasingly consequential. Existing safety research has focused primarily on short-context settings, leaving…"
   },
   {
    "group": "长上下文加速",
-   "title": "DFly2: Turbocharging Long-Context Speculative Decoding by Sharing the Target's Sparsity",
-   "date": "2026-11-25",
-   "url": "https://arxiv.org/abs/2611.34776v1",
-   "summary": "To avoid the quadratic cost of dense attention over long contexts, models such as DeepSeek-V4 and Hy4 have turned natively sparse, and speculative decoding, which matters most where decoding is…"
+   "title": "KVSeal: Serving Long-Context LLMs with Losslessly Compressed KV Caches",
+   "date": "2026-11-30",
+   "url": "https://arxiv.org/abs/2611.40469v1",
+   "summary": "Long context is what lets an LLM serve real workloads: a single request can carry an entire repository, a document collection, or a long agent trajectory…"
   },
   {
    "group": "长上下文加速",
-   "title": "cuDNN Linear Attention: Optimized Mamba-2, GDN, GDP, KDA, and GDN-2 Kernels for NVIDIA GPUs",
-   "date": "2026-11-26",
-   "url": "https://arxiv.org/abs/2611.36424v1",
-   "summary": "Linear attention replaces the softmax attention of Transformers with a fixed-size recurrent state, so that the runtime of prefill grows linearly rather than quadratically with the sequence length and…"
+   "title": "PickPack: Scaling Context Extension To Millions Of Tokens With Sparse Attention",
+   "date": "2026-12-01",
+   "url": "https://arxiv.org/abs/2612.01902v1",
+   "summary": "Due to a growing range of applications, long-context processing and long-form generation with AI are becoming increasingly common, particularly with the transition to agentic workloads…"
   },
   {
    "group": "长上下文加速",
-   "title": "L2C2: Enhancing Large-scale Chiplets for Agent Long-Context LLM Inference with Sparse and Distributed Attention",
-   "date": "2026-11-25",
-   "url": "https://arxiv.org/abs/2611.33691v1",
-   "summary": "Long-context inference is a rising demand for LLMs, especially for agent applications. Sparse attention (SpAt) and chiplet technology are promising solutions to reduce computations and scale hardware…"
+   "title": "AttnEx: Sparse-Attention Indexing with Per-Layer Head Allocation and Streaming Top-k",
+   "date": "2026-12-01",
+   "url": "https://arxiv.org/abs/2612.01233v1",
+   "summary": "Trainable sparse attention reduces long-context inference cost by using a multi-head indexer to select a fixed number of keys k per query in each layer…"
   },
   {
    "group": "服务框架 / 调度",
@@ -123,17 +123,17 @@
   },
   {
    "group": "服务框架 / 调度",
+   "title": "IndexServe: Disaggregating the Indexer as a Service for Efficient Sparse-Attention LLM Serving",
+   "date": "2026-11-30",
+   "url": "https://arxiv.org/abs/2611.41127v1",
+   "summary": "Sparse attention reduces attention computation by attending to only a small subset of historical tokens. However, the indexer introduced to score all historical tokens still requires HBM storage that…"
+  },
+  {
+   "group": "服务框架 / 调度",
    "title": "ServeCast: Predicting LLM Serving Throughput and Latency Across Models from Microbenchmarks",
    "date": "2026-11-27",
    "url": "https://arxiv.org/abs/2611.37708v1",
    "summary": "Deciding how to deploy an LLM means predicting its throughput and latency under varying load. Benchmarking every candidate model on every GPU is expensive, and prediction is complicated by continuous…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "When Does Decomposition Help? Empirical Study on Workload-Architecture Affinity in LLM Inference Serving",
-   "date": "2026-11-22",
-   "url": "https://arxiv.org/abs/2611.29104v1",
-   "summary": "Large language model (LLM) inference can be organized as independent monolithic replicas, tensor- or pipeline-parallel serving groups, or disaggregated prefill and decode services…"
   }
  ],
  "frameworks": [
