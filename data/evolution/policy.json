@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "weights": {
+    "finishRate": 0.45,
+    "stayRatio": 0.25,
+    "outlink": 0.15,
+    "source": 0.15
+  },
+  "sourceTrust": {
+    "google.com": 0.9,
+    "bing.com": 0.85,
+    "baidu.com": 0.8,
+    "github.com": 0.9,
+    "news.ycombinator.com": 0.95,
+    "zhihu.com": 0.7,
+    "weixin.qq.com": 0.7,
+    "x.com": 0.6,
+    "twitter.com": 0.6,
+    "facebook.com": 0.3,
+    "unknown": 0.5
+  },
+  "titleStyles": [
+    "问题式",
+    "结论先行",
+    "数字或时间锚点",
+    "第一人称经验"
+  ],
+  "notes": "初始判据：先观察和打分，evolve 关闭。任何权重调整都由人写入；本系统不会自动改判据、正文或首页。"
+}

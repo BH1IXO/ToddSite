@@ -9,6 +9,8 @@ const STATS = require('./lib/stats').create({
   keepIp: String(process.env.STATS_KEEP_IP || '1') !== '0',
   keepDays: parseInt(process.env.STATS_KEEP_DAYS || '90', 10) || 90,
 });
+// 自进化只读层：判据、变更记录、文章打分。见 lib/evolution.js 顶部的边界说明。
+const EVO = require('./lib/evolution');
 const GEOIP = require('./lib/geoip').create({});
 const COURSE = require('./lib/course');
 const PORT = process.env.PORT || 3000;
@@ -263,15 +265,26 @@ async function api(req, res, url) {
     const p = STATS.normPath(o.p);
     if (!p) return send(res, 204, '');
     const { vid, fresh } = STATS.visitorId(ck.vid, ip, ua);
+    const k = String(o.k || 'pv');
 
     // 停留时长：前端在页面隐藏/卸载时报一次，只认 1 秒到 4 小时之间的值
-    if (o.k === 'stay') {
+    if (k === 'stay') {
       const s = Math.round(Number(o.s) || 0);
       if (s >= 1000 && s <= 4 * 3600e3) {
         const geo = GEOIP.peek(ip);
         if (!geo) GEOIP.warm(ip);
         STATS.record({ k: 'stay', v: vid, p, s, ip, g: geo && geo.ok ? geo.label : '' });
       }
+      return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
+    }
+
+    // 阅读行为：read（读到 25/50/75/100%）、leave（离开位置）、out（外链域名）。
+    // 不取归属地、不记 IP——这些事件只需要路径和数值，少收一点是一点。
+    if (k === 'read' || k === 'leave' || k === 'out') {
+      const ev = { k, v: vid, p };
+      if (k === 'out') ev.h = o.h;
+      else { ev.d = o.d; if (k === 'leave') ev.s = o.s; }
+      STATS.record(ev);
       return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
     }
 
@@ -289,6 +302,39 @@ async function api(req, res, url) {
   if (url === '/api/admin/stats' && req.method === 'GET') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, STATS.summary(new URL(req.url, 'http://x').searchParams.get('days')));
+  }
+  // ---- 自进化（第一层：只读）----
+  // 站的自述：当前判据、最近变更、三个阶段开关、不可自动改的边界。
+  // 只读：这里不提供任何写入 policy.json / changelog.jsonl 的入口。
+  if (url === '/api/evolution' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    return send(res, 200, {
+      criteria: EVO.loadPolicy(ROOT),
+      lastChanges: EVO.loadChanges(ROOT, 10),
+      stages: EVO.STAGES,
+      guardrails: EVO.GUARDRAILS,
+    });
+  }
+  // 文章打分：默认 7 天，最多 60 天。样本不足的条目 score=null + insufficient=true，不硬凑。
+  if (url === '/api/evolution/scores' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    const days = Math.max(1, Math.min(60, parseInt(new URL(req.url, 'http://x').searchParams.get('days'), 10) || 7));
+    const summary = STATS.summary(days);
+    // 预估阅读时长来自正文本身：去掉空白按 350 字/分钟估，最少 20 秒。
+    // 拿不到某篇正文时 lib/evolution.js 会用 3 分钟兜底，并在 signals 里标明。
+    const postChars = {}, estReadMs = {};
+    try {
+      for (const post of require('./lib/seo').loadPosts(ROOT)) {
+        const p = '/post/' + post.id, chars = String(post.body || '').replace(/\s+/g, '').length;
+        postChars[p] = chars;
+        estReadMs[p] = Math.max(20e3, Math.round(chars / 350 * 60e3));
+      }
+    } catch (e) { console.warn('[evolution] 读取文章长度失败，打分将使用默认预估阅读时长：' + e.message); }
+    return send(res, 200, {
+      days,
+      generatedAt: new Date().toISOString(),
+      posts: EVO.scorePosts(summary, { policy: EVO.loadPolicy(ROOT), postChars, estReadMs }),
+    });
   }
   // 明细保留期清理：后台点一下或 cron 打一次，把超期的 jsonl 删掉
   if (url === '/api/admin/stats/purge' && req.method === 'POST') {
