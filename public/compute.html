@@ -37,6 +37,12 @@
   .vendor td{padding:7px 8px 7px 0}
   .vendor td:first-child{font-family:ui-monospace,monospace;font-size:11.5px;
      max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+  .tf{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .tf .vendor{display:flex;flex-direction:column;padding:18px}
+  .tf .tfhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tf .tfhead h3{font-size:14px;margin:0}
+  .tf .tfprice{font-size:13.5px;font-weight:500;margin-top:auto}
+  .tf a{color:inherit}
   .news li{padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
   .news li:last-child{border-bottom:none}
   .news ul{padding:0;margin:0}
@@ -77,6 +83,12 @@
     <h2>模型 API · 每百万 token</h2>
     <p class="note" id="modelNote" style="margin-bottom:20px"></p>
     <div class="vendors" id="vendors"></div>
+  </section>
+
+  <section>
+    <h2>Token 工厂 · 明星产品与解决方案</h2>
+    <p class="note" id="tfNote" style="margin-bottom:20px"></p>
+    <div class="tf" id="tf"></div>
   </section>
 
   <section>
@@ -129,6 +141,36 @@ if (!SSR) fetch('/daily/compute.json').then(r => r.json()).then(d => {
       <tr style="font-size:11px;color:var(--muted)"><td></td><td class="num">输入</td><td class="num">输出</td></tr>
       </table>
     </div>`).join('');
+
+  // Token 工厂：服务端直出失败时的兜底
+  const tf = d.token_factory || {};
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>'"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+  const money = (n) => '$' + (Number(n) >= 0.1 ? Number(n).toFixed(2) : String(Math.round(Number(n) * 1000) / 1000));
+  const priceText = (p) => (p && typeof p.in_usd === 'number' && isFinite(p.in_usd) &&
+    typeof p.out_usd === 'number' && isFinite(p.out_usd))
+    ? `${money(p.in_usd)} / ${money(p.out_usd)} 每百万 token` : '按需询价';
+  const tfs = Array.isArray(tf.platforms) ? tf.platforms : [];
+  const tfe = Array.isArray(tf.engines) ? tf.engines : [];
+  document.getElementById('tfNote').textContent = (tfs.length || tfe.length)
+    ? `数据更新于 ${tf.updated || d.updated || ''}。价格单位：美元 / 每百万 token；标「按需询价」的是平台未公开按 token 报价或本次未取到价格，不做估算。`
+    : '';
+  document.getElementById('tf').innerHTML = tfs.map(p => `
+    <div class="vendor">
+      <div class="tfhead"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.kind)}</span></div>
+      <div class="note" style="margin:8px 0 12px">${esc(p.pitch)}</div>
+      <div class="mono tfprice">${esc(priceText(p.price))}</div>
+      <div class="note" style="margin-top:10px">来源：${p.src === 'auto' ? '自动采集' : '人工收录'} · <a href="${esc(/^https?:/i.test(String(p.url || '')) ? p.url : '#')}" target="_blank" rel="noopener">官方页面</a></div>
+    </div>`).join('') + (tfe.length ? `
+    <div class="vendor" style="grid-column:1/-1">
+      <h3>推理引擎 · 最新版本</h3>
+      <table>${tfe.map(e => `<tr>
+        <td><span class="model">${esc(e.name)}</span></td>
+        <td class="mono">${esc(e.version)}</td>
+        <td class="vram">${esc(e.date)}</td>
+        <td class="note" style="margin:0">${esc(e.pitch)}</td>
+      </tr>`).join('')}</table>
+    </div>` : '');
 
   document.getElementById('news').innerHTML = d.news.map(n => `
     <li><a href="https://cn.bing.com/search?q=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">${n.title}</a>
