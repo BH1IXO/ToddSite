@@ -257,6 +257,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
       var its=(a.items||[]).map(function(it){
         var ext=safeUrl(it.url),loc=/^\/[^\/\\]/.test(it.url||'')?it.url:'',u=ext||loc;
         if(loc==='/inference')return "<li class=feed><a href='/inference'><b>"+esc(it.name)+" →</b></a>"+(it.desc?"<p id=inf-desc>"+esc(it.desc)+"</p>":"")+"<div class=tk id=inf-tk hidden></div></li>";
+        if(loc==='/compute')return "<li class=feed><a href='/compute'><b>"+esc(it.name)+" →</b></a>"+(it.desc?"<p id=cmp-desc>"+esc(it.desc)+"</p>":"")+"<div class=tk id=cmp-tk hidden></div></li>";
         var inner="<b>"+esc(it.name)+(ext?" ↗":(loc?" →":""))+"</b>"+(it.desc?"<p>"+esc(it.desc)+"</p>":"");
         return "<li>"+(u?"<a href='"+esc(u)+"'"+(ext?" target='_blank' rel='noopener noreferrer'":"")+">"+inner+"</a>":"<div>"+inner+"</div>")+"</li>";
       }).join('');
@@ -325,6 +326,20 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     var cut=c.toISOString().slice(0,10);
     return ok.filter(function(x){return x.date>=cut}).map(function(x){return {k:kind,d:x.date,t:String(x.title)}});
   }
+  // 预览滚动条公共逻辑：推理优化和算力专区共用。rows = [{k:分类标签, t:内容, d:日期(可选)}]
+  // 内容超出容器高度就把列表拼两遍循环滚动，否则放开高度
+  function renderTk(box,desc,rows){
+    if(!box||!rows||!rows.length)return;
+    var li=function(hide){return rows.map(function(r){return '<li'+(hide?' aria-hidden="true"':'')+'><span class="k">'+r.k+(r.d?' '+r.d.slice(5):'')+'</span><span class="t">'+esc(r.t)+'</span></li>'}).join('')};
+    box.innerHTML='<ul>'+li(false)+'</ul>';box.hidden=false;
+    if(desc)desc.hidden=true;
+    var ul=box.firstChild;
+    if(ul.scrollHeight>box.clientHeight+1){
+      ul.innerHTML=li(false)+li(true);
+      box.style.setProperty('--tk-dur',Math.max(20,rows.length*2.6)+'s');
+      box.classList.add('run');
+    }else box.style.height='auto';
+  }
   function loadInference(){
     var box=$('inf-tk');if(!box)return;
     fetch('/daily/inference.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
@@ -333,15 +348,22 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
       });
       if(!rows.length)return;
       rows=rows.map(function(r,i){r.i=i;return r}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.i-b.i}).slice(0,40);
-      var li=function(hide){return rows.map(function(r){return '<li'+(hide?' aria-hidden="true"':'')+'><span class="k">'+r.k+' '+r.d.slice(5)+'</span><span class="t">'+esc(r.t)+'</span></li>'}).join('')};
-      box.innerHTML='<ul>'+li(false)+'</ul>';box.hidden=false;
-      var desc=$('inf-desc');if(desc)desc.hidden=true;
-      var ul=box.firstChild;
-      if(ul.scrollHeight>box.clientHeight+1){
-        ul.innerHTML=li(false)+li(true);
-        box.style.setProperty('--tk-dur',Math.max(20,rows.length*2.6)+'s');
-        box.classList.add('run');
-      }else box.style.height='auto';
+      renderTk(box,$('inf-desc'),rows);
+    }).catch(function(){});
+  }
+
+  // 算力专区卡片：GPU 型号 + 租金区间在前，有报价的托管平台在后，最多 40 条
+  function loadCompute(){
+    var box=$('cmp-tk');if(!box)return;
+    fetch('/daily/compute.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+      var gpu=(d.gpu||[]).filter(function(x){return x&&x.model}).map(function(x){
+        var r=(x.rent_cny&&x.rent_cny.length)?x.rent_cny.join('–'):'';
+        return {k:'GPU',t:String(x.model)+(x.vram?' · '+x.vram:'')+(r?' · 租 ¥'+r+'/时':'')};
+      });
+      var plats=(((d.token_factory||{}).platforms)||[]).filter(function(p){return p&&p.price&&p.price.in_usd!=null}).map(function(p){
+        return {k:'平台',t:String(p.name||'')+' · 入 $'+p.price.in_usd+' / 出 $'+p.price.out_usd+' /M tokens'};
+      });
+      renderTk(box,$('cmp-desc'),gpu.concat(plats).slice(0,40));
     }).catch(function(){});
   }
 
@@ -381,7 +403,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
   })();
 
   fetch('/api/site',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();
+    renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();loadCompute();
   }).catch(function(){$('hero').innerHTML='<h1>页面内容加载失败</h1><p class="lead">请刷新重试。</p>'});
 })();
 </script>
