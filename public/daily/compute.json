@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-03 23:44",
- "updated_iso": "2026-12-03T23:44:40.782502+08:00",
+ "updated": "2026-12-04 07:47",
+ "updated_iso": "2026-12-04T07:47:55.085130+08:00",
  "note": "租用价与采购价来自公开渠道与行业报价区间，实际成交按量/长租/地区浮动，仅作参考基准。",
  "models_total": 463,
  "models_grouped": {
@@ -929,7 +929,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-03 23:44",
+  "updated": "2026-12-04 07:47",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1152,7 +1152,7 @@
     "url": "https://www.together.ai/pricing"
    },
    {
-    "name": "Fireworks · $0.375 / $18.75 Kimi K3",
+    "name": "Fireworks · Kimi K3",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1163,7 +1163,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · / $18.75 Kimi K3.1 Pro",
+    "name": "Fireworks · Kimi K3.1 Pro",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1174,7 +1174,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · / $15.00 Qwen 3.8 Max",
+    "name": "Fireworks · Qwen 3.8 Max",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1185,7 +1185,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · $0.375 / $9.00 GLM 5.3",
+    "name": "Fireworks · GLM 5.3",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1207,7 +1207,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · / $3.00 DeepSeek V4.1 Flash",
+    "name": "Fireworks · DeepSeek V4.1 Flash",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1218,7 +1218,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · $1.50 DeepSeek V4.1 Flash 1017",
+    "name": "Fireworks · DeepSeek V4.1 Flash 1017",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
@@ -1229,7 +1229,7 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · $0.0075 / $1.50 MiniMax M3",
+    "name": "Fireworks · MiniMax M3",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
