@@ -64,6 +64,22 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-weight:500}
 .more{margin-top:10px;font-size:.84rem;padding:4px 10px}
 .empty{color:var(--mute);font-size:.88rem;padding:10px 0}
+/* 明细 tab：细边框、4px 圆角，选中态用 --fg 下划线反白，不引入新配色 */
+.detail-tabs{margin-top:4px;border:1px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.dt-head{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.dt-btn{border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent;color:var(--mute);padding:9px 16px;font-size:.9rem;flex:none}
+.dt-btn:hover{border-color:transparent;border-bottom-color:var(--line);color:var(--fg)}
+.dt-btn.on{color:var(--fg);border-bottom-color:var(--fg);font-weight:600;background:transparent}
+.dt-btn:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
+.dt-pane{display:none;padding:10px 14px 14px}
+.dt-pane.on{display:block}
+.dt-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+.dt-filter input{flex:1;min-width:160px;padding:6px 9px;font-size:.88rem}
+.dt-pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:.84rem}
+.dt-pager button{padding:4px 10px;font-size:.84rem}
+.dt-pager button[disabled]{opacity:.45;cursor:default;border-color:var(--line)}
+.dt-pager .pg-on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.dt-pager .pg-info{color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
 @media (max-width:640px){button{min-height:40px}.tile .val{font-size:1.5rem}}
 </style>
 </head>
@@ -96,8 +112,25 @@ th{color:var(--mute);font-weight:500}
       <details class='tbl'><summary>表格视图</summary><div class='scroll' id='t2'></div></details>
     </div>
     <div class='card'>
-      <h2>访问最多的页面 <span class='mute'>按访客数排序，右侧为访客数 / 浏览量</span></h2>
-      <div class='rank' id='rk-pages'></div>
+      <h2>访问明细 <span class='mute'>页面访问按访客数排序；访客 IP 逐条列出，可翻页</span></h2>
+      <div class='detail-tabs'>
+        <div class='dt-head' role='tablist' aria-label='访问明细'>
+          <button class='dt-btn on' data-tab='page' role='tab' id='tab-page' aria-selected='true' aria-controls='pane-page' tabindex='0'>页面访问明细</button>
+          <button class='dt-btn' data-tab='ip' role='tab' id='tab-ip' aria-selected='false' aria-controls='pane-ip' tabindex='-1'>访客 IP 明细</button>
+        </div>
+        <div class='dt-pane on' id='pane-page' role='tabpanel' aria-labelledby='tab-page'>
+          <div class='dt-filter'>
+            <input id='page-q' type='search' placeholder='按路径筛选，如 /post/' aria-label='按路径筛选'>
+            <span class='mute' id='page-count'></span>
+          </div>
+          <div class='rank' id='rk-pages'></div>
+        </div>
+        <div class='dt-pane' id='pane-ip' role='tabpanel' aria-labelledby='tab-ip'>
+          <p class='mute' id='ip-note' style='margin:4px 0 0'></p>
+          <div class='scroll' id='ip-tbl'></div>
+          <div class='dt-pager' id='ip-pager'></div>
+        </div>
+      </div>
     </div>
     <div class='card'>
       <h2>来源域名 <span class='mute'>站内跳转不计；“直接访问”指书签、手输网址或没有来源信息</span></h2>
@@ -118,16 +151,13 @@ th{color:var(--mute);font-weight:500}
       <div class='rank' id='rk-stay'></div>
       <p class='mute' style='font-size:.8rem;margin:10px 0 0'>只统计页面可见期间的时长，切到后台或锁屏不计；少于 2 秒的误点不进统计。中位数比平均数更可信——有人开着标签页去吃饭会把平均数拉高。</p>
     </div>
-    <div class='card'>
-      <h2>访客 IP 明细 <span class='mute' id='ip-note'></span></h2>
-      <details class='tbl' id='ip-box'><summary>展开查看（最多 100 条，按访问次数排序）</summary><div class='scroll' id='ip-tbl'></div></details>
-    </div>
   </div>
   <p id='msg' class='err'></p>
 </div>
 <script>
 (function(){
   var token='',days=30,last=null,$=function(id){return document.getElementById(id)};
+  var tab='page',allPages=[],ipSig=null,ipPage=1,ipTotal=0,ipSize=50;
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
   function api(p){
     var h={};if(token)h['X-Token']=token;
@@ -318,12 +348,13 @@ th{color:var(--mute);font-weight:500}
     lineChart($('c2'),d.series||[],m2,$('c2').querySelector('.tip'));
     table($('t1'),d.series||[],m1);
     table($('t2'),d.series||[],m2);
-    rank($('rk-pages'),d.pages,'p','var(--s1)');
     rank($('rk-refs'),d.refs,'r','var(--s3)');
     rank($('rk-chat'),d.chatFrom,'p','var(--s2)');
     rank($('rk-cities'),d.cities,'c','var(--s4)');
     stayPanel(d.stay||{});
-    ipTable(d.ips||[],d.privacy||{});
+    allPages=d.pages||[];
+    renderPageList();
+    if(tab==='ip')ensureIp();
   }
 
   // 停留时长：中位数/平均/样本数三个大数字 + 分布条
@@ -359,22 +390,90 @@ th{color:var(--mute);font-weight:500}
     });
   }
 
-  // IP 明细表
-  function ipTable(list,privacy){
+  // 页面访问明细：保留原来的排行，前端按路径过滤（输入即过滤，不重新请求）
+  function renderPageList(){
+    var q=String($('page-q').value||'').trim().toLowerCase();
+    var shown=q?allPages.filter(function(x){return String(x.p||'').toLowerCase().indexOf(q)>=0}):allPages;
+    $('page-count').textContent=q?('共 '+shown.length+' 个页面（全部 '+allPages.length+' 个）'):('共 '+shown.length+' 个页面');
+    rank($('rk-pages'),shown,'p','var(--s1)');
+  }
+
+  // 访客 IP 明细：全量分页，每页 50 条，数据来自 /api/admin/stats/events
+  function ensureIp(){ if(ipSig===days)return; loadIp(1); }
+  function loadIp(p){
+    ipPage=p||1;
+    var host=$('ip-tbl');
+    host.innerHTML='<div class="empty">加载中…</div>';
+    api('/api/admin/stats/events?days='+encodeURIComponent(days)+'&type=ip&page='+ipPage+'&pageSize='+ipSize).then(function(j){
+      ipSig=days;ipTotal=j.total||0;ipSize=j.pageSize||ipSize;
+      renderIp(j.rows||[]);
+      renderPager();
+    }).catch(function(e){host.innerHTML='';host.appendChild(el('div','empty',e.message||'加载失败'))});
+  }
+  function renderIp(rows){
     var host=$('ip-tbl');host.innerHTML='';
-    $('ip-note').textContent = (privacy.keepIp===false)
-      ? '（当前未记录 IP）'
-      : ('（保留 '+(privacy.keepDays||90)+' 天，到期自动删除）');
-    if(!list.length){host.appendChild(el('div','empty','还没有访客 IP 记录'));return}
-    var h='<table><thead><tr><th>IP</th><th>归属地</th><th>访问</th><th>访客</th><th>停留中位数</th><th>最后来访</th></tr></thead><tbody>';
-    list.forEach(function(x){
-      h+='<tr><td>'+esc(x.ip)+'</td><td>'+esc(x.g||'—')+'</td>'
-        +'<td>'+fmt(x.n)+'</td><td>'+fmt(x.uv)+'</td>'
-        +'<td>'+(x.stay?dur(x.stay):'—')+'</td>'
-        +'<td>'+esc(tsShort(x.last))+'</td></tr>';
+    var pv=(last&&last.privacy)||{};
+    $('ip-note').textContent=(pv.keepIp===false)
+      ? '当前未记录原始 IP，只显示城市和脱敏标识（明细永久保留）。'
+      : (pv.keepDays?'明细只保留 '+(pv.keepDays)+' 天，到期自动删除。':'明细永久保留，不自动删除。');
+    if(!rows.length){host.appendChild(el('div','empty','还没有访客记录'));return}
+    var h='<table><thead><tr><th>时间</th><th>IP</th><th>归属地</th><th>页面</th><th>访客</th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      var who=x.ip?x.ip:('脱敏 '+String(x.mask||'').replace(/^vid_/,''));
+      h+='<tr><td>'+esc(tsShort2(x.t))+'</td>'
+        +'<td>'+esc(who)+'</td>'
+        +'<td>'+esc(x.g||'—')+'</td>'
+        +'<td>'+esc(x.p||'/')+'</td>'
+        +'<td>'+esc(String(x.vid||'').slice(0,8))+'</td></tr>';
     });
     host.innerHTML=h+'</tbody></table>';
   }
+  function renderPager(){
+    var host=$('ip-pager');host.innerHTML='';
+    var pages=Math.max(1,Math.ceil(ipTotal/ipSize));
+    if(ipPage>pages)ipPage=pages;
+    var mk=function(label,to,dis,on){
+      var b=el('button',null,label);b.type='button';b.disabled=!!dis;
+      if(on)b.className='pg-on';
+      b.setAttribute('aria-current',on?'page':'false');
+      b.onclick=function(){if(!dis)loadIp(to)};
+      return b;
+    };
+    host.appendChild(mk('上一页',ipPage-1,ipPage<=1,false));
+    var from=Math.max(1,ipPage-2),to=Math.min(pages,from+4);from=Math.max(1,to-4);
+    for(var i=from;i<=to;i++)host.appendChild(mk(String(i),i,false,i===ipPage));
+    host.appendChild(mk('下一页',ipPage+1,ipPage>=pages,false));
+    host.appendChild(el('span','pg-info','第 '+ipPage+' / '+pages+' 页 · 共 '+fmt(ipTotal)+' 条'));
+  }
+
+  // tab 切换：点击或左右方向键
+  function setTab(name){
+    tab=name;
+    var btns=document.querySelectorAll('.dt-btn');
+    for(var i=0;i<btns.length;i++){
+      var on=btns[i].getAttribute('data-tab')===name;
+      btns[i].className='dt-btn'+(on?' on':'');
+      btns[i].setAttribute('aria-selected',on?'true':'false');
+      btns[i].tabIndex=on?0:-1;
+    }
+    $('pane-page').className='dt-pane'+(name==='page'?' on':'');
+    $('pane-ip').className='dt-pane'+(name==='ip'?' on':'');
+    if(name==='ip')ensureIp();
+  }
+  (function(){
+    var btns=document.querySelectorAll('.dt-btn');
+    for(var i=0;i<btns.length;i++)btns[i].onclick=function(){setTab(this.getAttribute('data-tab'))};
+    var head=document.querySelector('.dt-head');
+    head.onkeydown=function(e){
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+      e.preventDefault();
+      var order=['page','ip'],j=order.indexOf(tab);
+      j=(j+(e.key==='ArrowRight'?1:order.length-1))%order.length;
+      setTab(order[j]);
+      var b=document.getElementById('tab-'+order[j]);if(b)b.focus();
+    };
+  })();
+  $('page-q').oninput=function(){renderPageList()};
 
   // 毫秒 -> 人话
   function dur(ms){
@@ -391,6 +490,11 @@ th{color:var(--mute);font-weight:500}
     if(!t)return '—';
     var d=new Date(t),p=function(n){return n<10?'0'+n:''+n};
     return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function tsShort2(t){
+    if(!t)return '—';
+    var d=new Date(t),p=function(n){return n<10?'0'+n:''+n};
+    return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
   }
 
   function filters(){

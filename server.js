@@ -7,7 +7,7 @@ const KB = require('./lib/kb').open(process.env.KB_DIR || path.join(__dirname, '
 const STATS = require('./lib/stats').create({
   dir: process.env.STATS_DIR || path.join(__dirname, 'data', 'stats'),
   keepIp: String(process.env.STATS_KEEP_IP || '1') !== '0',
-  keepDays: parseInt(process.env.STATS_KEEP_DAYS || '90', 10) || 90,
+  keepDays: parseInt(process.env.STATS_KEEP_DAYS || '0', 10) || 0,
 });
 // 自进化只读层：判据、变更记录、文章打分。见 lib/evolution.js 顶部的边界说明。
 const EVO = require('./lib/evolution');
@@ -342,11 +342,28 @@ async function api(req, res, url) {
     if (req.method !== 'GET') return send(res, 405, { error: '只读接口，不接受 GET 以外的方法' }, 'application/json; charset=utf-8', { Allow: 'GET', 'Cache-Control': 'no-store' });
     return send(res, 200, { ok: true, judgment: EVO.loadJudgment(ROOT) }, 'application/json; charset=utf-8', { 'Cache-Control': 'no-store' });
   }
-  // 明细保留期清理：后台点一下或 cron 打一次，把超期的 jsonl 删掉
+  // 明细逐条接口：页面访问明细 / 访客 IP 明细。分页，流式读 jsonl。
+  // days 最多 3650（约 10 年）；pageSize 默认 50、上限 200。
+  if (url === '/api/admin/stats/events' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    const q = new URL(req.url, 'http://x').searchParams;
+    const r = await STATS.listEvents({
+      days: q.get('days'),
+      type: q.get('type'),
+      path: q.get('path'),
+      page: q.get('page'),
+      pageSize: q.get('pageSize'),
+    });
+    return send(res, 200, Object.assign({ ok: true }, r));
+  }
+  // 明细保留期清理：后台点一下或 cron 打一次，把超期的 jsonl 删掉。
+  // keepDays 为 0 / 负数表示永久保留，不做任何删除。
   if (url === '/api/admin/stats/purge' && req.method === 'POST') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
-    const removed = STATS.purgeOlderThan(STATS.keepDays());
-    return send(res, 200, { ok: true, keepDays: STATS.keepDays(), removed });
+    const keepDays = STATS.keepDays();
+    if (!(keepDays > 0)) return send(res, 200, { ok: true, keepDays, removed: [], note: '已设为永久保留，不做清理' });
+    const removed = STATS.purgeOlderThan(keepDays);
+    return send(res, 200, { ok: true, keepDays, removed });
   }
   if (url === '/api/chat' && req.method === 'POST') {
     if (!DS_KEY) return send(res, 503, { error: '分身暂未开放，请通过下面的联系方式找我。' });
