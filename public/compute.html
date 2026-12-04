@@ -6,21 +6,37 @@
 <title>算力专区 · 刘涛 Todd</title>
 <link rel="stylesheet" href="/theme.css">
 <style>
+  /* 本页不挂 theme.js，按推理专区的做法自带一套基础色板，保证 --line / --muted / --soft 可用 */
+  :root{--bg:#FFFFFF;--fg:#111111;--muted:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;color-scheme:light}
+  body{background:var(--bg);color:var(--fg)}
+  html{scroll-behavior:smooth}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  .hero{padding:64px 0 32px;border-bottom:1px solid var(--line)}
+  .hero{padding:40px 0 20px;border-bottom:1px solid var(--line)}
   .hero h1{font-size:38px;margin:0 0 12px;letter-spacing:-.02em}
   .hero p{color:var(--muted);font-size:15px;line-height:1.7;margin:0;max-width:680px}
   .stamp{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
          background:var(--soft);padding:6px 13px;border-radius:100px;margin-top:18px;font-variant-numeric:tabular-nums}
   .dot{width:6px;height:6px;border-radius:50%;background:#3ec98a;box-shadow:0 0 0 3px rgba(62,201,138,.18)}
-  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  /* 顶部目录：sticky，移动端目录横向滑动、搜索框换到下一行 */
+  .toc{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+  .tocin{display:flex;align-items:center;gap:16px;padding-top:9px;padding-bottom:9px}
+  .toclinks{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .toclinks::-webkit-scrollbar{display:none}
+  .toclinks a{flex:none;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
+  .toclinks a:hover{background:var(--soft);color:var(--fg)}
+  .toclinks a.on{background:var(--soft);color:var(--fg);font-weight:600}
+  #q{flex:none;width:300px;max-width:100%;font:inherit;font-size:13px;padding:8px 12px;
+     border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;outline:none}
+  #q:focus{border-color:var(--accent)}
+  #q::placeholder{color:var(--muted)}
+  section{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:72px}
   section:last-child{border-bottom:none}
   h2{font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);
-     margin:0 0 22px;font-weight:600}
+     margin:0 0 16px;font-weight:600}
   table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
   th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;
      color:var(--muted);font-weight:600;padding:0 10px 10px 0;border-bottom:1px solid var(--line)}
-  td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
   tr:last-child td{border-bottom:none}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
   .num{text-align:right;padding-right:18px!important}
@@ -30,20 +46,40 @@
        background:var(--soft);color:var(--muted);margin-left:6px}
   .tag.cn{background:rgba(220,120,60,.13);color:#c2703a}
   .note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:4px}
-  .vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start}
   .vendor{border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
   .vendor h3{font-size:13.5px;margin:0 0 12px;font-weight:600}
   .vendor table{font-size:13px}
   .vendor td{padding:7px 8px 7px 0}
   .vendor td:first-child{font-family:ui-monospace,monospace;font-size:11.5px;
      max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-  .tf{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  /* 折叠面板：厂商卡与 Token 工厂平台共用 */
+  .vcard,.plat{padding:0;background:transparent}
+  .plat{display:block;margin-bottom:10px}
+  .vcard>summary,.plat>summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    padding:11px 16px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;
+    border-radius:9px;transition:background .15s}
+  .vcard>summary::-webkit-details-marker,.plat>summary::-webkit-details-marker{display:none}
+  .vcard>summary:hover,.plat>summary:hover{background:var(--soft)}
+  .vcard[open]>summary,.plat[open]>summary{background:var(--soft);border-radius:9px 9px 0 0}
+  .vcard>summary::after,.plat>summary::after{content:'';width:6px;height:6px;margin-left:auto;flex:none;
+    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    transform:rotate(45deg);transition:transform .18s}
+  .vcard[open]>summary::after,.plat[open]>summary::after{transform:rotate(-135deg)}
+  .vcard>table{margin:2px 16px 12px;width:calc(100% - 32px)}
+  .badge{font-size:11px;font-weight:500;padding:2px 7px;border-radius:4px;
+    background:var(--soft);color:var(--muted)}
+  .pmin{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pname{font-size:14px}
+  .tf{display:block}
+  .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:6px 16px 16px}
   .tf .vendor{display:flex;flex-direction:column;padding:18px}
   .tf .tfhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .tf .tfhead h3{font-size:14px;margin:0}
   .tf .tfprice{font-size:13.5px;font-weight:500;margin-top:auto}
   .tf a{color:inherit}
-  .news li{padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
+  .nomatch{color:var(--muted);font-size:13px;padding:10px 0 2px}
+  .news li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
   .news li:last-child{border-bottom:none}
   .news ul{padding:0;margin:0}
   .news a{font-size:14px;line-height:1.5;text-decoration:none;color:inherit;font-weight:500}
@@ -52,10 +88,18 @@
   .srcs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
   .src{font-size:12px;color:var(--muted);background:var(--soft);padding:5px 11px;border-radius:6px}
   @media(max-width:720px){
+    .hero{padding:42px 0 26px}
     .hero h1{font-size:28px}
+    .tocin{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}
+    .toclinks{flex:1 0 100%;order:1}
+    #q{order:2;width:100%}
+    section{scroll-margin-top:104px}
     .num{padding-right:8px!important}
     table{font-size:13px}
     th,td{padding-right:6px}
+    .vendors,.plist{grid-template-columns:1fr}
+    .vcard>summary,.plat>summary{padding:12px 13px}
+    .vcard>table{margin:2px 13px 10px;width:calc(100% - 26px)}
   }
 </style>
 </head>
@@ -66,8 +110,22 @@
     <p>主流模型 API 报价、Token 工厂与推理引擎。每天自动采集一次，模型价来自 OpenRouter 全量接口，Token 工厂价来自各家官方定价页，不做估算。</p>
     <div class="stamp"><span class="dot"></span><span id="stamp">加载中…</span></div>
   </div>
+</div>
 
-  <section>
+<nav class="toc" aria-label="页面目录">
+  <div class="wrap tocin">
+    <div class="toclinks">
+      <a href="#gpu">GPU 选型</a>
+      <a href="#api">模型 API</a>
+      <a href="#tf">Token 工厂</a>
+      <a href="#news">行情与教程</a>
+    </div>
+    <input id="q" type="search" placeholder="搜索型号 / 厂商 / 平台，如 H200、Kimi、DeepInfra" autocomplete="off" aria-label="搜索型号、厂商或平台">
+  </div>
+</nav>
+
+<div class="wrap">
+  <section id="gpu">
     <h2>GPU · 规格与选型</h2>
     <table id="gpuTable">
       <thead><tr>
@@ -75,103 +133,216 @@
       </tr></thead>
       <tbody></tbody>
     </table>
+    <p class="nomatch" id="nm-gpu" hidden></p>
   </section>
 
-  <section>
+  <section id="api">
     <h2>模型 API · 每百万 token</h2>
     <p class="note" id="modelNote" style="margin-bottom:20px"></p>
     <div class="vendors" id="vendors"></div>
+    <p class="nomatch" id="nm-api" hidden></p>
   </section>
 
-  <section>
+  <section id="tf">
     <h2>Token 工厂 · 明星产品与解决方案</h2>
     <p class="note" id="tfNote" style="margin-bottom:20px"></p>
     <div class="tf" id="tf"></div>
+    <p class="nomatch" id="nm-tf" hidden></p>
   </section>
 
-  <section>
+  <section id="news">
     <h2>近期值得一看的教程与文章</h2>
-    <p class="note" style="margin-bottom:14px">近半年内 GPU、算力、推理相关的教程与深度文章。</p>
+    <p class="note" style="margin-bottom:14px">近半年内 GPU、算力、推理相关的教程与深度文章。仅显示近半年内容。</p>
     <ul class="news" id="news"></ul>
   </section>
 
-  <section>
+  <section id="srcs-sec">
     <h2>数据来源</h2>
     <div class="srcs" id="srcs"></div>
   </section>
 </div>
 
 <script>
+(function () {
+  'use strict';
+  // 正文已由服务端直出：有内容就不再取数重画，没有（直出失败）才由前端渲染
+  const SSR = document.querySelector('#gpuTable tbody').children.length > 0;
 
-// 正文已由服务端直出：有内容就不再取数重画，没有（直出失败）才由前端渲染
-const SSR = document.querySelector('#gpuTable tbody').children.length > 0;
-if (!SSR) fetch('/daily/compute.json').then(r => r.json()).then(d => {
-  document.getElementById('stamp').textContent = '更新于 ' + d.updated;
-  const tb = document.querySelector('#gpuTable tbody');
-  tb.innerHTML = d.gpu.map(g => {
-    const isCN = /昇腾|寒武纪|摩尔线程/.test(g.model);
-    return `<tr>
-      <td><span class="model">${g.model}</span>${isCN ? '<span class="tag cn">国产</span>' : ''}</td>
-      <td class="vram">${g.vram}</td>
-      <td class="note" style="margin:0">${g.note}</td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('modelNote').textContent =
-    `共收录 ${d.models_total} 个付费模型的实时报价，以下按厂商列出主流型号。输入/输出价格单位：美元 · 每百万 token。`;
-
-  document.getElementById('vendors').innerHTML = Object.entries(d.models_grouped).map(([vendor, list]) => `
-    <div class="vendor">
-      <h3>${vendor}</h3>
-      <table>${list.map(m => `<tr>
-        <td title="${m.name}">${m.id.split('/').pop()}</td>
-        <td class="num">$${m.in_usd}</td>
-        <td class="num">$${m.out_usd}</td>
-      </tr>`).join('')}
-      <tr style="font-size:11px;color:var(--muted)"><td></td><td class="num">输入</td><td class="num">输出</td></tr>
-      </table>
-    </div>`).join('');
-
-  // Token 工厂：服务端直出失败时的兜底
-  const tf = d.token_factory || {};
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>'"]/g,
+  // ---- 与服务端 compute() 完全一致的分组 / 价格 / 日期规则（只是数据来源不同）----
+  const esc = s => String(s == null ? '' : s).replace(/[&<>'"]/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
-  const money = (n) => '$' + (Number(n) >= 0.1 ? Number(n).toFixed(2) : String(Math.round(Number(n) * 1000) / 1000));
-  const priceText = (p) => (p && typeof p.in_usd === 'number' && isFinite(p.in_usd) &&
+  const money = n => '$' + (Number(n) >= 0.1 ? Number(n).toFixed(2) : String(Math.round(Number(n) * 1000) / 1000));
+  const priceText = p => (p && typeof p.in_usd === 'number' && isFinite(p.in_usd) &&
     typeof p.out_usd === 'number' && isFinite(p.out_usd))
     ? `${money(p.in_usd)} / ${money(p.out_usd)} 每百万 token` : '按需询价';
-  const tfs = Array.isArray(tf.platforms) ? tf.platforms : [];
-  const tfe = Array.isArray(tf.engines) ? tf.engines : [];
-  document.getElementById('tfNote').textContent = (tfs.length || tfe.length)
-    ? `数据更新于 ${tf.updated || d.updated || ''}。价格单位：美元 / 每百万 token；标「按需询价」的是平台未公开按 token 报价或本次未取到价格，不做估算。`
-    : '';
-  document.getElementById('tf').innerHTML = tfs.map(p => `
-    <div class="vendor">
-      <div class="tfhead"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.kind)}</span></div>
-      <div class="note" style="margin:8px 0 12px">${esc(p.pitch)}</div>
-      <div class="mono tfprice">${esc(priceText(p.price))}</div>
-      <div class="note" style="margin-top:10px">来源：${p.src === 'auto' ? '自动采集' : '人工收录'} · <a href="${esc(/^https?:/i.test(String(p.url || '')) ? p.url : '#')}" target="_blank" rel="noopener">官方页面</a></div>
-    </div>`).join('') + (tfe.length ? `
-    <div class="vendor" style="grid-column:1/-1">
-      <h3>推理引擎 · 最新版本</h3>
-      <table>${tfe.map(e => `<tr>
-        <td><span class="model">${esc(e.name)}</span></td>
-        <td class="mono">${esc(e.version)}</td>
-        <td class="vram">${esc(e.date)}</td>
-        <td class="note" style="margin:0">${esc(e.pitch)}</td>
-      </tr>`).join('')}</table>
-    </div>` : '');
+  const hay = (...xs) => esc(xs.filter(Boolean).join(' ').toLowerCase());
+  const minIn = list => {
+    const xs = (Array.isArray(list) ? list : []).map(x => {
+      if (!x) return null;
+      if (x.price && typeof x.price.in_usd === 'number') return x.price.in_usd;
+      return typeof x.in_usd === 'number' ? x.in_usd : null;
+    }).filter(n => n != null && isFinite(n));
+    return xs.length ? Math.min.apply(null, xs) : null;
+  };
+  const platGroups = list => {
+    const m = new Map();
+    (Array.isArray(list) ? list : []).forEach(p => {
+      const full = String((p && p.name) || ''), i = full.indexOf(' · ');
+      const name = i > 0 ? full.slice(0, i) : full;
+      if (!m.has(name)) m.set(name, []);
+      m.get(name).push(p);
+    });
+    return Array.from(m, ([name, items]) => ({ name, items }));
+  };
+  const NEWS_CUT = 20260604;
+  const newsDate = s => {
+    const m = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(String(s || ''));
+    return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : null;
+  };
+  const newsKeep = n => {
+    const s = String((n && n.snippet) || ''), t = newsDate(s);
+    if (t != null) return t >= NEWS_CUT;
+    if (/\d+\s*天\s*之?前/.test(s)) return true;
+    return true;
+  };
 
-  document.getElementById('news').innerHTML = d.news.map(n => `
-    <li><a href="${/^https?:\/\//i.test(n.url || '') ? n.url : 'https://cn.bing.com/search?q=' + encodeURIComponent(n.title)}" target="_blank" rel="noopener">${n.title}</a>
-    ${n.snippet ? `<div class="snip">${n.snippet}</div>` : ''}</li>`).join('');
+  function paint(d) {
+    document.getElementById('stamp').textContent = '更新于 ' + d.updated;
+    const CN = /昇腾|寒武纪|摩尔线程/;
+    document.querySelector('#gpuTable tbody').innerHTML = (d.gpu || []).map(g => `
+      <tr class="f-gpu" data-s="${hay(g.model, g.vram, g.note)}">
+        <td><span class="model">${esc(g.model)}</span>${CN.test(String(g.model || '')) ? '<span class="tag cn">国产</span>' : ''}</td>
+        <td class="vram">${esc(g.vram)}</td>
+        <td class="note" style="margin:0">${esc(g.note)}</td>
+      </tr>`).join('');
 
-  document.getElementById('srcs').innerHTML = d.sources.map(s =>
-    `<span class="src">${s.name} · ${s.mode}</span>`).join('');
-}).catch(e => {
-  document.getElementById('stamp').textContent = '数据加载失败';
-  console.error(e);
-});
+    document.getElementById('modelNote').textContent =
+      `共收录 ${d.models_total} 个付费模型的实时报价，以下按厂商列出主流型号。输入/输出价格单位：美元 · 每百万 token。`;
+
+    document.getElementById('vendors').innerHTML = Object.entries(d.models_grouped || {}).map(([vendor, list]) => {
+      const ms = Array.isArray(list) ? list : [], lo = minIn(ms);
+      const s = [vendor].concat(ms.map(m => m.name), ms.map(m => String(m.id || '').split('/').pop())).join(' ');
+      return `<details class="vendor vcard f-vendor" data-s="${esc(s.toLowerCase())}">
+        <summary><span class="vname">${esc(vendor)}</span><span class="badge">${ms.length} 个型号</span><span class="pmin">${lo == null ? '按需询价' : '最低 ' + money(lo)}</span></summary>
+        <table>${ms.map(m => `<tr class="f-row" data-s="${hay(m.name, String(m.id || '').split('/').pop())}"><td title="${esc(m.name)}">${esc(String(m.id || '').split('/').pop())}</td><td class="num">$${esc(m.in_usd)}</td><td class="num">$${esc(m.out_usd)}</td></tr>`).join('')}
+        <tr style="font-size:11px;color:var(--muted)"><td></td><td class="num">输入</td><td class="num">输出</td></tr>
+        </table></details>`;
+    }).join('');
+
+    // Token 工厂：按「 · 」前的平台名分组，平台面板默认收起
+    const tf = d.token_factory || {};
+    const tfs = Array.isArray(tf.platforms) ? tf.platforms : [];
+    const tfe = Array.isArray(tf.engines) ? tf.engines : [];
+    document.getElementById('tfNote').textContent = (tfs.length || tfe.length)
+      ? `数据更新于 ${tf.updated || d.updated || ''}。价格单位：美元 / 每百万 token；标「按需询价」的是平台未公开按 token 报价或本次未取到价格，不做估算。`
+      : '';
+    const tfCard = (p, plat) => {
+      const full = String((p && p.name) || ''), i = full.indexOf(' · ');
+      const label = i > 0 ? full.slice(i + 3) : full;
+      return `<div class="vendor f-card" data-s="${hay(label, p && p.kind, p && p.name)}">
+        <div class="tfhead"><h3>${esc(label)}</h3><span class="tag">${esc(p.kind)}</span></div>
+        <div class="note" style="margin:8px 0 12px">${esc(p.pitch)}</div>
+        <div class="mono tfprice">${esc(priceText(p.price))}</div>
+        <div class="note" style="margin-top:10px">来源：${p.src === 'auto' ? '自动采集' : '人工收录'} · <a href="${esc(/^https?:\/\//i.test(String(p.url || '')) ? p.url : '#')}" target="_blank" rel="noopener">官方页面</a></div>
+      </div>`;
+    };
+    document.getElementById('tf').innerHTML = platGroups(tfs).map(pg => {
+      const lo = minIn(pg.items), s = [pg.name].concat(pg.items.map(p => p && p.name), pg.items.map(p => p && p.kind)).join(' ');
+      return `<details class="plat f-plat" data-s="${esc(s.toLowerCase())}">
+        <summary><span class="pname">${esc(pg.name)}</span><span class="badge">${pg.items.length} 个模型</span><span class="pmin">${lo == null ? '按需询价' : '最低 ' + money(lo) + ' / 百万 token'}</span></summary>
+        <div class="plist">${pg.items.map(p => tfCard(p, pg.name)).join('')}</div>
+      </details>`;
+    }).join('') + (tfe.length ? `
+      <div class="vendor" style="grid-column:1/-1">
+        <h3>推理引擎 · 最新版本</h3>
+        <table>${tfe.map(e => `<tr>
+          <td><span class="model">${esc(e.name)}</span></td>
+          <td class="mono">${esc(e.version)}</td>
+          <td class="vram">${esc(e.date)}</td>
+          <td class="note" style="margin:0">${esc(e.pitch)}</td>
+        </tr>`).join('')}</table>
+      </div>` : '');
+
+    document.getElementById('news').innerHTML = (d.news || []).filter(newsKeep).map(n => {
+      const title = n.title || '';
+      const url = /^https?:\/\//i.test(String(n.url || '')) ? n.url : 'https://cn.bing.com/search?q=' + encodeURIComponent(title);
+      return `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>
+      ${n.snippet ? `<div class="snip">${esc(n.snippet)}</div>` : ''}</li>`;
+    }).join('');
+
+    document.getElementById('srcs').innerHTML = (d.sources || []).map(s =>
+      `<span class="src">${esc(s.name)} · ${esc(s.mode)}</span>`).join('');
+  }
+
+  // ---- 搜索：纯前端子串过滤，支持展开/收起联动 ----
+  const qEl = document.getElementById('q');
+  function setEmpty(id, show, raw) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (show) { el.textContent = `没有匹配「${raw}」的条目`; el.hidden = false; }
+    else el.hidden = true;
+  }
+  function filterPanels(sel, itemSel, emptyId, raw, q) {
+    let visible = 0;
+    document.querySelectorAll(sel).forEach(det => {
+      const nameHit = !!q && (det.dataset.s || '').includes(q);
+      let kept = 0;
+      det.querySelectorAll(itemSel).forEach(el => {
+        const hit = !q || nameHit || (el.dataset.s || '').includes(q);
+        el.hidden = !hit;
+        if (hit) kept++;
+      });
+      const show = !q || kept > 0;
+      det.hidden = !show;
+      det.open = !!q && show;
+      if (!q) det.open = false;
+      if (show) visible++;
+    });
+    setEmpty(emptyId, !!q && visible === 0, raw);
+  }
+  function applyFilter() {
+    const raw = qEl ? qEl.value.trim() : '', q = raw.toLowerCase();
+    let gpuHits = 0;
+    document.querySelectorAll('#gpuTable tr.f-gpu').forEach(tr => {
+      const hit = !q || (tr.dataset.s || '').includes(q);
+      tr.hidden = !hit;
+      if (hit) gpuHits++;
+    });
+    setEmpty('nm-gpu', !!q && gpuHits === 0, raw);
+    filterPanels('.f-vendor', 'tr.f-row', 'nm-api', raw, q);
+    filterPanels('.f-plat', '.f-card', 'nm-tf', raw, q);
+  }
+  if (qEl) qEl.addEventListener('input', applyFilter);
+
+  // ---- 顶部目录：滚动时高亮当前区块 ----
+  const links = Array.prototype.slice.call(document.querySelectorAll('.toclinks a'));
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  function mark() {
+    const y = window.scrollY + 110;
+    let cur = secs[0];
+    secs.forEach(s => { if (s && s.offsetTop <= y) cur = s; });
+    links.forEach((a, i) => a.classList.toggle('on', secs[i] === cur));
+  }
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; mark(); });
+  }, { passive: true });
+  mark();
+
+  if (!SSR) {
+    fetch('/daily/compute.json').then(r => r.json()).then(d => {
+      paint(d);
+      applyFilter();
+    }).catch(e => {
+      document.getElementById('stamp').textContent = '数据加载失败';
+      console.error(e);
+    });
+  } else {
+    applyFilter();
+  }
+})();
 </script>
 <script src='/track.js' defer></script>
 </body>

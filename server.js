@@ -336,6 +336,12 @@ async function api(req, res, url) {
       posts: EVO.scorePosts(summary, { policy: EVO.loadPolicy(ROOT), postChars, estReadMs }),
     });
   }
+  // 人的判据层：只读，不需要登录，不接受 GET 以外的方法。
+  // 写稿/审稿前先拉这一层，把它当不可协商的前置条件；系统不提供任何写入口。
+  if (url === '/api/judgment') {
+    if (req.method !== 'GET') return send(res, 405, { error: '只读接口，不接受 GET 以外的方法' }, 'application/json; charset=utf-8', { Allow: 'GET', 'Cache-Control': 'no-store' });
+    return send(res, 200, { ok: true, judgment: EVO.loadJudgment(ROOT) }, 'application/json; charset=utf-8', { 'Cache-Control': 'no-store' });
+  }
   // 明细保留期清理：后台点一下或 cron 打一次，把超期的 jsonl 删掉
   if (url === '/api/admin/stats/purge' && req.method === 'POST') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
