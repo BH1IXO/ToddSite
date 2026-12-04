@@ -258,6 +258,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
         var ext=safeUrl(it.url),loc=/^\/[^\/\\]/.test(it.url||'')?it.url:'',u=ext||loc;
         if(loc==='/inference')return "<li class=feed><a href='/inference'><b>"+esc(it.name)+" →</b></a>"+(it.desc?"<p id=inf-desc>"+esc(it.desc)+"</p>":"")+"<div class=tk id=inf-tk hidden></div></li>";
         if(loc==='/compute')return "<li class=feed><a href='/compute'><b>"+esc(it.name)+" →</b></a>"+(it.desc?"<p id=cmp-desc>"+esc(it.desc)+"</p>":"")+"<div class=tk id=cmp-tk hidden></div></li>";
+        if(loc==='/fde')return "<li class=feed><a href='/fde'><b>"+esc(it.name)+" →</b></a>"+(it.desc?"<p>"+esc(it.desc)+"</p>":"")+"<div class=tk id=fde-tk hidden></div></li>";
         var inner="<b>"+esc(it.name)+(ext?" ↗":(loc?" →":""))+"</b>"+(it.desc?"<p>"+esc(it.desc)+"</p>":"");
         return "<li>"+(u?"<a href='"+esc(u)+"'"+(ext?" target='_blank' rel='noopener noreferrer'":"")+">"+inner+"</a>":"<div>"+inner+"</div>")+"</li>";
       }).join('');
@@ -366,6 +367,17 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     }).catch(function(){});
   }
 
+  // FDE 专区卡片：19 条案例，国内 10 条在前、海外 9 条在后；说明文字保留，只让案例列表滚动
+  function clip40(s){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>40?s.slice(0,40)+'…':s}
+  function loadFde(){
+    var box=$('fde-tk');if(!box)return;
+    fetch('/api/fde',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+      var rows=(d.domestic||[]).map(function(x){return {k:'国内',t:String(x.org||'')+' · '+clip40(x.result)}})
+        .concat((d.overseas||[]).map(function(x){return {k:'海外',t:String(x.org||'')+' · '+clip40(x.result)}}));
+      renderTk(box,null,rows);
+    }).catch(function(){});
+  }
+
   // 音乐卡翻面：桌面悬停由 CSS 完成；键盘（Tab 到「翻面听听」按钮 + Enter）、触屏点击、Esc 收回由这里处理；
   // 背面播放按钮直接在首页播放，事件委托到 document，服务端直出和前端重渲染两种 DOM 都能用
   (function(){
@@ -402,7 +414,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
   })();
 
   fetch('/api/site',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();loadCompute();
+    renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();loadCompute();loadFde();
   }).catch(function(){$('hero').innerHTML='<h1>页面内容加载失败</h1><p class="lead">请刷新重试。</p>'});
 })();
 </script>
