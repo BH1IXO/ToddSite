@@ -31,7 +31,7 @@ jobs:
         run: |
           tar --exclude=./.git --exclude=./.github --exclude=./data --exclude=./node_modules -cf /tmp/site.tar .
           # 课程全文和进化判据/变更记录随代码发布（data/ 下其余内容不打包）
-          tar -rf /tmp/site.tar ./data/course-*.json ./data/evolution
+          tar -rf /tmp/site.tar ./data/course-*.json ./data/evolution ./data/fde.json
           gzip -c /tmp/site.tar > /tmp/site.tgz && rm -f /tmp/site.tar
           ls -lh /tmp/site.tgz
 
@@ -61,7 +61,7 @@ jobs:
             if [ "$MODE" = rsync ]; then
               if timeout 180 rsync -rlpz --checksum --partial --delete --timeout=60 --stats -e "ssh $OPTS" \
                    --exclude=/.git --exclude=/.github --exclude=/node_modules \
-                   --include=/data/ --include='/data/course-*.json' --include='/data/evolution/' --include='/data/evolution/**' --exclude='/data/*' \
+                   --include=/data/ --include='/data/course-*.json' --include='/data/fde.json' --include='/data/evolution/' --include='/data/evolution/**' --exclude='/data/*' \
                    ./ "$S:deploy-stage/"; then ok=1; break; fi
             else
               if timeout 180 scp $OPTS /tmp/site.tgz "$S:/tmp/site.tgz"; then ok=1; break; fi
