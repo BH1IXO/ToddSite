@@ -1,0 +1,285 @@
+{
+ "note": "FDE 专区案例数据。每条必须带可点击的原文链接；抓不到原文的标 src_level=B 并注明口径。绝不写查不到的数字。",
+ "domestic": [
+  {
+   "org": "东北证券",
+   "scene": "展业素材质检智能体",
+   "result": "整体准确率 90% 以上",
+   "detail": "从中后台运营管理切向前台展业，从试点走向规模化。场景挖掘不让业务直接提需求，而是问「平时怎么干、人会怎么完成、难点在哪」，尤其看 Bad Case。上半年引入 ADP，数据中台 API 与企业知识库已全部对接。",
+   "quote": "场景挖掘时团队不会让业务直接提想要什么，而是询问业务人员平时的工作怎么干、人是怎样完成这件事的、工作过程中的难点在哪里，尤其关注 Bad Case。",
+   "who": "肖金伟 · 东北证券人工智能业务负责人",
+   "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
+   "src_name": "腾讯云 ADP 官方博客 · 2026",
+   "src_level": "A",
+   "caveat": "原文注明：准确率数据来自客户现场分享，基于特定项目环境，不构成普遍效果承诺。"
+  },
+  {
+   "org": "毕马威中国",
+   "scene": "行业研究助手 / 联合 FDE 服务",
+   "result": "一份深度研报 14 小时压到 2 小时以内",
+   "detail": "14 小时里约 11 小时是重复的查询检索。内部已完成 ADP 私有化部署，支持上千名用户与数百名内部开发者搭建智能体。与腾讯云的 FDE 合作分前中后三段：前期挖高价值场景，中期落地，后期持续运营。",
+   "quote": "FDE 不只是工程师。FDE 的第一类人是行业和业务专家，要懂客户所处的细分赛道。",
+   "who": "柳晓光 · 毕马威中国人工智能转型办公室主管合伙人",
+   "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
+   "src_name": "腾讯云 ADP 官方博客 · 2026-11-02",
+   "src_level": "A",
+   "caveat": "研报耗时为腾讯云披露口径。"
+  },
+  {
+   "org": "上海瑞金医院 × 华为",
+   "scene": "临床级病理大模型 RuiPath",
+   "result": "16 张 GPU 卡、两个月、百万级病理切片；数据准备周期缩短 80%",
+   "detail": "2025 年 2 月发布。病理是中国医疗资源最紧缺的领域之一：医生缺口大，基层医院初诊符合率低。这套模型覆盖中国每年约九成癌症发病人群罹患的癌种。",
+   "quote": "我们只用经得起验证的技术。",
+   "who": "宁光 · 瑞金医院院长",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章（引华为企业业务官网新闻，2025-02-18）",
+   "src_level": "B",
+   "caveat": "华为官方新闻页当前抓取受限，数字为该书转引口径。"
+  },
+  {
+   "org": "华润信托",
+   "scene": "智能债券助手（三个智能体）",
+   "result": "拆单准确率 99%",
+   "detail": "直接住进交易群，面对年 40 万亿元的债券交易、每天约 4 万条信息。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
+   "src_level": "B",
+   "caveat": "厂商披露口径，未见客户方独立披露。"
+  },
+  {
+   "org": "伊利",
+   "scene": "导购服务智能体",
+   "result": "订单提升 26%，点击率提升 15.7%",
+   "detail": "把智能体接进导购场景。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
+   "src_level": "B",
+   "caveat": "厂商披露口径。"
+  },
+  {
+   "org": "云南白药",
+   "scene": "员工自建智能体 + 权限过滤",
+   "result": "个人能力沉淀为组织资产",
+   "detail": "给答案加权限过滤——同一个问题，不同权限的员工得到不同范围的回答；并办大赛让业务同事自建智能体上传平台。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
+   "src_level": "B",
+   "caveat": "厂商披露口径。"
+  },
+  {
+   "org": "火山引擎",
+   "scene": "FDE 团队建制",
+   "result": "2026 年成立 FDE 团队，覆盖汽车、医疗、教育、金融、半导体",
+   "detail": "成员刻意配置多元行业背景，比如让生物工程出身的人去对接生物医药行业。2026 年 7 月与安永签战略合作，计划搭建千人级 FDE 团队。",
+   "quote": "FDE 不是销售，也不是售前，他们必须具备很强的技术落地能力，特别是人工智能代码的落地能力。",
+   "who": "谭待 · 火山引擎总裁",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章（引谭待公开采访）",
+   "src_level": "B",
+   "caveat": "引公开采访，原采访链接需补。"
+  },
+  {
+   "org": "腾讯云 ADP",
+   "scene": "FDE 体系与场景包",
+   "result": "25 个行业服务场景包，覆盖零售/制造/教育/金融/医疗；起步目标 70% 复制、30% 定制",
+   "detail": "ADP 是腾讯云第一个推出 FDE 认证的产品。平台 2026 年 3 月上线，据称半年累计处理 90 亿次任务请求。伙伴分认证级、优选级、FDE 级三层。",
+   "quote": "落地难的不只是某一个功能，更重要的是怎么打通系统、管好权限、验证好效果，以及上线之后的持续迭代。",
+   "who": "吴永坚 · 腾讯云副总裁、智能产研负责人",
+   "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
+   "src_name": "腾讯云 ADP 官方博客 · 2026-11-02",
+   "src_level": "A",
+   "caveat": ""
+  },
+  {
+   "org": "腾讯云 ADP",
+   "scene": "FDE 认证体系",
+   "result": "行业首个面向智能体交付岗位的工程师认证；1200 元/人次，70 分合格，证书 2 年有效",
+   "detail": "2026 年 9 月 10 日推出。Prometric 线下闭卷机考，60 道题（40 单选 20 多选），90 分钟，满分 100。考需求分析、方案设计、应用搭建、交付实施、安全合规。",
+   "quote": "",
+   "who": "",
+   "src": "https://adp.tencent.com/zh/blog/adp-fde-certification-guide",
+   "src_name": "腾讯云 ADP 官方博客 · 2026-09-17",
+   "src_level": "A",
+   "caveat": ""
+  },
+  {
+   "org": "工业和信息化部工业文化发展中心",
+   "scene": "FDE 培训与认证",
+   "result": "分初/中/高三级，1980 / 4680 / 7980 元；人才供需比 0.28",
+   "detail": "考核合格颁发 AIGC 应用工程师培训证书，信息纳入中心数据库，可在 www.miit-icdc.org 查询。初级约 2 周、中级约 3 周、高级约 4 周完成培训与考核。",
+   "quote": "FDE 被定义为专门「搞定麻烦的人」，其角色「三位一体」：既是能现场手写代码打通旧数据库的「全栈黑客」，又是能直面对话摸清业务痛点的「战略顾问」，更是能从个性需求中提炼通用产品的「产品经理」。",
+   "who": "",
+   "src": "https://www.icdc-pc.org.cn/ueditor/php/upload/file/20261125/1795614289385636.pdf",
+   "src_name": "《FDE 前沿部署工程师》培训文件（PDF 原文）",
+   "src_level": "A",
+   "caveat": "薪资区间该文件自述为「网上信息显示」，属二手转述，本专区不采用。"
+  }
+ ],
+ "overseas": [
+  {
+   "org": "Palantir × 空客（Airbus）",
+   "scene": "A380 燃油泵故障排查",
+   "result": "内部查了两年无解 → 两周破案",
+   "detail": "把传感器数据、维修记录、飞行日志接进同一个视图，问题自己显形：飞机爬升时燃油晃离了泵体。修复微不足道，但据报保住了价值数百亿美元的订单。空客数字化转型负责人马克·方丹后来公开感慨：同样的问题，以前要花二十四个月。",
+   "quote": "",
+   "who": "马克·方丹 · 空客数字化转型负责人（转述）",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 1/8 章",
+   "src_level": "B",
+   "caveat": "订单金额为「据报道」口径，Palantir 官方博客抓取受限。"
+  },
+  {
+   "org": "美国空军 × Palantir",
+   "scene": "Kessel Run",
+   "result": "交付周期从数月压缩到数周",
+   "detail": "FDE 模式的源头场景之一。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 8 章",
+   "src_level": "B",
+   "caveat": "需补美军方或 Palantir 官方一手源。"
+  },
+  {
+   "org": "John Deere × OpenAI",
+   "scene": "See & Spray 精准农业",
+   "result": "化学品使用最高减少 70%；2024 年省 800 万加仑除草剂",
+   "detail": "36 个摄像头、时速 12–15 英里、一分钟处理三个足球场的面积。做法是先和农艺专家一起评审数百个真实作业案例，建起定制评估体系，然后才开始迭代模型。",
+   "quote": "反馈反哺研究和产品。",
+   "who": "阿尔诺·富尼耶 · OpenAI 前线部署团队",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 4 章（引 OpenAI 官方访谈，2025-05）",
+   "src_level": "B",
+   "caveat": "该书标注「待核」，OpenAI 原页当前 404。"
+  },
+  {
+   "org": "MIT NANDA",
+   "scene": "《生成式人工智能的鸿沟》报告",
+   "result": "300–400 亿美元投入，95% 的组织未获得可衡量回报",
+   "detail": "外部合作成功率约为内部自建的三倍；超半数 AI 预算投向前台，回报却在后台。",
+   "quote": "",
+   "who": "",
+   "src": "https://www.media.mit.edu/groups/nanda/overview/",
+   "src_name": "MIT NANDA 项目主页",
+   "src_level": "B",
+   "caveat": "95% 这个口径存在争议：采样窗口六个月、价值口径仅三项、样本偏向大企业。引用时应带上限定。"
+  },
+  {
+   "org": "Palantir",
+   "scene": "FDE 训练营",
+   "result": "1–5 天做出可部署原型，第 4–5 天高管亲手操作系统、当场拍板",
+   "detail": "训练营不是培训，是把决策者拉进现场。转化数据：医疗公司五周签 2600 万美元年约；全球银行从 200 万做到 1900 万。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 2 章",
+   "src_level": "B",
+   "caveat": "转化金额需补一手源。"
+  },
+  {
+   "org": "美国海军",
+   "scene": "ShipOS",
+   "result": "4.48 亿美元框架；电船公司 160 小时 → 10 分钟；朴茨茅斯船厂几周 → 1 小时",
+   "detail": "造船业排产与供应链调度场景。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 4 章",
+   "src_level": "B",
+   "caveat": "需补美国海军或 Palantir 官方源。"
+  },
+  {
+   "org": "Wendy's",
+   "scene": "糖浆调度",
+   "result": "6450 家门店，15 人一天 → 5 分钟",
+   "detail": "",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 4 章",
+   "src_level": "B",
+   "caveat": "需补一手源。"
+  },
+  {
+   "org": "西班牙对外银行（BBVA）",
+   "scene": "ChatGPT 企业版推广",
+   "result": "员工从 3,000 扩到 10 万+；月活使用率 +70%；每人每周省约 3 小时；部分流程效率 +80%",
+   "detail": "2024 年先给 3,000 名员工部署 ChatGPT Enterprise，随后按组织自然扩张到超过 10 万人，成为金融业最大的生成式 AI 企业用户之一。转型围绕「The Eight」路线图，覆盖客户体验、商业银行、风险、运营、软件开发与员工生产力。",
+   "quote": "「The Eight」是关于造一家更主动、更智能、更个性化的银行。",
+   "who": "Antonio Bravo · BBVA 人工智能转型负责人",
+   "src": "https://openai.com/index/bbva/",
+   "src_name": "OpenAI 官方案例页 · 2026-06-11",
+   "src_level": "A",
+   "caveat": ""
+  },
+  {
+   "org": "《金融时报》引 Indeed 数据",
+   "scene": "FDE 岗位增长",
+   "result": "九个月增长 800%",
+   "detail": "YC 招聘板上 100+ 创业公司在招 FDE，三年前几乎为零。Salesforce 承诺招聘 1000 名 FDE；德勤 2025 年 12 月成立 FDE 业务线。",
+   "quote": "",
+   "who": "",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_name": "《FDE 指南》第 1 章（引《金融时报》2025-11 报道）",
+   "src_level": "B",
+   "caveat": "FT 原站抓取受限，转引口径。"
+  }
+ ],
+ "method": [
+  {
+   "t": "先问怎么干，不问想要什么",
+   "x": "东北证券的做法是反着来：不让业务直接提需求，而是问「平时怎么干、人是怎么完成这件事的、难点在哪」，尤其盯 Bad Case。这是 FDE 区别于售前的第一个动作——售前收集需求，FDE 观察工作。",
+   "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
+   "src_level": "A"
+  },
+  {
+   "t": "把能力拆成原子，再嵌进现有系统",
+   "x": "企业内部的业务系统非常多元，已有流程接口很难按固定规则改造，一刀切的成本高。腾讯云 ADP 的思路是把智能体能力拆散打碎成原子能力，进入企业系统时像积木一样嵌进去。",
+   "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
+   "src_level": "A"
+  },
+  {
+   "t": "70% 复制，30% 定制",
+   "x": "25 个行业场景包，覆盖零售、制造、教育、金融、医疗 5 个行业。每个场景包的目标是变成标准服务甚至产品，起步阶段希望做到 70% 复制、30% 定制，交付团队不必每个项目从零摸索。这个配比就是对「可重复性」的公开押注。",
+   "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
+   "src_level": "A"
+  },
+  {
+   "t": "FDE 不只是工程师",
+   "x": "毕马威柳晓光的判断：FDE 的第一类人是行业和业务专家，要懂客户所处的细分赛道，能用业务的语言、可衡量的价值的语言，通过培训和工作坊把 AI 需求和场景落下来。技术之外，这是另一半。",
+   "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
+   "src_level": "A"
+  },
+  {
+   "t": "前中后三段，而不是一次性交付",
+   "x": "毕马威与腾讯云的 FDE 合作分三段：前期挖掘客户内部的高价值 AI 场景，中期通过扎实的 FDE 把场景落地，后期在上线之后持续推广和运营。真正做到从建好到用好。",
+   "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
+   "src_level": "A"
+  },
+  {
+   "t": "只依据知识库回答，答不上来就不答",
+   "x": "腾讯云 ADP 的客服实践里，应用被明确要求：只依据知识库回答，答案末尾附来源，不编造功能与价格；资料里没有答案时回复固定话术，不要硬答；复杂问题提示联系人工客服。这三条就是最基本的兜底设计。",
+   "src": "https://adp.tencent.com/zh/blog/adp-software-services-practical-cases",
+   "src_level": "A"
+  },
+  {
+   "t": "先和专家评审真实案例，再迭代模型",
+   "x": "OpenAI 与约翰迪尔的合作顺序是先评价、后优化：先和农艺专家一起评审数百个真实作业案例，建起定制评估体系，然后才开始迭代模型。顺序反过来，你永远不知道改动是变好还是变坏。",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_level": "B"
+  },
+  {
+   "t": "让决策者亲手操作系统",
+   "x": "Palantir 训练营的时间设计：1–5 天做出一个能部署的原型，第 4–5 天让高管亲手操作系统、当场拍板。不是听他汇报，是让他上手。这一招解决的是「客户不知道自己在要什么」的根本问题。",
+   "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+   "src_level": "B"
+  }
+ ]
+}
