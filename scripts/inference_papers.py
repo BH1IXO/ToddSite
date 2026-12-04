@@ -69,7 +69,11 @@ BAD_GUARD = re.compile(
     r'video generation|video understanding|point cloud|\bSLAM\b|autonomous driving|'
     r'speech|tts|text-to-speech|video|image|vision|graphics|render|'
     r'network design|experimental design|online network|'
-    r'verifiable inference|hallucination|trustworthin|geometric', re.I)
+    r'verifiable inference|hallucination|trustworthin|geometric|'
+    r'lattice quantiz|codebook|data synchronization|incremental backup|'
+    # 边界：实时直接改权重、对齐式流式生成（无快餐式 accept/reject 验证）不属于推理工程
+    r'unlearning|\bunwrite\b|record deletion|diffusion streaming|acceptance-aligned|'
+    r'linear attention (capacity|memory|recall)|associative memory capacity', re.I)
 
 # 每个方向的核心证据词：命中越多排越前，避免「先到先得」把好论文挤掉
 SIGNAL = {

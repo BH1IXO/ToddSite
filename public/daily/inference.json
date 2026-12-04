@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-04 07:04",
- "updated_iso": "2026-12-04T07:04:19.342002+08:00",
+ "updated": "2026-12-05 07:01",
+ "updated_iso": "2026-12-05T07:01:24.370049+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -32,10 +32,10 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "Draft Calibration for Speculative Decoding: Accelerating LLM Serving by Matching Draft and Target Distributions",
-   "date": "2026-11-24",
-   "url": "https://arxiv.org/abs/2611.33111v1",
-   "summary": "Speculative decoding accelerates large language model (LLM) inference by employing a lightweight draft model to propose draft tokens and allowing the target model to verify the new tokens in parallel…"
+   "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
+   "date": "2026-12-03",
+   "url": "https://arxiv.org/abs/2612.06227v1",
+   "summary": "Parallel drafters such as DFlash and DSpark generate token blocks efficiently, yet speculative decoding still serializes drafting and verification: the next block cannot be drafted until the current…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -43,13 +43,6 @@
    "date": "2026-11-25",
    "url": "https://arxiv.org/abs/2611.34402v1",
    "summary": "Nested multi-precision quantization derives multiple precisions from a single checkpoint by reading only the leading bits of each weight, which makes it attractive for on-device deployment under…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "Shifter Quantization: Compact Representations for Native Integer Computation",
-   "date": "2026-11-24",
-   "url": "https://arxiv.org/abs/2611.33080v2",
-   "summary": "Groupwise quantization is used in LLM quantization to improve accuracy at low bit widths, but grouping weights keeps standard integer MMA from spanning the full dot product for efficient GPU…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -73,18 +66,18 @@
    "summary": "Recent systems that design quantization for large language models rely on outside help, such as a frontier coding agent…"
   },
   {
+   "group": "量化 / 蒸馏",
+   "title": "A Survey of Large Language Model Quantization: Representation, Optimization, System, Evaluation, Application and Frontier",
+   "date": "2026-12-03",
+   "url": "https://arxiv.org/abs/2612.04985v1",
+   "summary": "Large language models (LLMs) exhibit increasingly complex reasoning and agentic capabilities, broadening their applicability to diverse real-world tasks…"
+  },
+  {
    "group": "长上下文加速",
    "title": "Linear Attention Has Superlinear Capacity",
    "date": "2026-12-02",
    "url": "https://arxiv.org/abs/2612.03155v1",
    "summary": "An attention head can be viewed as an associative memory in which queries retrieve stored key-value associations…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "From Dilution to Alignment: Understanding and Mitigating Long-Context Safety Degradation",
-   "date": "2026-12-01",
-   "url": "https://arxiv.org/abs/2612.01078v1",
-   "summary": "As large language models (LLMs) become more capable, their safety risks become increasingly consequential. Existing safety research has focused primarily on short-context settings, leaving…"
   },
   {
    "group": "长上下文加速",
@@ -95,10 +88,17 @@
   },
   {
    "group": "长上下文加速",
-   "title": "AttnEx: Sparse-Attention Indexing with Per-Layer Head Allocation and Streaming Top-k",
-   "date": "2026-12-01",
-   "url": "https://arxiv.org/abs/2612.01233v1",
-   "summary": "Trainable sparse attention reduces long-context inference cost by using a multi-head indexer to select a fixed number of keys k per query in each layer…"
+   "title": "VP-OBS: Visual Token Pruning with Multi-Objective Optimal Brain Surgeon",
+   "date": "2026-12-02",
+   "url": "https://arxiv.org/abs/2612.03959v1",
+   "summary": "Visual token pruning reduces the prefill computation and KV-cache cost of multimodal language models, but selecting a compact subset alone does not account for changes in visual coverage and…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Solving One Problem with Another: Linear-Cost Diffusion for Long-Context Language Modeling",
+   "date": "2026-12-03",
+   "url": "https://arxiv.org/abs/2612.05460v1",
+   "summary": "Long-context generation must integrate distant evidence while controlling the cost of repeated token prediction…"
   },
   {
    "group": "服务框架 / 调度",
@@ -109,17 +109,10 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "Scalable Placement for Disaggregated LLM Serving on Heterogeneous Edge Fleets",
-   "date": "2026-11-24",
-   "url": "https://arxiv.org/abs/2611.32881v1",
-   "summary": "Serving large language models (LLMs) at the edge is increasingly desirable for privacy-sensitive applications and scenarios that require data to remain on local devices…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "RankCast: Phase-Aware Rank Balancing in MoE Serving",
-   "date": "2026-11-24",
-   "url": "https://arxiv.org/abs/2611.33542v1",
-   "summary": "Modern large language model (LLM) inference increasingly adopts disaggregated architectures that separate Prefill (P) and Decode (D) phases…"
+   "title": "SiblingAttention: Efficient Prefill-Decode Attention Parallelism via Tensor-Vector Specialization",
+   "date": "2026-12-03",
+   "url": "https://arxiv.org/abs/2612.05716v1",
+   "summary": "To improve GPU utilization, modern large language model (LLM) serving systems leverage hybrid batching and chunked prefill techniques to process prefill and decode requests together…"
   },
   {
    "group": "服务框架 / 调度",
@@ -134,6 +127,13 @@
    "date": "2026-11-27",
    "url": "https://arxiv.org/abs/2611.37708v1",
    "summary": "Deciding how to deploy an LLM means predicting its throughput and latency under varying load. Benchmarking every candidate model on every GPU is expensive, and prediction is complicated by continuous…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "JS$^2$: Joint Scheduling and Speculative Decoding for Efficient Agentic LLM Inference",
+   "date": "2026-11-28",
+   "url": "https://arxiv.org/abs/2611.38629v2",
+   "summary": "LLM-powered agents execute tasks through interdependent LLM calls interleaved with tool executions, making end-to-end Job Completion Time (JCT) a central serving objective…"
   }
  ],
  "frameworks": [
