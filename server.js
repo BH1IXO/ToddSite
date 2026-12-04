@@ -712,6 +712,10 @@ async function api(req, res, url) {
   if (url === '/api/site' && req.method === 'GET') {
     return send(res, 200, fs.readFileSync(DATA, 'utf-8'));
   }
+  if (url === '/api/fde' && req.method === 'GET') {
+    try { return send(res, 200, fs.readFileSync(path.join(ROOT, 'data', 'fde.json'), 'utf-8')); }
+    catch (e) { return send(res, 500, { error: 'FDE 数据读取失败：' + e.message }); }
+  }
   if (url === '/api/login' && req.method === 'POST') {
     const ip = clientIp(req), ua = req.headers['user-agent'] || '';
     let pw = '';
@@ -866,6 +870,7 @@ http.createServer(async (req, res) => {
     if (url === '/courses') url = '/courses.html';
     if (url === '/compute') url = '/compute.html';
     if (url === '/inference') url = '/inference.html';
+    if (url === '/fde') url = '/fde.html';
     if (url === '/k12') url = '/k12.html';
     if (url === '/music') url = '/music.html';
     if (url === '/support') url = '/support.html';

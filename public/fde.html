@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>FDE 专区 · 刘涛 Todd</title>
+<style>
+/* 布局：与推理专区同一套线框（72rem 内框、两侧竖线、分区横线），走全站黑白的极简基调 */
+:root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;--w:72rem;
+--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
+:root[data-theme='dark']{--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.frame{width:100%;max-width:var(--w);margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
+.pad{padding-left:clamp(18px,4vw,56px);padding-right:clamp(18px,4vw,56px)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:60px;border-bottom:1px solid var(--line);font-size:15.5px;gap:16px}
+.bar a{text-decoration:none}
+.bar nav{display:flex;gap:22px;color:var(--mute)}
+.bar nav a:hover,.bar nav .on{color:var(--fg)}
+main{padding-top:48px;padding-bottom:80px}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
+h1{font-size:2.4rem;line-height:1.15;letter-spacing:-.02em;margin:10px 0 0}
+.lead{color:var(--mute);margin:14px 0 0;font-size:1.02rem;max-width:44em}
+section{margin-top:52px;padding-top:40px;border-top:1px solid var(--line)}
+h2{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
+  font-weight:500;margin:0 0 24px;display:flex;align-items:baseline;gap:10px}
+h2 .n{font-variant-numeric:tabular-nums;color:var(--fg);opacity:.35}
+
+/* 案例卡：机构 + 场景在上，量化结果用等宽加粗突出，出处与口径标记贴底 */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.case{border:1px solid var(--line);border-radius:6px;padding:20px 20px 16px;background:var(--card);display:flex;flex-direction:column;min-width:0}
+.case .org{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.case .scene{font-size:13.5px;color:var(--mute);line-height:1.6;margin-top:2px}
+.case .res{font-family:var(--mono);font-size:14.5px;font-weight:600;line-height:1.55;margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:4px;font-variant-numeric:tabular-nums}
+.case .dtl{font-size:14px;line-height:1.75;margin-top:12px}
+.case blockquote{margin:12px 0 0;padding:2px 0 2px 12px;border-left:2px solid var(--line);font-size:13.5px;line-height:1.7;color:var(--mute)}
+.case blockquote .who{display:block;margin-top:4px;font-family:var(--mono);font-size:12px}
+.case .cav{font-size:12px;line-height:1.6;color:var(--mute);margin-top:10px}
+.foot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.case .foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.lv{font-family:var(--mono);font-size:11px;line-height:1;padding:4px 7px;border-radius:3px;white-space:nowrap}
+.lv.a{background:var(--fg);color:var(--bg)}
+.lv.b{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.foot a{font-family:var(--mono);font-size:12px;color:var(--mute);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.foot a:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+
+/* 方法论：两列线格，标题加粗、正文次色 */
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.m{padding:22px 24px 18px 0;border-bottom:1px solid var(--line);min-width:0;display:flex;flex-direction:column}
+.m:nth-child(2n){padding-right:0;padding-left:24px;border-left:1px solid var(--line)}
+.m .t{font-size:15.5px;font-weight:600;line-height:1.5;letter-spacing:-.005em}
+.m .x{font-size:14px;line-height:1.75;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;margin-top:52px;font-size:14px;color:var(--mute)}
+@media(max-width:820px){.mgrid{grid-template-columns:1fr}.m,.m:nth-child(2n){padding:20px 0;border-left:none}}
+@media(max-width:720px){.bar{font-size:14.5px}.bar nav{gap:14px}h1{font-size:1.9rem}main{padding-top:34px}.cases{grid-template-columns:1fr}}
+</style>
+<link rel='stylesheet' href='/theme.css'>
+</head>
+<body>
+<div class='frame'>
+<div class='bar pad'><a href='/'>← 刘涛 Todd</a><nav><a href='/'>首页</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><a href='/inference'>推理专区</a><a href='/compute'>算力</a><a class='on' href='/fde'>FDE 专区</a><a href='/chat'>聊聊</a></nav></div>
+<main class='pad'>
+<p class='kicker'>Forward Deployed Engineer</p>
+<h1>FDE 专区</h1>
+<p class='lead'>FDE 是进到客户现场、把 AI 做成真正能用的工程角色。这里收录国内外的真实落地案例与方法论，每条都标了出处。</p>
+
+<section>
+  <h2>国内案例<span class='n' id='n-domestic'></span></h2>
+  <div class="cases" id="domestic"><p class="empty">加载中…</p></div>
+</section>
+
+<section>
+  <h2>海外案例<span class='n' id='n-overseas'></span></h2>
+  <div class="cases" id="overseas"><p class="empty">加载中…</p></div>
+</section>
+
+<section>
+  <h2>方法论<span class='n' id='n-method'></span></h2>
+  <div class="mgrid" id="method"><p class="empty">加载中…</p></div>
+</section>
+</main>
+<footer class='pad'>每条都标了出处。A = 官方原文可直接点开核对；B = 媒体报道或厂商披露口径，原文链接受限。数字口径以出处方为准。<a href='/'>回首页</a></footer>
+</div>
+
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '原文'; } };
+const level = l => l === 'A' ? `<span class="lv a">官方原文</span>` : (l === 'B' ? `<span class="lv b">转述口径</span>` : '');
+const srcLink = (u, name) => u ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(name || host(u))} ↗</a>` : '';
+
+function caseCard(c) {
+  return `<article class="case">
+    <div class="org">${esc(c.org)}</div>
+    ${c.scene ? `<div class="scene">${esc(c.scene)}</div>` : ''}
+    ${c.result ? `<div class="res">${esc(c.result)}</div>` : ''}
+    ${c.detail ? `<div class="dtl">${esc(c.detail)}</div>` : ''}
+    ${c.quote ? `<blockquote>「${esc(c.quote)}」${c.who ? `<span class="who">— ${esc(c.who)}</span>` : ''}</blockquote>` : ''}
+    ${c.caveat ? `<div class="cav">注：${esc(c.caveat)}</div>` : ''}
+    <div class="foot">${level(c.src_level)}${srcLink(c.src, c.src_name)}</div>
+  </article>`;
+}
+
+function methodCard(m) {
+  return `<div class="m">
+    <div class="t">${esc(m.t)}</div>
+    <div class="x">${esc(m.x)}</div>
+    <div class="foot">${level(m.src_level)}${srcLink(m.src, m.src_name)}</div>
+  </div>`;
+}
+
+function fill(id, list, fn) {
+  const box = document.getElementById(id);
+  const arr = Array.isArray(list) ? list : [];
+  box.innerHTML = arr.length ? arr.map(fn).join('') : '<p class="empty">暂无内容</p>';
+  document.getElementById('n-' + id).textContent = arr.length ? '· ' + arr.length + ' 条' : '';
+}
+
+fetch('/api/fde').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+  fill('domestic', d.domestic, caseCard);
+  fill('overseas', d.overseas, caseCard);
+  fill('method', d.method, methodCard);
+}).catch(e => {
+  ['domestic', 'overseas', 'method'].forEach(id => { document.getElementById(id).innerHTML = '<p class="empty">数据加载失败，请稍后刷新重试。</p>'; });
+  console.error(e);
+});
+</script>
+<script src='/theme.js' defer></script>
+<script src='/track.js' defer></script>
+</body>
+</html>
