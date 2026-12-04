@@ -1,1326 +1,1120 @@
 {
- "updated": "2026-12-04 07:47",
- "updated_iso": "2026-12-04T07:47:55.085130+08:00",
- "note": "租用价与采购价来自公开渠道与行业报价区间，实际成交按量/长租/地区浮动，仅作参考基准。",
- "models_total": 463,
- "models_grouped": {
-  "DeepSeek 深度求索": [
-   {
-    "id": "deepseek/deepseek-v4.1-flash-1017:batch",
-    "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.035,
-    "out_usd": 0.149,
-    "in_cny": 0.254,
-    "out_cny": 1.08
-   },
-   {
-    "id": "deepseek/deepseek-v4-flash-0731",
-    "name": "DeepSeek: DeepSeek V4 Flash 0731",
-    "ctx": 1048576,
-    "in_usd": 0.0456,
-    "out_usd": 0.27,
-    "in_cny": 0.331,
-    "out_cny": 1.958
-   },
-   {
-    "id": "deepseek/deepseek-v4-flash-0731:batch",
-    "name": "DeepSeek: DeepSeek V4 Flash 0731 (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.048,
-    "out_usd": 0.144,
-    "in_cny": 0.348,
-    "out_cny": 1.044
-   },
-   {
-    "id": "deepseek/deepseek-v4.1-flash:batch",
-    "name": "DeepSeek: DeepSeek V4.1 Flash (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.05,
-    "out_usd": 0.15,
-    "in_cny": 0.362,
-    "out_cny": 1.087
-   },
-   {
-    "id": "deepseek/deepseek-v4.1-flash",
-    "name": "DeepSeek: DeepSeek V4.1 Flash",
-    "ctx": 1048576,
-    "in_usd": 0.051,
-    "out_usd": 0.567,
-    "in_cny": 0.37,
-    "out_cny": 4.111
-   },
-   {
-    "id": "deepseek/deepseek-v4-flash",
-    "name": "DeepSeek: DeepSeek V4 Flash 0423",
-    "ctx": 1048576,
-    "in_usd": 0.09,
-    "out_usd": 0.18,
-    "in_cny": 0.652,
-    "out_cny": 1.305
-   }
-  ],
-  "Anthropic": [
-   {
-    "id": "anthropic/claude-haiku-5.5:batch",
-    "name": "Anthropic: Claude Haiku 5.5 (batch)",
-    "ctx": 1000000,
-    "in_usd": 0.05,
-    "out_usd": 0.25,
-    "in_cny": 0.362,
-    "out_cny": 1.812
-   },
-   {
-    "id": "anthropic/claude-haiku-5.5",
-    "name": "Anthropic: Claude Haiku 5.5",
-    "ctx": 1000000,
-    "in_usd": 0.1,
-    "out_usd": 0.5,
-    "in_cny": 0.725,
-    "out_cny": 3.625
-   },
-   {
-    "id": "anthropic/claude-sonnet-5.5:batch",
-    "name": "Anthropic: Claude Sonnet 5.5 (batch)",
-    "ctx": 1000000,
-    "in_usd": 1.0,
-    "out_usd": 5.0,
-    "in_cny": 7.25,
-    "out_cny": 36.25
-   },
-   {
-    "id": "anthropic/claude-sonnet-5:batch",
-    "name": "Anthropic: Claude Sonnet 5 (batch)",
-    "ctx": 1000000,
-    "in_usd": 1.0,
-    "out_usd": 5.0,
-    "in_cny": 7.25,
-    "out_cny": 36.25
-   },
-   {
-    "id": "anthropic/claude-sonnet-4.6:batch",
-    "name": "Anthropic: Claude Sonnet 4.6 (batch)",
-    "ctx": 1000000,
-    "in_usd": 1.5,
-    "out_usd": 7.5,
-    "in_cny": 10.875,
-    "out_cny": 54.375
-   },
-   {
-    "id": "anthropic/claude-sonnet-4.5:batch",
-    "name": "Anthropic: Claude Sonnet 4.5 (batch)",
-    "ctx": 1000000,
-    "in_usd": 1.5,
-    "out_usd": 7.5,
-    "in_cny": 10.875,
-    "out_cny": 54.375
-   }
-  ],
-  "OpenAI": [
-   {
-    "id": "openai/gpt-6-luna-pro:batch",
-    "name": "OpenAI: GPT-6 Luna Pro (batch)",
-    "ctx": 1050000,
-    "in_usd": 0.05,
-    "out_usd": 0.25,
-    "in_cny": 0.362,
-    "out_cny": 1.812
-   },
-   {
-    "id": "openai/gpt-6-luna:batch",
-    "name": "OpenAI: GPT-6 Luna (batch)",
-    "ctx": 1050000,
-    "in_usd": 0.05,
-    "out_usd": 0.25,
-    "in_cny": 0.362,
-    "out_cny": 1.812
-   },
-   {
-    "id": "openai/gpt-6-luna-pro",
-    "name": "OpenAI: GPT-6 Luna Pro",
-    "ctx": 1050000,
-    "in_usd": 0.1,
-    "out_usd": 0.5,
-    "in_cny": 0.725,
-    "out_cny": 3.625
-   },
-   {
-    "id": "openai/gpt-6-luna",
-    "name": "OpenAI: GPT-6 Luna",
-    "ctx": 1050000,
-    "in_usd": 0.1,
-    "out_usd": 0.5,
-    "in_cny": 0.725,
-    "out_cny": 3.625
-   },
-   {
-    "id": "openai/gpt-5.6-luna-pro:batch",
-    "name": "OpenAI: GPT-5.6 Luna Pro (batch)",
-    "ctx": 1050000,
-    "in_usd": 0.1,
-    "out_usd": 0.6,
-    "in_cny": 0.725,
-    "out_cny": 4.35
-   },
-   {
-    "id": "openai/gpt-5.6-luna:batch",
-    "name": "OpenAI: GPT-5.6 Luna (batch)",
-    "ctx": 1050000,
-    "in_usd": 0.1,
-    "out_usd": 0.6,
-    "in_cny": 0.725,
-    "out_cny": 4.35
-   }
-  ],
-  "Google": [
-   {
-    "id": "google/gemini-2.5-flash-lite",
-    "name": "Google: Gemini 2.5 Flash Lite",
-    "ctx": 1048576,
-    "in_usd": 0.1,
-    "out_usd": 0.4,
-    "in_cny": 0.725,
-    "out_cny": 2.9
-   },
-   {
-    "id": "google/gemini-3.1-flash-lite:batch",
-    "name": "Google: Gemini 3.1 Flash Lite (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.125,
-    "out_usd": 0.75,
-    "in_cny": 0.906,
-    "out_cny": 5.438
-   },
-   {
-    "id": "google/gemini-3.5-flash-lite:batch",
-    "name": "Google: Gemini 3.5 Flash Lite (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.15,
-    "out_usd": 1.25,
-    "in_cny": 1.087,
-    "out_cny": 9.062
-   },
-   {
-    "id": "google/gemini-3.1-flash-lite",
-    "name": "Google: Gemini 3.1 Flash Lite",
-    "ctx": 1048576,
-    "in_usd": 0.25,
-    "out_usd": 1.5,
-    "in_cny": 1.812,
-    "out_cny": 10.875
-   },
-   {
-    "id": "google/gemini-3.1-flash-lite-preview",
-    "name": "Google: Gemini 3.1 Flash Lite Preview",
-    "ctx": 1048576,
-    "in_usd": 0.25,
-    "out_usd": 1.5,
-    "in_cny": 1.812,
-    "out_cny": 10.875
-   },
-   {
-    "id": "google/gemini-3-flash-preview:batch",
-    "name": "Google: Gemini 3 Flash Preview (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.25,
-    "out_usd": 1.5,
-    "in_cny": 1.812,
-    "out_cny": 10.875
-   }
-  ],
-  "Qwen 通义": [
-   {
-    "id": "qwen/qwen3.8-27b",
-    "name": "Qwen: Qwen3.8 27B",
-    "ctx": 1024000,
-    "in_usd": 0.06,
-    "out_usd": 1.96,
-    "in_cny": 0.435,
-    "out_cny": 14.21
-   },
-   {
-    "id": "qwen/qwen3.7-flash",
-    "name": "Qwen: Qwen3.7 Flash",
-    "ctx": 1000000,
-    "in_usd": 0.03,
-    "out_usd": 0.13,
-    "in_cny": 0.217,
-    "out_cny": 0.943
-   },
-   {
-    "id": "qwen/qwen3.5-flash-02-23",
-    "name": "Qwen: Qwen3.5-Flash",
-    "ctx": 1000000,
-    "in_usd": 0.065,
-    "out_usd": 0.26,
-    "in_cny": 0.471,
-    "out_cny": 1.885
-   },
-   {
-    "id": "qwen/qwen3.8-omni-flash",
-    "name": "Qwen: Qwen3.8 Omni Flash",
-    "ctx": 1000000,
-    "in_usd": 0.15,
-    "out_usd": 0.47,
-    "in_cny": 1.087,
-    "out_cny": 3.407
-   },
-   {
-    "id": "qwen/qwen3.8-flash",
-    "name": "Qwen: Qwen3.8 Flash",
-    "ctx": 1000000,
-    "in_usd": 0.15,
-    "out_usd": 0.47,
-    "in_cny": 1.087,
-    "out_cny": 3.407
-   },
-   {
-    "id": "qwen/qwen3.6-flash",
-    "name": "Qwen: Qwen3.6 Flash",
-    "ctx": 1000000,
-    "in_usd": 0.1875,
-    "out_usd": 1.125,
-    "in_cny": 1.359,
-    "out_cny": 8.156
-   }
-  ],
-  "Moonshot Kimi": [
-   {
-    "id": "moonshotai/kimi-k3",
-    "name": "MoonshotAI: Kimi K3",
-    "ctx": 1048576,
-    "in_usd": 0.192,
-    "out_usd": 16.0,
-    "in_cny": 1.392,
-    "out_cny": 116.0
-   },
-   {
-    "id": "moonshotai/kimi-k3.1-pro",
-    "name": "MoonshotAI: Kimi K3.1 Pro",
-    "ctx": 1048576,
-    "in_usd": 0.2403,
-    "out_usd": 8.4023,
-    "in_cny": 1.742,
-    "out_cny": 60.917
-   },
-   {
-    "id": "moonshotai/kimi-k3.1-pro:batch",
-    "name": "MoonshotAI: Kimi K3.1 Pro (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.372,
-    "out_usd": 5.583,
-    "in_cny": 2.697,
-    "out_cny": 40.477
-   },
-   {
-    "id": "moonshotai/kimi-k3:batch",
-    "name": "MoonshotAI: Kimi K3 (batch)",
-    "ctx": 1048576,
-    "in_usd": 2.28,
-    "out_usd": 11.4,
-    "in_cny": 16.53,
-    "out_cny": 82.65
-   },
-   {
-    "id": "moonshotai/kimi-k2.7-code",
-    "name": "MoonshotAI: Kimi K2.7 Code",
-    "ctx": 262144,
-    "in_usd": 0.6,
-    "out_usd": 3.0,
-    "in_cny": 4.35,
-    "out_cny": 21.75
-   },
-   {
-    "id": "moonshotai/kimi-k2.5",
-    "name": "MoonshotAI: Kimi K2.5",
-    "ctx": 262144,
-    "in_usd": 0.6,
-    "out_usd": 3.0,
-    "in_cny": 4.35,
-    "out_cny": 21.75
-   }
-  ],
-  "Zhipu 智谱": [
-   {
-    "id": "z-ai/glm-5.3-flash:batch",
-    "name": "Z.ai: GLM 5.3 Flash (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.023,
-    "out_usd": 0.068,
-    "in_cny": 0.167,
-    "out_cny": 0.493
-   },
-   {
-    "id": "z-ai/glm-5.3",
-    "name": "Z.ai: GLM 5.3",
-    "ctx": 1048576,
-    "in_usd": 0.0699,
-    "out_usd": 1.4,
-    "in_cny": 0.507,
-    "out_cny": 10.15
-   },
-   {
-    "id": "z-ai/glm-5.3-flash",
-    "name": "Z.ai: GLM 5.3 Flash",
-    "ctx": 1048576,
-    "in_usd": 0.15,
-    "out_usd": 0.5,
-    "in_cny": 1.087,
-    "out_cny": 3.625
-   },
-   {
-    "id": "z-ai/glm-5.3:batch",
-    "name": "Z.ai: GLM 5.3 (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.28,
-    "out_usd": 1.249,
-    "in_cny": 2.03,
-    "out_cny": 9.055
-   },
-   {
-    "id": "z-ai/glm-5.2:batch",
-    "name": "Z.ai: GLM 5.2 (batch)",
-    "ctx": 1048576,
-    "in_usd": 0.322,
-    "out_usd": 0.989,
-    "in_cny": 2.335,
-    "out_cny": 7.17
-   },
-   {
-    "id": "z-ai/glm-5.3-flashx-legal",
-    "name": "Z.ai: GLM 5.3 FlashX Legal",
-    "ctx": 1048576,
-    "in_usd": 0.37,
-    "out_usd": 1.25,
-    "in_cny": 2.683,
-    "out_cny": 9.062
-   }
-  ],
-  "ByteDance 豆包": [
-   {
-    "id": "bytedance/ui-tars-1.5-7b",
-    "name": "ByteDance: UI-TARS 7B ",
-    "ctx": 128000,
-    "in_usd": 0.1,
-    "out_usd": 0.2,
-    "in_cny": 0.725,
-    "out_cny": 1.45
-   }
-  ],
-  "MiniMax": [
-   {
-    "id": "minimax/minimax-m3.1-flash",
-    "name": "MiniMax: MiniMax M3.1 Flash",
-    "ctx": 1048576,
-    "in_usd": 0.15,
-    "out_usd": 0.6,
-    "in_cny": 1.087,
-    "out_cny": 4.35
-   },
-   {
-    "id": "minimax/minimax-m3",
-    "name": "MiniMax: MiniMax M3",
-    "ctx": 1048576,
-    "in_usd": 0.3,
-    "out_usd": 1.2,
-    "in_cny": 2.175,
-    "out_cny": 8.7
-   },
-   {
-    "id": "minimax/minimax-m3:batch",
-    "name": "MiniMax: MiniMax M3 (batch)",
-    "ctx": 524288,
-    "in_usd": 0.224,
-    "out_usd": 0.88,
-    "in_cny": 1.624,
-    "out_cny": 6.38
-   },
-   {
-    "id": "minimax/minimax-m2.7",
-    "name": "MiniMax: MiniMax M2.7",
-    "ctx": 196608,
-    "in_usd": 0.6,
-    "out_usd": 1.8,
-    "in_cny": 4.35,
-    "out_cny": 13.05
-   },
-   {
-    "id": "minimax/minimax-m2.5",
-    "name": "MiniMax: MiniMax M2.5",
-    "ctx": 65536,
-    "in_usd": 0.3,
-    "out_usd": 1.2,
-    "in_cny": 2.175,
-    "out_cny": 8.7
-   }
-  ],
-  "Meta Llama": [
-   {
-    "id": "meta-llama/llama-4-scout",
-    "name": "Meta: Llama 4 Scout",
-    "ctx": 1310720,
-    "in_usd": 0.1,
-    "out_usd": 0.3,
-    "in_cny": 0.725,
-    "out_cny": 2.175
-   },
-   {
-    "id": "meta/muse-ember",
-    "name": "Meta: Muse Ember",
-    "ctx": 1048576,
-    "in_usd": 0.1,
-    "out_usd": 0.5,
-    "in_cny": 0.725,
-    "out_cny": 3.625
-   },
-   {
-    "id": "meta/muse-spark-1.3-contributor",
-    "name": "Meta: Muse Spark 1.3 Contributor",
-    "ctx": 1048576,
-    "in_usd": 0.1,
-    "out_usd": 0.2,
-    "in_cny": 0.725,
-    "out_cny": 1.45
-   },
-   {
-    "id": "meta/muse-spark-1.2-contributor",
-    "name": "Meta: Muse Spark 1.2 Contributor",
-    "ctx": 1048576,
-    "in_usd": 0.1,
-    "out_usd": 0.2,
-    "in_cny": 0.725,
-    "out_cny": 1.45
-   },
-   {
-    "id": "meta/muse-spark-open",
-    "name": "Meta: Muse Spark Open",
-    "ctx": 1048576,
-    "in_usd": 1.25,
-    "out_usd": 4.25,
-    "in_cny": 9.062,
-    "out_cny": 30.812
-   },
-   {
-    "id": "meta/muse-spark-1.3",
-    "name": "Meta: Muse Spark 1.3",
-    "ctx": 1048576,
-    "in_usd": 1.25,
-    "out_usd": 4.25,
-    "in_cny": 9.062,
-    "out_cny": 30.812
-   }
-  ],
-  "Mistral": [
-   {
-    "id": "mistralai/mistral-large-4-0",
-    "name": "Mistral: Mistral Large 4",
-    "ctx": 1048576,
-    "in_usd": 0.7,
-    "out_usd": 2.1,
-    "in_cny": 5.075,
-    "out_cny": 15.225
-   },
-   {
-    "id": "mistralai/mistral-small-2603:batch",
-    "name": "Mistral: Mistral Small 4 (batch)",
-    "ctx": 262144,
-    "in_usd": 0.075,
-    "out_usd": 0.3,
-    "in_cny": 0.544,
-    "out_cny": 2.175
-   },
-   {
-    "id": "mistralai/ministral-8b-2512:batch",
-    "name": "Mistral: Ministral 3 8B 2512 (batch)",
-    "ctx": 262144,
-    "in_usd": 0.075,
-    "out_usd": 0.075,
-    "in_cny": 0.544,
-    "out_cny": 0.544
-   },
-   {
-    "id": "mistralai/mistral-small-2603",
-    "name": "Mistral: Mistral Small 4",
-    "ctx": 262144,
-    "in_usd": 0.15,
-    "out_usd": 0.6,
-    "in_cny": 1.087,
-    "out_cny": 4.35
-   },
-   {
-    "id": "mistralai/ministral-8b-2512",
-    "name": "Mistral: Ministral 3 8B 2512",
-    "ctx": 262144,
-    "in_usd": 0.15,
-    "out_usd": 0.15,
-    "in_cny": 1.087,
-    "out_cny": 1.087
-   },
-   {
-    "id": "mistralai/ministral-14b-2512",
-    "name": "Mistral: Ministral 3 14B 2512",
-    "ctx": 262144,
-    "in_usd": 0.2,
-    "out_usd": 0.2,
-    "in_cny": 1.45,
-    "out_cny": 1.45
-   }
-  ]
- },
- "gpu": [
-  {
-   "model": "H200",
-   "vram": "141GB HBM3e",
-   "rent_cny": [
-    28,
-    42
-   ],
-   "rent_usd": [
-    2.5,
-    4.0
-   ],
-   "buy_wan": [
-    22,
-    28
-   ],
-   "note": "解禁后供给改善，长租比按量便宜约 30%"
-  },
-  {
-   "model": "H100",
-   "vram": "80GB HBM3",
-   "rent_cny": [
-    18,
-    30
-   ],
-   "rent_usd": [
-    2.0,
-    3.2
-   ],
-   "buy_wan": [
-    16,
-    22
-   ],
-   "note": "存量为主，新单少"
-  },
-  {
-   "model": "H800",
-   "vram": "80GB HBM3",
-   "rent_cny": [
-    16,
-    26
-   ],
-   "rent_usd": [
-    1.8,
-    2.8
-   ],
-   "buy_wan": [
-    14,
-    19
-   ],
-   "note": "阉割版，国内存量货"
-  },
-  {
-   "model": "H20",
-   "vram": "96GB HBM3",
-   "rent_cny": [
-    8,
-    13
-   ],
-   "rent_usd": [
-    1.0,
-    1.6
-   ],
-   "buy_wan": [
-    7,
-    10
-   ],
-   "note": "合规版，性价比主力"
-  },
-  {
-   "model": "B200",
-   "vram": "192GB HBM3e",
-   "rent_cny": [
-    55,
-    80
-   ],
-   "rent_usd": [
-    4.5,
-    7.0
-   ],
-   "buy_wan": [
-    42,
-    55
-   ],
-   "note": "供给紧，国内基本靠转口"
-  },
-  {
-   "model": "B300",
-   "vram": "288GB HBM3e",
-   "rent_cny": [
-    75,
-    110
-   ],
-   "rent_usd": [
-    6.0,
-    9.5
-   ],
-   "buy_wan": [
-    58,
-    75
-   ],
-   "note": "2026 新卡，报价波动大"
-  },
-  {
-   "model": "A100",
-   "vram": "80GB",
-   "rent_cny": [
-    7,
-    12
-   ],
-   "rent_usd": [
-    0.9,
-    1.5
-   ],
-   "buy_wan": [
-    5,
-    8
-   ],
-   "note": "老卡，二手市场活跃"
-  },
-  {
-   "model": "A800",
-   "vram": "80GB",
-   "rent_cny": [
-    6,
-    10
-   ],
-   "rent_usd": [
-    0.8,
-    1.3
-   ],
-   "buy_wan": [
-    4,
-    7
-   ],
-   "note": "阉割版 A100"
-  },
-  {
-   "model": "RTX 4090",
-   "vram": "24GB",
-   "rent_cny": [
-    1.8,
-    3.2
-   ],
-   "rent_usd": [
-    0.35,
-    0.6
-   ],
-   "buy_wan": [
-    1.6,
-    2.3
-   ],
-   "note": "消费卡，推理小模型主力"
-  },
-  {
-   "model": "RTX 4090 48G",
-   "vram": "48GB 改",
-   "rent_cny": [
-    3.0,
-    4.5
-   ],
-   "rent_usd": [
-    0.5,
-    0.8
-   ],
-   "buy_wan": [
-    2.8,
-    3.6
-   ],
-   "note": "改装卡，稳定性看商家"
-  },
-  {
-   "model": "RTX 5090",
-   "vram": "32GB",
-   "rent_cny": [
-    2.5,
-    4.0
-   ],
-   "rent_usd": [
-    0.45,
-    0.75
-   ],
-   "buy_wan": [
-    2.2,
-    3.0
-   ],
-   "note": "2026 新消费卡"
-  },
-  {
-   "model": "L40S",
-   "vram": "48GB",
-   "rent_cny": [
-    8,
-    14
-   ],
-   "rent_usd": [
-    1.0,
-    1.8
-   ],
-   "buy_wan": [
-    5.5,
-    8
-   ],
-   "note": "推理优化好，性价比高"
-  },
-  {
-   "model": "昇腾 910B",
-   "vram": "64GB",
-   "rent_cny": [
-    10,
-    18
-   ],
-   "rent_usd": null,
-   "buy_wan": [
-    12,
-    18
-   ],
-   "note": "国产主力，报价需销售询价，政府采购为主"
-  },
-  {
-   "model": "昇腾 910C",
-   "vram": "128GB",
-   "rent_cny": [
-    20,
-    32
-   ],
-   "rent_usd": null,
-   "buy_wan": [
-    24,
-    34
-   ],
-   "note": "2026 起量，供货紧张"
-  },
-  {
-   "model": "寒武纪 思元590",
-   "vram": "64GB",
-   "rent_cny": [
-    8,
-    15
-   ],
-   "rent_usd": null,
-   "buy_wan": [
-    10,
-    16
-   ],
-   "note": "国产替代，生态适配成本高"
-  },
-  {
-   "model": "摩尔线程 MTT S5000",
-   "vram": "48GB",
-   "rent_cny": [
-    5,
-    9
-   ],
-   "rent_usd": null,
-   "buy_wan": [
-    6,
-    10
-   ],
-   "note": "国产消费级，落地案例少"
-  }
- ],
- "news": [
-  {
-   "title": "1分钟了解英伟达H200、H100、H800、H20、B200及B300 ...",
-   "snippet": "2025年12月13日 · 近几天英伟达 H200 解禁事件持续发酵，不少朋友找我咨询； 1、H200比 H100 强在哪里？ 比新一代B200、 B300  …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "2026年9月显卡怎么选：H100、H200、B300，价格和路子一 ...",
-   "snippet": "2026年9月14日 · 最近好几个朋友来问显卡，张嘴就是 H100、H200、B300 怎么选。 我听完头都大。 这玩意儿现在不是光看参数的事 …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "H200 看这一篇就够了（史上最全版）H200 看这一篇就够了 ...",
-   "snippet": "2026年11月9日 · H200 看这一篇就够了（史上最全版） 概述OVERVIEW H200 （全称 NVIDIA H200，属「Hopper」系列）是 …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "英伟达H系列显卡对比：H200、H100、H800、H20差异全解析",
-   "snippet": "2026年8月5日 · 本文从算力、显存、NVLink互联、价格及出口合规五个维度，系统对比H200、H100、H800和H20四款AI加速GPU。 …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "H200可以卖！特朗普称只想向中国出售落后芯片：我国回应",
-   "snippet": "5 天之前 · 11月23日消息，英伟达临时首席执行官克雷斯在11月17日的财报电话会上正式对外确认，公司将全面停止面向中国市场销 …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "8 卡 H200 NVL 141GB：高校科研算力新利器（性能参数 ...",
-   "snippet": "2025年8月22日 · 本文详细介绍了8卡H200 NVL GPU在高校科研中的应用价值。 其141GB显存和4.8TB/s带宽解决了大模型训练与高性 …阅读更多",
-   "query": "H200 显卡 价格 2026"
-  },
-  {
-   "title": "B300 看这一篇就够了【概述OVERVIEW】 B300（全称 ...",
-   "snippet": "2026年11月6日 · B300 （全称 NVIDIA B300，属「Blackwell Ultra」系列）是 NVIDIA 于 2025 年发布的 数据中心 GPU [1]，为 2024  …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "B300半年涨三倍：一台服务器从400万到1450万，到底发生 ...",
-   "snippet": "2026年8月4日 · 作为一个长期在一线经手B300的渠道从业者，今天不聊怎么买，就聊聊这台机器为什么能涨成这样，以及这个价格背 …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "英伟达B300全解析：当前最强AI算力芯片，到底强在哪？",
-   "snippet": "2026年4月21日 · 咱们最近常听到的B300，也叫GB300，是英伟达推出的顶级AI专用超级芯片。 你可以直接把它理解成AI世界里的“火 …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "英伟达业务经理被抓！B300走私案最新进展公布",
-   "snippet": "2026年7月29日 · 全案至此共计 7 名涉案人员被限制会见、持续侦查中。 据悉，涉案的英伟达B300芯片在黑市价格已飙升至人民 …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "千万级投入一年回本？英伟达B300的中国生意_Token_公司_芯片",
-   "snippet": "2026年8月28日 · —— 谁在买？ B300是目前能流入中国市场的、事实上最强的AI推理服务器。 一台DGX B300装了8颗Blackwell Ultra …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "An AI Factory for AI Reasoning NVIDIA DGX B300",
-   "snippet": "1 天前 · NVIDIA DGX B300 has been redesigned for the modern data center, deployable in NVIDIA MGX racks for the first time. This …阅读更多",
-   "query": "B300 GPU 服务器 报价"
-  },
-  {
-   "title": "深入理解GPU硬件架构及运行机制 - 知乎",
-   "snippet": "2024年1月15日 · 转载和翻译于Understanding the architecture of a GPU曾看到有一篇名为《The evolution of a GPU: from gaming to …阅读更多",
-   "query": "GPU 算力租赁 价格 行情"
-  },
-  {
-   "title": "晨涧云 | GPU租用，高效算力，轻松掌握AI",
-   "snippet": "2026年11月20日 · 晨涧云是专业的AI算力平台，提供稳定高效的AI算力、GPU租赁服务，支持多种AI模型和算力需求。极具性价比 …阅读更多",
-   "query": "GPU 算力租赁 价格 行情"
-  },
-  {
-   "title": "算力平台：Nvidia H20 的实用价值 - 知乎",
-   "snippet": "2024年4月8日 · 三、H20 for 大模型训练 Nvidia H20拥有非常高的卡间互联带宽，并支持PCIe Gen5，在配备400GbE集群网络情况 …阅读更多",
-   "query": "H20 B200 显卡 涨价"
-  },
-  {
-   "title": "深度解读新一轮对华特供芯片H20、L20、L2的定位",
-   "snippet": "2024年1月16日 · 咱们再来分析 H20 的定位，H20 是明显这几款加速卡中最先进的那个，因为它是 Hopper 架构，而其他是 Ada 架构 …阅读更多",
-   "query": "H20 B200 显卡 涨价"
-  }
- ],
- "sources": [
-  {
-   "name": "OpenRouter Models API",
-   "url": "https://openrouter.ai/api/v1/models",
-   "mode": "全自动·每日"
-  },
-  {
-   "name": "Bing CN 行情线索",
-   "url": "https://cn.bing.com",
-   "mode": "全自动·每日"
-  },
-  {
-   "name": "GPU 报价基线",
-   "url": "人工维护",
-   "mode": "人工·按周核对"
-  }
- ],
- "token_factory": {
   "updated": "2026-12-04 07:47",
-  "platforms": [
-   {
-    "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.1,
-     "out_usd": 0.32
+  "updated_iso": "2026-12-04T07:47:55.085130+08:00",
+  "models_total": 463,
+  "models_grouped": {
+    "DeepSeek 深度求索": [
+      {
+        "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+        "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.035,
+        "out_usd": 0.149,
+        "in_cny": 0.254,
+        "out_cny": 1.08
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash-0731",
+        "name": "DeepSeek: DeepSeek V4 Flash 0731",
+        "ctx": 1048576,
+        "in_usd": 0.0456,
+        "out_usd": 0.27,
+        "in_cny": 0.331,
+        "out_cny": 1.958
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash-0731:batch",
+        "name": "DeepSeek: DeepSeek V4 Flash 0731 (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.048,
+        "out_usd": 0.144,
+        "in_cny": 0.348,
+        "out_cny": 1.044
+      },
+      {
+        "id": "deepseek/deepseek-v4.1-flash:batch",
+        "name": "DeepSeek: DeepSeek V4.1 Flash (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.05,
+        "out_usd": 0.15,
+        "in_cny": 0.362,
+        "out_cny": 1.087
+      },
+      {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "name": "DeepSeek: DeepSeek V4.1 Flash",
+        "ctx": 1048576,
+        "in_usd": 0.051,
+        "out_usd": 0.567,
+        "in_cny": 0.37,
+        "out_cny": 4.111
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash",
+        "name": "DeepSeek: DeepSeek V4 Flash 0423",
+        "ctx": 1048576,
+        "in_usd": 0.09,
+        "out_usd": 0.18,
+        "in_cny": 0.652,
+        "out_cny": 1.305
+      }
+    ],
+    "Anthropic": [
+      {
+        "id": "anthropic/claude-haiku-5.5:batch",
+        "name": "Anthropic: Claude Haiku 5.5 (batch)",
+        "ctx": 1000000,
+        "in_usd": 0.05,
+        "out_usd": 0.25,
+        "in_cny": 0.362,
+        "out_cny": 1.812
+      },
+      {
+        "id": "anthropic/claude-haiku-5.5",
+        "name": "Anthropic: Claude Haiku 5.5",
+        "ctx": 1000000,
+        "in_usd": 0.1,
+        "out_usd": 0.5,
+        "in_cny": 0.725,
+        "out_cny": 3.625
+      },
+      {
+        "id": "anthropic/claude-sonnet-5.5:batch",
+        "name": "Anthropic: Claude Sonnet 5.5 (batch)",
+        "ctx": 1000000,
+        "in_usd": 1.0,
+        "out_usd": 5.0,
+        "in_cny": 7.25,
+        "out_cny": 36.25
+      },
+      {
+        "id": "anthropic/claude-sonnet-5:batch",
+        "name": "Anthropic: Claude Sonnet 5 (batch)",
+        "ctx": 1000000,
+        "in_usd": 1.0,
+        "out_usd": 5.0,
+        "in_cny": 7.25,
+        "out_cny": 36.25
+      },
+      {
+        "id": "anthropic/claude-sonnet-4.6:batch",
+        "name": "Anthropic: Claude Sonnet 4.6 (batch)",
+        "ctx": 1000000,
+        "in_usd": 1.5,
+        "out_usd": 7.5,
+        "in_cny": 10.875,
+        "out_cny": 54.375
+      },
+      {
+        "id": "anthropic/claude-sonnet-4.5:batch",
+        "name": "Anthropic: Claude Sonnet 4.5 (batch)",
+        "ctx": 1000000,
+        "in_usd": 1.5,
+        "out_usd": 7.5,
+        "in_cny": 10.875,
+        "out_cny": 54.375
+      }
+    ],
+    "OpenAI": [
+      {
+        "id": "openai/gpt-6-luna-pro:batch",
+        "name": "OpenAI: GPT-6 Luna Pro (batch)",
+        "ctx": 1050000,
+        "in_usd": 0.05,
+        "out_usd": 0.25,
+        "in_cny": 0.362,
+        "out_cny": 1.812
+      },
+      {
+        "id": "openai/gpt-6-luna:batch",
+        "name": "OpenAI: GPT-6 Luna (batch)",
+        "ctx": 1050000,
+        "in_usd": 0.05,
+        "out_usd": 0.25,
+        "in_cny": 0.362,
+        "out_cny": 1.812
+      },
+      {
+        "id": "openai/gpt-6-luna-pro",
+        "name": "OpenAI: GPT-6 Luna Pro",
+        "ctx": 1050000,
+        "in_usd": 0.1,
+        "out_usd": 0.5,
+        "in_cny": 0.725,
+        "out_cny": 3.625
+      },
+      {
+        "id": "openai/gpt-6-luna",
+        "name": "OpenAI: GPT-6 Luna",
+        "ctx": 1050000,
+        "in_usd": 0.1,
+        "out_usd": 0.5,
+        "in_cny": 0.725,
+        "out_cny": 3.625
+      },
+      {
+        "id": "openai/gpt-5.6-luna-pro:batch",
+        "name": "OpenAI: GPT-5.6 Luna Pro (batch)",
+        "ctx": 1050000,
+        "in_usd": 0.1,
+        "out_usd": 0.6,
+        "in_cny": 0.725,
+        "out_cny": 4.35
+      },
+      {
+        "id": "openai/gpt-5.6-luna:batch",
+        "name": "OpenAI: GPT-5.6 Luna (batch)",
+        "ctx": 1050000,
+        "in_usd": 0.1,
+        "out_usd": 0.6,
+        "in_cny": 0.725,
+        "out_cny": 4.35
+      }
+    ],
+    "Google": [
+      {
+        "id": "google/gemini-2.5-flash-lite",
+        "name": "Google: Gemini 2.5 Flash Lite",
+        "ctx": 1048576,
+        "in_usd": 0.1,
+        "out_usd": 0.4,
+        "in_cny": 0.725,
+        "out_cny": 2.9
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite:batch",
+        "name": "Google: Gemini 3.1 Flash Lite (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.125,
+        "out_usd": 0.75,
+        "in_cny": 0.906,
+        "out_cny": 5.438
+      },
+      {
+        "id": "google/gemini-3.5-flash-lite:batch",
+        "name": "Google: Gemini 3.5 Flash Lite (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.15,
+        "out_usd": 1.25,
+        "in_cny": 1.087,
+        "out_cny": 9.062
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite",
+        "name": "Google: Gemini 3.1 Flash Lite",
+        "ctx": 1048576,
+        "in_usd": 0.25,
+        "out_usd": 1.5,
+        "in_cny": 1.812,
+        "out_cny": 10.875
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite-preview",
+        "name": "Google: Gemini 3.1 Flash Lite Preview",
+        "ctx": 1048576,
+        "in_usd": 0.25,
+        "out_usd": 1.5,
+        "in_cny": 1.812,
+        "out_cny": 10.875
+      },
+      {
+        "id": "google/gemini-3-flash-preview:batch",
+        "name": "Google: Gemini 3 Flash Preview (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.25,
+        "out_usd": 1.5,
+        "in_cny": 1.812,
+        "out_cny": 10.875
+      }
+    ],
+    "Qwen 通义": [
+      {
+        "id": "qwen/qwen3.8-27b",
+        "name": "Qwen: Qwen3.8 27B",
+        "ctx": 1024000,
+        "in_usd": 0.06,
+        "out_usd": 1.96,
+        "in_cny": 0.435,
+        "out_cny": 14.21
+      },
+      {
+        "id": "qwen/qwen3.7-flash",
+        "name": "Qwen: Qwen3.7 Flash",
+        "ctx": 1000000,
+        "in_usd": 0.03,
+        "out_usd": 0.13,
+        "in_cny": 0.217,
+        "out_cny": 0.943
+      },
+      {
+        "id": "qwen/qwen3.5-flash-02-23",
+        "name": "Qwen: Qwen3.5-Flash",
+        "ctx": 1000000,
+        "in_usd": 0.065,
+        "out_usd": 0.26,
+        "in_cny": 0.471,
+        "out_cny": 1.885
+      },
+      {
+        "id": "qwen/qwen3.8-omni-flash",
+        "name": "Qwen: Qwen3.8 Omni Flash",
+        "ctx": 1000000,
+        "in_usd": 0.15,
+        "out_usd": 0.47,
+        "in_cny": 1.087,
+        "out_cny": 3.407
+      },
+      {
+        "id": "qwen/qwen3.8-flash",
+        "name": "Qwen: Qwen3.8 Flash",
+        "ctx": 1000000,
+        "in_usd": 0.15,
+        "out_usd": 0.47,
+        "in_cny": 1.087,
+        "out_cny": 3.407
+      },
+      {
+        "id": "qwen/qwen3.6-flash",
+        "name": "Qwen: Qwen3.6 Flash",
+        "ctx": 1000000,
+        "in_usd": 0.1875,
+        "out_usd": 1.125,
+        "in_cny": 1.359,
+        "out_cny": 8.156
+      }
+    ],
+    "Moonshot Kimi": [
+      {
+        "id": "moonshotai/kimi-k3",
+        "name": "MoonshotAI: Kimi K3",
+        "ctx": 1048576,
+        "in_usd": 0.192,
+        "out_usd": 16.0,
+        "in_cny": 1.392,
+        "out_cny": 116.0
+      },
+      {
+        "id": "moonshotai/kimi-k3.1-pro",
+        "name": "MoonshotAI: Kimi K3.1 Pro",
+        "ctx": 1048576,
+        "in_usd": 0.2403,
+        "out_usd": 8.4023,
+        "in_cny": 1.742,
+        "out_cny": 60.917
+      },
+      {
+        "id": "moonshotai/kimi-k3.1-pro:batch",
+        "name": "MoonshotAI: Kimi K3.1 Pro (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.372,
+        "out_usd": 5.583,
+        "in_cny": 2.697,
+        "out_cny": 40.477
+      },
+      {
+        "id": "moonshotai/kimi-k3:batch",
+        "name": "MoonshotAI: Kimi K3 (batch)",
+        "ctx": 1048576,
+        "in_usd": 2.28,
+        "out_usd": 11.4,
+        "in_cny": 16.53,
+        "out_cny": 82.65
+      },
+      {
+        "id": "moonshotai/kimi-k2.7-code",
+        "name": "MoonshotAI: Kimi K2.7 Code",
+        "ctx": 262144,
+        "in_usd": 0.6,
+        "out_usd": 3.0,
+        "in_cny": 4.35,
+        "out_cny": 21.75
+      },
+      {
+        "id": "moonshotai/kimi-k2.5",
+        "name": "MoonshotAI: Kimi K2.5",
+        "ctx": 262144,
+        "in_usd": 0.6,
+        "out_usd": 3.0,
+        "in_cny": 4.35,
+        "out_cny": 21.75
+      }
+    ],
+    "Zhipu 智谱": [
+      {
+        "id": "z-ai/glm-5.3-flash:batch",
+        "name": "Z.ai: GLM 5.3 Flash (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.023,
+        "out_usd": 0.068,
+        "in_cny": 0.167,
+        "out_cny": 0.493
+      },
+      {
+        "id": "z-ai/glm-5.3",
+        "name": "Z.ai: GLM 5.3",
+        "ctx": 1048576,
+        "in_usd": 0.0699,
+        "out_usd": 1.4,
+        "in_cny": 0.507,
+        "out_cny": 10.15
+      },
+      {
+        "id": "z-ai/glm-5.3-flash",
+        "name": "Z.ai: GLM 5.3 Flash",
+        "ctx": 1048576,
+        "in_usd": 0.15,
+        "out_usd": 0.5,
+        "in_cny": 1.087,
+        "out_cny": 3.625
+      },
+      {
+        "id": "z-ai/glm-5.3:batch",
+        "name": "Z.ai: GLM 5.3 (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.28,
+        "out_usd": 1.249,
+        "in_cny": 2.03,
+        "out_cny": 9.055
+      },
+      {
+        "id": "z-ai/glm-5.2:batch",
+        "name": "Z.ai: GLM 5.2 (batch)",
+        "ctx": 1048576,
+        "in_usd": 0.322,
+        "out_usd": 0.989,
+        "in_cny": 2.335,
+        "out_cny": 7.17
+      },
+      {
+        "id": "z-ai/glm-5.3-flashx-legal",
+        "name": "Z.ai: GLM 5.3 FlashX Legal",
+        "ctx": 1048576,
+        "in_usd": 0.37,
+        "out_usd": 1.25,
+        "in_cny": 2.683,
+        "out_cny": 9.062
+      }
+    ],
+    "ByteDance 豆包": [
+      {
+        "id": "bytedance/ui-tars-1.5-7b",
+        "name": "ByteDance: UI-TARS 7B ",
+        "ctx": 128000,
+        "in_usd": 0.1,
+        "out_usd": 0.2,
+        "in_cny": 0.725,
+        "out_cny": 1.45
+      }
+    ],
+    "MiniMax": [
+      {
+        "id": "minimax/minimax-m3.1-flash",
+        "name": "MiniMax: MiniMax M3.1 Flash",
+        "ctx": 1048576,
+        "in_usd": 0.15,
+        "out_usd": 0.6,
+        "in_cny": 1.087,
+        "out_cny": 4.35
+      },
+      {
+        "id": "minimax/minimax-m3",
+        "name": "MiniMax: MiniMax M3",
+        "ctx": 1048576,
+        "in_usd": 0.3,
+        "out_usd": 1.2,
+        "in_cny": 2.175,
+        "out_cny": 8.7
+      },
+      {
+        "id": "minimax/minimax-m3:batch",
+        "name": "MiniMax: MiniMax M3 (batch)",
+        "ctx": 524288,
+        "in_usd": 0.224,
+        "out_usd": 0.88,
+        "in_cny": 1.624,
+        "out_cny": 6.38
+      },
+      {
+        "id": "minimax/minimax-m2.7",
+        "name": "MiniMax: MiniMax M2.7",
+        "ctx": 196608,
+        "in_usd": 0.6,
+        "out_usd": 1.8,
+        "in_cny": 4.35,
+        "out_cny": 13.05
+      },
+      {
+        "id": "minimax/minimax-m2.5",
+        "name": "MiniMax: MiniMax M2.5",
+        "ctx": 65536,
+        "in_usd": 0.3,
+        "out_usd": 1.2,
+        "in_cny": 2.175,
+        "out_cny": 8.7
+      }
+    ],
+    "Meta Llama": [
+      {
+        "id": "meta-llama/llama-4-scout",
+        "name": "Meta: Llama 4 Scout",
+        "ctx": 1310720,
+        "in_usd": 0.1,
+        "out_usd": 0.3,
+        "in_cny": 0.725,
+        "out_cny": 2.175
+      },
+      {
+        "id": "meta/muse-ember",
+        "name": "Meta: Muse Ember",
+        "ctx": 1048576,
+        "in_usd": 0.1,
+        "out_usd": 0.5,
+        "in_cny": 0.725,
+        "out_cny": 3.625
+      },
+      {
+        "id": "meta/muse-spark-1.3-contributor",
+        "name": "Meta: Muse Spark 1.3 Contributor",
+        "ctx": 1048576,
+        "in_usd": 0.1,
+        "out_usd": 0.2,
+        "in_cny": 0.725,
+        "out_cny": 1.45
+      },
+      {
+        "id": "meta/muse-spark-1.2-contributor",
+        "name": "Meta: Muse Spark 1.2 Contributor",
+        "ctx": 1048576,
+        "in_usd": 0.1,
+        "out_usd": 0.2,
+        "in_cny": 0.725,
+        "out_cny": 1.45
+      },
+      {
+        "id": "meta/muse-spark-open",
+        "name": "Meta: Muse Spark Open",
+        "ctx": 1048576,
+        "in_usd": 1.25,
+        "out_usd": 4.25,
+        "in_cny": 9.062,
+        "out_cny": 30.812
+      },
+      {
+        "id": "meta/muse-spark-1.3",
+        "name": "Meta: Muse Spark 1.3",
+        "ctx": 1048576,
+        "in_usd": 1.25,
+        "out_usd": 4.25,
+        "in_cny": 9.062,
+        "out_cny": 30.812
+      }
+    ],
+    "Mistral": [
+      {
+        "id": "mistralai/mistral-large-4-0",
+        "name": "Mistral: Mistral Large 4",
+        "ctx": 1048576,
+        "in_usd": 0.7,
+        "out_usd": 2.1,
+        "in_cny": 5.075,
+        "out_cny": 15.225
+      },
+      {
+        "id": "mistralai/mistral-small-2603:batch",
+        "name": "Mistral: Mistral Small 4 (batch)",
+        "ctx": 262144,
+        "in_usd": 0.075,
+        "out_usd": 0.3,
+        "in_cny": 0.544,
+        "out_cny": 2.175
+      },
+      {
+        "id": "mistralai/ministral-8b-2512:batch",
+        "name": "Mistral: Ministral 3 8B 2512 (batch)",
+        "ctx": 262144,
+        "in_usd": 0.075,
+        "out_usd": 0.075,
+        "in_cny": 0.544,
+        "out_cny": 0.544
+      },
+      {
+        "id": "mistralai/mistral-small-2603",
+        "name": "Mistral: Mistral Small 4",
+        "ctx": 262144,
+        "in_usd": 0.15,
+        "out_usd": 0.6,
+        "in_cny": 1.087,
+        "out_cny": 4.35
+      },
+      {
+        "id": "mistralai/ministral-8b-2512",
+        "name": "Mistral: Ministral 3 8B 2512",
+        "ctx": 262144,
+        "in_usd": 0.15,
+        "out_usd": 0.15,
+        "in_cny": 1.087,
+        "out_cny": 1.087
+      },
+      {
+        "id": "mistralai/ministral-14b-2512",
+        "name": "Mistral: Ministral 3 14B 2512",
+        "ctx": 262144,
+        "in_usd": 0.2,
+        "out_usd": 0.2,
+        "in_cny": 1.45,
+        "out_cny": 1.45
+      }
+    ]
+  },
+  "gpu": [
+    {
+      "model": "H200",
+      "vram": "141GB HBM3e",
+      "note": "解禁后供给改善，长租比按量便宜约 30%"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/meta-llama/Llama-3.3-70B-Instruct-Turbo"
-   },
-   {
-    "name": "DeepInfra · Llama-4-Scout-17B-16E-Instruct",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.1,
-     "out_usd": 0.3
+    {
+      "model": "H100",
+      "vram": "80GB HBM3",
+      "note": "存量为主，新单少"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/meta-llama/Llama-4-Scout-17B-16E-Instruct"
-   },
-   {
-    "name": "DeepInfra · Qwen2.5-72B-Instruct",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.36,
-     "out_usd": 0.4
+    {
+      "model": "H800",
+      "vram": "80GB HBM3",
+      "note": "阉割版，国内存量货"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/Qwen/Qwen2.5-72B-Instruct"
-   },
-   {
-    "name": "DeepInfra · Qwen3-14B",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.12,
-     "out_usd": 0.24
+    {
+      "model": "H20",
+      "vram": "96GB HBM3",
+      "note": "合规版，性价比主力"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/Qwen/Qwen3-14B"
-   },
-   {
-    "name": "DeepInfra · Qwen3-235B-A22B-Instruct-2507",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.09,
-     "out_usd": 0.55
+    {
+      "model": "B200",
+      "vram": "192GB HBM3e",
+      "note": "供给紧，国内基本靠转口"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/Qwen/Qwen3-235B-A22B-Instruct-2507"
-   },
-   {
-    "name": "DeepInfra · Qwen3-30B-A3B",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.12,
-     "out_usd": 0.5
+    {
+      "model": "B300",
+      "vram": "288GB HBM3e",
+      "note": "2026 新卡，报价波动大"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/Qwen/Qwen3-30B-A3B"
-   },
-   {
-    "name": "DeepInfra · DeepSeek-R1-0528",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.5,
-     "out_usd": 2.15
+    {
+      "model": "A100",
+      "vram": "80GB",
+      "note": "老卡，二手市场活跃"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/deepseek-ai/DeepSeek-R1-0528"
-   },
-   {
-    "name": "DeepInfra · DeepSeek-V3",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.32,
-     "out_usd": 0.89
+    {
+      "model": "A800",
+      "vram": "80GB",
+      "note": "阉割版 A100"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/deepseek-ai/DeepSeek-V3"
-   },
-   {
-    "name": "DeepInfra · DeepSeek-V3.1",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.25,
-     "out_usd": 0.95
+    {
+      "model": "RTX 4090",
+      "vram": "24GB",
+      "note": "消费卡，推理小模型主力"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/deepseek-ai/DeepSeek-V3.1"
-   },
-   {
-    "name": "DeepInfra · Mistral-Nemo-Instruct-2407",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.029,
-     "out_usd": 0.03
+    {
+      "model": "RTX 4090 48G",
+      "vram": "48GB 改",
+      "note": "改装卡，稳定性看商家"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/mistralai/Mistral-Nemo-Instruct-2407"
-   },
-   {
-    "name": "DeepInfra · gemma-3-12b-it",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.05,
-     "out_usd": 0.15
+    {
+      "model": "RTX 5090",
+      "vram": "32GB",
+      "note": "2026 新消费卡"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/google/gemma-3-12b-it"
-   },
-   {
-    "name": "DeepInfra · gemma-3-27b-it",
-    "kind": "托管推理",
-    "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.08,
-     "out_usd": 0.16
+    {
+      "model": "L40S",
+      "vram": "48GB",
+      "note": "推理优化好，性价比高"
     },
-    "src": "auto",
-    "url": "https://deepinfra.com/google/gemma-3-27b-it"
-   },
-   {
-    "name": "Together · GLM-5.3",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 1.4,
-     "out_usd": 4.4
+    {
+      "model": "昇腾 910B",
+      "vram": "64GB",
+      "note": "国产主力，报价需销售询价，政府采购为主"
     },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · DeepSeek V4.1 Flash 1017",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.3,
-     "out_usd": 1.2
+    {
+      "model": "昇腾 910C",
+      "vram": "128GB",
+      "note": "2026 起量，供货紧张"
     },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · Kimi K3.1 Pro",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 2.0,
-     "out_usd": 10.0
+    {
+      "model": "寒武纪 思元590",
+      "vram": "64GB",
+      "note": "国产替代，生态适配成本高"
     },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · Qwen3.8 Flash",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.15,
-     "out_usd": 0.47
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · MiniMax M3.1 Flash",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.15,
-     "out_usd": 0.6
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · Qwen4 Max",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 1.5,
-     "out_usd": 4.5
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · GLM-5.3-Flash",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.15,
-     "out_usd": 0.5
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · NVIDIA Nemotron 3.5 Super VL",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.15,
-     "out_usd": 0.5
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Fireworks · Kimi K3",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 3.0,
-     "out_usd": 0.3
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · Kimi K3.1 Pro",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 2.0,
-     "out_usd": 0.2
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · Qwen 3.8 Max",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 2.0,
-     "out_usd": 0.25
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · GLM 5.3",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 1.4,
-     "out_usd": 0.26
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · NVIDIA Nemotron 3 Ultra (Preview)",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.6,
-     "out_usd": 0.12
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · DeepSeek V4.1 Flash",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.3,
-     "out_usd": 0.006
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · DeepSeek V4.1 Flash 1017",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.3,
-     "out_usd": 0.006
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · MiniMax M3",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.3,
-     "out_usd": 0.06
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Groq",
-    "kind": "推理云",
-    "pitch": "自研 LPU 芯片，主打低延迟与高吞吐的推理服务",
-    "price": null,
-    "src": "manual",
-    "url": "https://groq.com/"
-   },
-   {
-    "name": "Cerebras",
-    "kind": "推理云",
-    "pitch": "晶圆级引擎 WSE，面向超高速 token 生成",
-    "price": null,
-    "src": "manual",
-    "url": "https://www.cerebras.ai/"
-   },
-   {
-    "name": "硅基流动 SiliconFlow",
-    "kind": "国产 MaaS",
-    "pitch": "国内模型聚合平台，开源模型与国产算力并重",
-    "price": null,
-    "src": "manual",
-    "url": "https://siliconflow.cn/"
-   },
-   {
-    "name": "无问芯穹",
-    "kind": "国产算力",
-    "pitch": "异构算力与模型服务，面向国产芯片集群",
-    "price": null,
-    "src": "manual",
-    "url": "https://www.infini-ai.com/"
-   },
-   {
-    "name": "火山方舟",
-    "kind": "云厂商 MaaS",
-    "pitch": "字节跳动云上的模型服务平台，接入多家中外模型",
-    "price": null,
-    "src": "manual",
-    "url": "https://www.volcengine.com/product/ark"
-   },
-   {
-    "name": "Baseten",
-    "kind": "模型部署",
-    "pitch": "面向生产环境的模型部署与推理基础设施",
-    "price": null,
-    "src": "manual",
-    "url": "https://www.baseten.co/"
-   }
+    {
+      "model": "摩尔线程 MTT S5000",
+      "vram": "48GB",
+      "note": "国产消费级，落地案例少"
+    }
   ],
-  "engines": [
-   {
-    "name": "vLLM",
-    "repo": "vllm-project/vllm",
-    "version": "v0.34.0",
-    "date": "2026-11-16",
-    "pitch": "PagedAttention 起家的开源推理引擎，吞吐优先",
-    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.34.0"
-   },
-   {
-    "name": "SGLang",
-    "repo": "sgl-project/sglang",
-    "version": "v0.5.23",
-    "date": "2026-11-02",
-    "pitch": "面向结构化生成与高并发的前端与运行时",
-    "url": "https://github.com/sgl-project/sglang/releases/tag/v0.5.23"
-   },
-   {
-    "name": "TensorRT-LLM",
-    "repo": "NVIDIA/TensorRT-LLM",
-    "version": "v1.3.0",
-    "date": "2026-11-20",
-    "pitch": "NVIDIA 官方推理栈，围绕 TensorRT 内核优化",
-    "url": "https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0"
-   },
-   {
-    "name": "llm-d",
-    "repo": "llm-d/llm-d",
-    "version": "v1.0.0",
-    "date": "2026-10-20",
-    "pitch": "Kubernetes 原生的分布式推理编排",
-    "url": "https://github.com/llm-d/llm-d/releases/tag/v1.0.0"
-   }
-  ]
- }
+  "news": [
+    {
+      "title": "B300 看这一篇就够了【概述OVERVIEW】B300（全称 NVIDIA Blackwell Ultra）规格与部署梳理",
+      "snippet": "2026年11月6日 · B300 全称 NVIDIA Blackwell Ultra，面向推理时代的加速卡，本文梳理其规格、互联与集群部署要点。",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "H200 看这一篇就够了（史上最全版）",
+      "snippet": "2026年11月9日 · H200 与 H100、B300 的差异、显存容量与适用场景，一篇讲清。",
+      "query": "H200 显卡 价格 2026"
+    },
+    {
+      "title": "H200可以卖！特朗普称只想向中国出售落后芯片：我国回应",
+      "snippet": "5 天之前 · 11月23日消息，英伟达临时首席执行官……",
+      "query": "H200 显卡 价格 2026"
+    },
+    {
+      "title": "晨涧云 | GPU租用，高效算力，轻松掌握AI",
+      "snippet": "2026年11月20日 · 晨涧云是专业的 AI 算力平台，提供按需 GPU 租用与容器化推理环境。",
+      "query": "GPU 算力租赁 价格 行情"
+    },
+    {
+      "title": "An AI Factory for AI Reasoning · NVIDIA DGX B300",
+      "snippet": "1 天前 · NVIDIA DGX B300 has been built for AI reasoning workloads……",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "B300半年涨三倍：一台服务器从400万到1450万，到底发生了什么",
+      "snippet": "2026年8月4日 · 作为一个长期在一线经手 B300 的渠道，聊聊这轮涨价背后的供需与政策变化。",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "2026年9月显卡怎么选：H100、H200、B300，价格和路子一次说清",
+      "snippet": "2026年9月14日 · 最近好几个朋友来问显卡，H100、H200、B300 怎么选，这里一次讲清。",
+      "query": "H200 显卡 价格 2026"
+    },
+    {
+      "title": "英伟达业务经理被抓！B300走私案最新进展公布",
+      "snippet": "2026年7月29日 · 全案至此共计 7 名涉案人员被限制……",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "千万级投入一年回本？英伟达B300的中国生意",
+      "snippet": "2026年8月28日 · 谁在买？B300 是目前能流到国内的……",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "英伟达B300全解析：当前最强AI算力芯片，到底强在哪？",
+      "snippet": "2026年4月21日 · 咱们最近常听到的 B300，也叫 GB300，本文拆解它的架构与算力。",
+      "query": "B300 GPU 服务器 报价"
+    },
+    {
+      "title": "英伟达H系列显卡对比：H200、H100、H800、H20差异全解析",
+      "snippet": "2026年8月5日 · 本文从算力、显存、NVLink 互联等方面对比 H 系列主流型号。",
+      "query": "H200 显卡 价格 2026"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenRouter Models API",
+      "url": "https://openrouter.ai/api/v1/models",
+      "mode": "全自动·每日"
+    },
+    {
+      "name": "Bing CN 行情线索",
+      "url": "https://cn.bing.com",
+      "mode": "全自动·每日"
+    },
+    {
+      "name": "GPU 报价基线",
+      "url": "人工维护",
+      "mode": "人工·按周核对"
+    }
+  ],
+  "token_factory": {
+    "updated": "2026-12-04 07:47",
+    "platforms": [
+      {
+        "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.1,
+          "out_usd": 0.32
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/meta-llama/Llama-3.3-70B-Instruct-Turbo"
+      },
+      {
+        "name": "DeepInfra · Llama-4-Scout-17B-16E-Instruct",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.1,
+          "out_usd": 0.3
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/meta-llama/Llama-4-Scout-17B-16E-Instruct"
+      },
+      {
+        "name": "DeepInfra · Qwen2.5-72B-Instruct",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.36,
+          "out_usd": 0.4
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/Qwen/Qwen2.5-72B-Instruct"
+      },
+      {
+        "name": "DeepInfra · Qwen3-14B",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.12,
+          "out_usd": 0.24
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/Qwen/Qwen3-14B"
+      },
+      {
+        "name": "DeepInfra · Qwen3-235B-A22B-Instruct-2507",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.09,
+          "out_usd": 0.55
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/Qwen/Qwen3-235B-A22B-Instruct-2507"
+      },
+      {
+        "name": "DeepInfra · Qwen3-30B-A3B",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.12,
+          "out_usd": 0.5
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/Qwen/Qwen3-30B-A3B"
+      },
+      {
+        "name": "DeepInfra · DeepSeek-R1-0528",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.5,
+          "out_usd": 2.15
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/deepseek-ai/DeepSeek-R1-0528"
+      },
+      {
+        "name": "DeepInfra · DeepSeek-V3",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.32,
+          "out_usd": 0.89
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/deepseek-ai/DeepSeek-V3"
+      },
+      {
+        "name": "DeepInfra · DeepSeek-V3.1",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.25,
+          "out_usd": 0.95
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/deepseek-ai/DeepSeek-V3.1"
+      },
+      {
+        "name": "DeepInfra · Mistral-Nemo-Instruct-2407",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.029,
+          "out_usd": 0.03
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/mistralai/Mistral-Nemo-Instruct-2407"
+      },
+      {
+        "name": "DeepInfra · gemma-3-12b-it",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.05,
+          "out_usd": 0.15
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/google/gemma-3-12b-it"
+      },
+      {
+        "name": "DeepInfra · gemma-3-27b-it",
+        "kind": "托管推理",
+        "pitch": "开源权重模型，DeepInfra 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.08,
+          "out_usd": 0.16
+        },
+        "src": "auto",
+        "url": "https://deepinfra.com/google/gemma-3-27b-it"
+      },
+      {
+        "name": "Together · GLM-5.3",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 1.4,
+          "out_usd": 4.4
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · DeepSeek V4.1 Flash 1017",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.3,
+          "out_usd": 1.2
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · Kimi K3.1 Pro",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 2.0,
+          "out_usd": 10.0
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · Qwen3.8 Flash",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.15,
+          "out_usd": 0.47
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · MiniMax M3.1 Flash",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.15,
+          "out_usd": 0.6
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · Qwen4 Max",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 1.5,
+          "out_usd": 4.5
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · GLM-5.3-Flash",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.15,
+          "out_usd": 0.5
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Together · NVIDIA Nemotron 3.5 Super VL",
+        "kind": "Serverless 推理",
+        "pitch": "Together 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.15,
+          "out_usd": 0.5
+        },
+        "src": "auto",
+        "url": "https://www.together.ai/pricing"
+      },
+      {
+        "name": "Fireworks · Kimi K3",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 3.0,
+          "out_usd": 0.3
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · Kimi K3.1 Pro",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 2.0,
+          "out_usd": 0.2
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · Qwen 3.8 Max",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 2.0,
+          "out_usd": 0.25
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · GLM 5.3",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 1.4,
+          "out_usd": 0.26
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · NVIDIA Nemotron 3 Ultra (Preview)",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.6,
+          "out_usd": 0.12
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · DeepSeek V4.1 Flash",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.3,
+          "out_usd": 0.006
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · DeepSeek V4.1 Flash 1017",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.3,
+          "out_usd": 0.006
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Fireworks · MiniMax M3",
+        "kind": "Serverless 推理",
+        "pitch": "Fireworks 托管，按每百万 token 计费",
+        "price": {
+          "in_usd": 0.3,
+          "out_usd": 0.06
+        },
+        "src": "auto",
+        "url": "https://fireworks.ai/pricing"
+      },
+      {
+        "name": "Groq",
+        "kind": "推理云",
+        "pitch": "自研 LPU 芯片，主打低延迟与高吞吐的推理服务",
+        "price": null,
+        "src": "manual",
+        "url": "https://groq.com/"
+      },
+      {
+        "name": "Cerebras",
+        "kind": "推理云",
+        "pitch": "晶圆级引擎 WSE，面向超高速 token 生成",
+        "price": null,
+        "src": "manual",
+        "url": "https://www.cerebras.ai/"
+      },
+      {
+        "name": "硅基流动 SiliconFlow",
+        "kind": "国产 MaaS",
+        "pitch": "国内模型聚合平台，开源模型与国产算力并重",
+        "price": null,
+        "src": "manual",
+        "url": "https://siliconflow.cn/"
+      },
+      {
+        "name": "无问芯穹",
+        "kind": "国产算力",
+        "pitch": "异构算力与模型服务，面向国产芯片集群",
+        "price": null,
+        "src": "manual",
+        "url": "https://www.infini-ai.com/"
+      },
+      {
+        "name": "火山方舟",
+        "kind": "云厂商 MaaS",
+        "pitch": "字节跳动云上的模型服务平台，接入多家中外模型",
+        "price": null,
+        "src": "manual",
+        "url": "https://www.volcengine.com/product/ark"
+      },
+      {
+        "name": "Baseten",
+        "kind": "模型部署",
+        "pitch": "面向生产环境的模型部署与推理基础设施",
+        "price": null,
+        "src": "manual",
+        "url": "https://www.baseten.co/"
+      }
+    ],
+    "engines": [
+      {
+        "name": "vLLM",
+        "repo": "vllm-project/vllm",
+        "version": "v0.34.0",
+        "date": "2026-11-16",
+        "pitch": "PagedAttention 起家的开源推理引擎，吞吐优先",
+        "url": "https://github.com/vllm-project/vllm/releases/tag/v0.34.0"
+      },
+      {
+        "name": "SGLang",
+        "repo": "sgl-project/sglang",
+        "version": "v0.5.23",
+        "date": "2026-11-02",
+        "pitch": "面向结构化生成与高并发的前端与运行时",
+        "url": "https://github.com/sgl-project/sglang/releases/tag/v0.5.23"
+      },
+      {
+        "name": "TensorRT-LLM",
+        "repo": "NVIDIA/TensorRT-LLM",
+        "version": "v1.3.0",
+        "date": "2026-11-20",
+        "pitch": "NVIDIA 官方推理栈，围绕 TensorRT 内核优化",
+        "url": "https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0"
+      },
+      {
+        "name": "llm-d",
+        "repo": "llm-d/llm-d",
+        "version": "v1.0.0",
+        "date": "2026-10-20",
+        "pitch": "Kubernetes 原生的分布式推理编排",
+        "url": "https://github.com/llm-d/llm-d/releases/tag/v1.0.0"
+      }
+    ]
+  }
 }

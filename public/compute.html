@@ -63,20 +63,18 @@
 <div class="wrap">
   <div class="hero">
     <h1>算力专区</h1>
-    <p>GPU 租用与采购价格、主流模型 API 报价。每天自动采集一次，模型价来自 OpenRouter 全量接口，GPU 报价参考公开渠道与行业成交区间。数字会变，看的是趋势和量级。</p>
+    <p>主流模型 API 报价、Token 工厂与推理引擎。每天自动采集一次，模型价来自 OpenRouter 全量接口，Token 工厂价来自各家官方定价页，不做估算。</p>
     <div class="stamp"><span class="dot"></span><span id="stamp">加载中…</span></div>
   </div>
 
   <section>
-    <h2>GPU · 租用与采购参考价</h2>
+    <h2>GPU · 规格与选型</h2>
     <table id="gpuTable">
       <thead><tr>
-        <th>型号</th><th>显存</th><th class="num">国内租用 ¥/时</th>
-        <th class="num">海外 $/时</th><th class="num">采购 万元/卡</th><th>备注</th>
+        <th>型号</th><th>显存</th><th>备注</th>
       </tr></thead>
       <tbody></tbody>
     </table>
-    <p class="note" id="gpuNote"></p>
   </section>
 
   <section>
@@ -92,8 +90,8 @@
   </section>
 
   <section>
-    <h2>今日行情线索</h2>
-    <p class="note" style="margin-bottom:14px">自媒体与行业媒体的近期标题，只作线索，具体报价以实际询价为准。</p>
+    <h2>近期值得一看的教程与文章</h2>
+    <p class="note" style="margin-bottom:14px">近半年内 GPU、算力、推理相关的教程与深度文章。</p>
     <ul class="news" id="news"></ul>
   </section>
 
@@ -104,25 +102,17 @@
 </div>
 
 <script>
-const fmt = (r) => r ? `¥${r[0]}–${r[1]}` : '—';
-const fmtU = (r) => r ? `$${r[0]}–${r[1]}` : '—';
-const fmtB = (r) => r ? `${r[0]}–${r[1]}` : '询价';
 
 // 正文已由服务端直出：有内容就不再取数重画，没有（直出失败）才由前端渲染
 const SSR = document.querySelector('#gpuTable tbody').children.length > 0;
 if (!SSR) fetch('/daily/compute.json').then(r => r.json()).then(d => {
   document.getElementById('stamp').textContent = '更新于 ' + d.updated;
-  document.getElementById('gpuNote').textContent = d.note || '';
-
   const tb = document.querySelector('#gpuTable tbody');
   tb.innerHTML = d.gpu.map(g => {
     const isCN = /昇腾|寒武纪|摩尔线程/.test(g.model);
     return `<tr>
       <td><span class="model">${g.model}</span>${isCN ? '<span class="tag cn">国产</span>' : ''}</td>
       <td class="vram">${g.vram}</td>
-      <td class="num">${fmt(g.rent_cny)}</td>
-      <td class="num">${fmtU(g.rent_usd)}</td>
-      <td class="num">${fmtB(g.buy_wan)}</td>
       <td class="note" style="margin:0">${g.note}</td>
     </tr>`;
   }).join('');
@@ -173,7 +163,7 @@ if (!SSR) fetch('/daily/compute.json').then(r => r.json()).then(d => {
     </div>` : '');
 
   document.getElementById('news').innerHTML = d.news.map(n => `
-    <li><a href="https://cn.bing.com/search?q=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">${n.title}</a>
+    <li><a href="${/^https?:\/\//i.test(n.url || '') ? n.url : 'https://cn.bing.com/search?q=' + encodeURIComponent(n.title)}" target="_blank" rel="noopener">${n.title}</a>
     ${n.snippet ? `<div class="snip">${n.snippet}</div>` : ''}</li>`).join('');
 
   document.getElementById('srcs').innerHTML = d.sources.map(s =>

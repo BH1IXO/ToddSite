@@ -357,8 +357,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     var box=$('cmp-tk');if(!box)return;
     fetch('/daily/compute.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
       var gpu=(d.gpu||[]).filter(function(x){return x&&x.model}).map(function(x){
-        var r=(x.rent_cny&&x.rent_cny.length)?x.rent_cny.join('–'):'';
-        return {k:'GPU',t:String(x.model)+(x.vram?' · '+x.vram:'')+(r?' · 租 ¥'+r+'/时':'')};
+        return {k:'GPU',t:String(x.model)+(x.vram?' · '+x.vram:'')};
       });
       var plats=(((d.token_factory||{}).platforms)||[]).filter(function(p){return p&&p.price&&p.price.in_usd!=null}).map(function(p){
         return {k:'平台',t:String(p.name||'')+' · 入 $'+p.price.in_usd+' / 出 $'+p.price.out_usd+' /M tokens'};
