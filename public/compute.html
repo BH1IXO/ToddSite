@@ -9,7 +9,7 @@
   /* 本页不挂 theme.js，按推理专区的做法自带一套基础色板，保证 --line / --muted / --soft 可用 */
   :root{--bg:#FFFFFF;--fg:#111111;--muted:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;color-scheme:light}
   body{background:var(--bg);color:var(--fg)}
-  html{scroll-behavior:smooth}
+  [hidden]{display:none!important}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
   .hero{padding:40px 0 20px;border-bottom:1px solid var(--line)}
   .hero h1{font-size:38px;margin:0 0 12px;letter-spacing:-.02em}
@@ -17,26 +17,31 @@
   .stamp{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
          background:var(--soft);padding:6px 13px;border-radius:100px;margin-top:18px;font-variant-numeric:tabular-nums}
   .dot{width:6px;height:6px;border-radius:50%;background:#3ec98a;box-shadow:0 0 0 3px rgba(62,201,138,.18)}
-  /* 顶部目录：sticky，移动端目录横向滑动、搜索框换到下一行 */
+  /* 顶部 tab 栏：sticky，移动端标签横向滑动、搜索框换到下一行 */
   .toc{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
   .tocin{display:flex;align-items:center;gap:16px;padding-top:9px;padding-bottom:9px}
   .toclinks{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   .toclinks::-webkit-scrollbar{display:none}
-  .toclinks a{flex:none;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
-  .toclinks a:hover{background:var(--soft);color:var(--fg)}
-  .toclinks a.on{background:var(--soft);color:var(--fg);font-weight:600}
+  .tab{flex:none;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;
+       padding:6px 10px;border-radius:7px;cursor:pointer;line-height:1.4}
+  .tab:hover{background:var(--soft);color:var(--fg)}
+  .tab.on{background:var(--soft);color:var(--fg);font-weight:600}
+  .tab[aria-disabled="true"]{opacity:.38}
+  .tab[aria-disabled="true"]:hover{background:none;color:var(--muted)}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tab .tabn{font-variant-numeric:tabular-nums;opacity:.7;font-weight:500}
   #q{flex:none;width:300px;max-width:100%;font:inherit;font-size:13px;padding:8px 12px;
      border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;outline:none}
   #q:focus{border-color:var(--accent)}
   #q::placeholder{color:var(--muted)}
   section{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:72px}
-  section:last-child{border-bottom:none}
+  section.panel{border-bottom:none;padding-top:24px}
   h2{font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);
      margin:0 0 16px;font-weight:600}
   table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
   th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;
      color:var(--muted);font-weight:600;padding:0 10px 10px 0;border-bottom:1px solid var(--line)}
-  td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td{padding:13px 10px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
   tr:last-child td{border-bottom:none}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
   .num{text-align:right;padding-right:18px!important}
@@ -51,6 +56,8 @@
   .vendor h3{font-size:13.5px;margin:0 0 12px;font-weight:600}
   .vendor table{font-size:13px}
   .vendor td{padding:7px 8px 7px 0}
+  /* 推理引擎表跟在 GPU 表之后统一放宽行高；模型 API 的厂商表保持紧凑 */
+  #tfList > .vendor td{padding:13px 8px 13px 0}
   .vendor td:first-child{font-family:ui-monospace,monospace;font-size:11.5px;
      max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
   /* 折叠面板：厂商卡与 Token 工厂平台共用 */
@@ -112,20 +119,20 @@
   </div>
 </div>
 
-<nav class="toc" aria-label="页面目录">
+<nav class="toc" aria-label="算力专区分区">
   <div class="wrap tocin">
-    <div class="toclinks">
-      <a href="#gpu">GPU 选型</a>
-      <a href="#api">模型 API</a>
-      <a href="#tf">Token 工厂</a>
-      <a href="#news">行情与教程</a>
+    <div class="toclinks" role="tablist" aria-label="算力专区分区">
+      <button type="button" class="tab on" role="tab" id="tab-gpu" aria-controls="gpu" aria-selected="true" tabindex="0" data-tab="gpu">GPU 选型</button>
+      <button type="button" class="tab" role="tab" id="tab-api" aria-controls="api" aria-selected="false" tabindex="-1" data-tab="api">模型 API</button>
+      <button type="button" class="tab" role="tab" id="tab-tf" aria-controls="tf" aria-selected="false" tabindex="-1" data-tab="tf">Token 工厂</button>
+      <button type="button" class="tab" role="tab" id="tab-news" aria-controls="news" aria-selected="false" tabindex="-1" data-tab="news">行情与教程</button>
     </div>
-    <input id="q" type="search" placeholder="搜索型号 / 厂商 / 平台，如 H200、Kimi、DeepInfra" autocomplete="off" aria-label="搜索型号、厂商或平台">
+    <input id="q" type="search" placeholder="搜索型号 / 厂商 / 平台" autocomplete="off" aria-label="搜索型号、厂商或平台">
   </div>
 </nav>
 
 <div class="wrap">
-  <section id="gpu">
+  <section class="panel" id="gpu" role="tabpanel" aria-labelledby="tab-gpu" tabindex="0">
     <h2>GPU · 规格与选型</h2>
     <table id="gpuTable">
       <thead><tr>
@@ -136,32 +143,29 @@
     <p class="nomatch" id="nm-gpu" hidden></p>
   </section>
 
-  <section id="api">
+  <section class="panel" id="api" role="tabpanel" aria-labelledby="tab-api" tabindex="0" hidden>
     <h2>模型 API · 每百万 token</h2>
     <p class="note" id="modelNote" style="margin-bottom:20px"></p>
     <div class="vendors" id="vendors"></div>
     <p class="nomatch" id="nm-api" hidden></p>
   </section>
 
-  <section id="tf">
+  <section class="panel" id="tf" role="tabpanel" aria-labelledby="tab-tf" tabindex="0" hidden>
     <h2>Token 工厂 · 明星产品与解决方案</h2>
     <p class="note" id="tfNote" style="margin-bottom:20px"></p>
-    <div class="tf" id="tf"></div>
+    <div class="tf" id="tfList"></div>
     <p class="nomatch" id="nm-tf" hidden></p>
   </section>
 
-  <section id="news">
+  <section class="panel" id="news" role="tabpanel" aria-labelledby="tab-news" tabindex="0" hidden>
     <h2>近期值得一看的教程与文章</h2>
     <p class="note" style="margin-bottom:14px">近半年内 GPU、算力、推理相关的教程与深度文章。仅显示近半年内容。</p>
-    <ul class="news" id="news"></ul>
-  </section>
-
-  <section id="srcs-sec">
-    <h2>数据来源</h2>
+    <ul class="news" id="newsList"></ul>
+    <p class="nomatch" id="nm-news" hidden></p>
+    <h2 style="margin-top:26px">数据来源</h2>
     <div class="srcs" id="srcs"></div>
   </section>
 </div>
-
 <script>
 (function () {
   'use strict';
@@ -246,7 +250,7 @@
         <div class="note" style="margin-top:10px">来源：${p.src === 'auto' ? '自动采集' : '人工收录'} · <a href="${esc(/^https?:\/\//i.test(String(p.url || '')) ? p.url : '#')}" target="_blank" rel="noopener">官方页面</a></div>
       </div>`;
     };
-    document.getElementById('tf').innerHTML = platGroups(tfs).map(pg => {
+    document.getElementById('tfList').innerHTML = platGroups(tfs).map(pg => {
       const lo = minIn(pg.items), s = [pg.name].concat(pg.items.map(p => p && p.name), pg.items.map(p => p && p.kind)).join(' ');
       return `<details class="plat f-plat" data-s="${esc(s.toLowerCase())}">
         <summary><span class="pname">${esc(pg.name)}</span><span class="badge">${pg.items.length} 个模型</span><span class="pmin">${lo == null ? '按需询价' : '最低 ' + money(lo) + ' / 百万 token'}</span></summary>
@@ -263,19 +267,78 @@
         </tr>`).join('')}</table>
       </div>` : '');
 
-    document.getElementById('news').innerHTML = (d.news || []).filter(newsKeep).map(n => {
+    document.getElementById('newsList').innerHTML = (d.news || []).filter(newsKeep).map(n => {
       const title = n.title || '';
       const url = /^https?:\/\//i.test(String(n.url || '')) ? n.url : 'https://cn.bing.com/search?q=' + encodeURIComponent(title);
-      return `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>
+      return `<li data-s="${hay(title, n.snippet)}"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>
       ${n.snippet ? `<div class="snip">${esc(n.snippet)}</div>` : ''}</li>`;
     }).join('');
 
     document.getElementById('srcs').innerHTML = (d.sources || []).map(s =>
       `<span class="src">${esc(s.name)} · ${esc(s.mode)}</span>`).join('');
   }
+  // ---- tab 切换：四个面板只显示一个，哈希直达 #gpu / #api / #tf / #news ----
+  const TABS = ['gpu', 'api', 'tf', 'news'];
+  const tabs = TABS.map(t => document.getElementById('tab-' + t));
+  const panels = TABS.map(t => document.getElementById(t));
+  let cur = 'gpu', beforeSearch = null;
 
-  // ---- 搜索：纯前端子串过滤，支持展开/收起联动 ----
+  function selectTab(id, opt) {
+    if (TABS.indexOf(id) < 0) id = 'gpu';
+    cur = id;
+    TABS.forEach((t, i) => {
+      const on = t === id;
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].setAttribute('tabindex', on ? '0' : '-1');
+      tabs[i].classList.toggle('on', on);
+      panels[i].hidden = !on;
+    });
+    // 只改哈希、不压历史记录；file:// 之类写不了就跳过
+    if (!opt || opt.hash !== false) {
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    }
+  }
+  function hashTab() {
+    const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
+    return TABS.indexOf(h) >= 0 ? h : null;
+  }
+
+  tabs.forEach((el, i) => el.addEventListener('click', () => selectTab(TABS[i])));
+  const bar = document.querySelector('.toclinks');
+  if (bar) bar.addEventListener('keydown', e => {
+    const i = TABS.indexOf(cur);
+    let n = null;
+    if (e.key === 'ArrowRight') n = (i + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') n = (i - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = TABS.length - 1;
+    if (n == null) return;
+    e.preventDefault();
+    selectTab(TABS[n]);
+    tabs[n].focus();
+  });
+  window.addEventListener('hashchange', () => {
+    const h = hashTab();
+    if (h && h !== cur) selectTab(h, { hash: false });
+  });
+
+  const startTab = hashTab();
+  selectTab(startTab || 'gpu', { hash: !!startTab });
+  // ---- 搜索：纯前端子串过滤，跨 tab 统计命中数，自动切到第一个有命中的 tab ----
   const qEl = document.getElementById('q');
+  const each = (list, fn) => Array.prototype.forEach.call(list, fn);
+  const countShown = list => { let n = 0; each(list, el => { if (!el.hidden) n++; }); return n; };
+  const countGrouped = (list, sel) => {
+    let n = 0;
+    each(list, d => { if (!d.hidden) n += countShown(d.querySelectorAll(sel)); });
+    return n;
+  };
+  function hitsOf(id, q) {
+    if (id === 'gpu') return countShown(document.querySelectorAll('#gpuTable tr.f-gpu'));
+    if (id === 'api') return countGrouped(document.querySelectorAll('#api .f-vendor'), 'tr.f-row');
+    if (id === 'tf') return countGrouped(document.querySelectorAll('#tfList .f-plat'), '.f-card');
+    return countShown(document.querySelectorAll('#newsList li'));
+  }
   function setEmpty(id, show, raw) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -284,10 +347,10 @@
   }
   function filterPanels(sel, itemSel, emptyId, raw, q) {
     let visible = 0;
-    document.querySelectorAll(sel).forEach(det => {
+    each(document.querySelectorAll(sel), det => {
       const nameHit = !!q && (det.dataset.s || '').includes(q);
       let kept = 0;
-      det.querySelectorAll(itemSel).forEach(el => {
+      each(det.querySelectorAll(itemSel), el => {
         const hit = !q || nameHit || (el.dataset.s || '').includes(q);
         el.hidden = !hit;
         if (hit) kept++;
@@ -300,36 +363,57 @@
     });
     setEmpty(emptyId, !!q && visible === 0, raw);
   }
+  function paintBadges(counts) {
+    TABS.forEach((t, i) => {
+      const b = tabs[i].querySelector('.tabn');
+      const n = counts ? counts[t] : 0;
+      if (n > 0) {
+        if (!b) {
+          const s = document.createElement('span');
+          s.className = 'tabn';
+          tabs[i].appendChild(s);
+        }
+        tabs[i].querySelector('.tabn').textContent = ' (' + n + ')';
+        tabs[i].removeAttribute('aria-disabled');
+      } else if (counts) {
+        if (b) b.textContent = '';
+        tabs[i].setAttribute('aria-disabled', 'true');
+      } else {
+        if (b) b.textContent = '';
+        tabs[i].removeAttribute('aria-disabled');
+      }
+    });
+  }
   function applyFilter() {
     const raw = qEl ? qEl.value.trim() : '', q = raw.toLowerCase();
-    let gpuHits = 0;
-    document.querySelectorAll('#gpuTable tr.f-gpu').forEach(tr => {
-      const hit = !q || (tr.dataset.s || '').includes(q);
-      tr.hidden = !hit;
-      if (hit) gpuHits++;
-    });
-    setEmpty('nm-gpu', !!q && gpuHits === 0, raw);
-    filterPanels('.f-vendor', 'tr.f-row', 'nm-api', raw, q);
-    filterPanels('.f-plat', '.f-card', 'nm-tf', raw, q);
+
+    const rows = document.querySelectorAll('#gpuTable tr.f-gpu');
+    each(rows, tr => { tr.hidden = !!q && !(tr.dataset.s || '').includes(q); });
+    setEmpty('nm-gpu', !!q && countShown(rows) === 0, raw);
+
+    filterPanels('#api .f-vendor', 'tr.f-row', 'nm-api', raw, q);
+    filterPanels('#tfList .f-plat', '.f-card', 'nm-tf', raw, q);
+
+    const items = document.querySelectorAll('#newsList li');
+    each(items, li => { li.hidden = !!q && !(li.dataset.s || '').includes(q); });
+    setEmpty('nm-news', !!q && countShown(items) === 0, raw);
+
+    if (!q) {
+      paintBadges(null);
+      if (beforeSearch != null) { const back = beforeSearch; beforeSearch = null; selectTab(back); }
+      return;
+    }
+    const counts = {};
+    TABS.forEach(t => { counts[t] = hitsOf(t, q); });
+    paintBadges(counts);
+    if (beforeSearch == null) beforeSearch = cur;
+    // 当前 tab 没命中就别让用户对着空页：切到第一个有命中的
+    if (!counts[cur]) {
+      const hit = TABS.filter(t => counts[t] > 0)[0];
+      if (hit) selectTab(hit);
+    }
   }
   if (qEl) qEl.addEventListener('input', applyFilter);
-
-  // ---- 顶部目录：滚动时高亮当前区块 ----
-  const links = Array.prototype.slice.call(document.querySelectorAll('.toclinks a'));
-  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
-  function mark() {
-    const y = window.scrollY + 110;
-    let cur = secs[0];
-    secs.forEach(s => { if (s && s.offsetTop <= y) cur = s; });
-    links.forEach((a, i) => a.classList.toggle('on', secs[i] === cur));
-  }
-  let ticking = false;
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { ticking = false; mark(); });
-  }, { passive: true });
-  mark();
 
   if (!SSR) {
     fetch('/daily/compute.json').then(r => r.json()).then(d => {
