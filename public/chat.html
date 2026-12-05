@@ -19,8 +19,10 @@ a{color:inherit}
 main{padding-top:40px;padding-bottom:60px;max-width:52rem}
 .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
 h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:10px 0 0;font-weight:600}
-.lead{color:var(--mute);margin:12px 0 24px}
-.chat{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.lead{color:var(--mute);margin:14px 0 22px;max-width:52ch;line-height:1.7}
+.chat{border:1px solid #E6E6EA;border-radius:14px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .chat{border-color:#2E2E35;box-shadow:0 1px 2px rgba(0,0,0,.3)}}
+:root[data-theme='dark'] .chat{border-color:#2E2E35;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .chat-top{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .chat-top b{color:var(--fg)}
 .msgs{height:min(520px,58vh);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -28,21 +30,43 @@ h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:10px 0 0;font-wei
 .m.bot{align-self:flex-start;background:var(--soft)}
 .m.me{align-self:flex-end;background:var(--fg);color:var(--bg)}
 .m.err{align-self:flex-start;color:var(--mute);border:1px dashed var(--line)}
-.quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
-.quick button{font:inherit;font-size:12.5px;cursor:pointer;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 10px}
-.quick button:hover{color:var(--fg);border-color:var(--fg)}
+.quick{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;flex-wrap:nowrap;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto;font:inherit;font-size:12.5px;line-height:1;cursor:pointer;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 12px;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.quick button:hover{color:var(--fg);border-color:var(--fg);background:var(--soft)}
 .chat-in{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 .chat-in input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
 .chat-in button{font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--bg);background:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:8px 18px}
 .chat-in button:disabled{opacity:.5;cursor:not-allowed}
-.contact{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--line)}
-.contact div{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
-.contact small{display:block;font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.1em}
+.contact{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.contact[hidden]{display:none}
+.c-rows{display:flex;flex-direction:column;gap:7px}
+.c-row{display:flex;align-items:baseline;gap:10px;min-width:0;font-size:13px;line-height:1.6}
+.c-row small{flex:0 0 auto;min-width:3.4em;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute)}
+.c-row .v{min-width:0;overflow-wrap:anywhere}
+.c-link{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;transition:border-color .15s ease,color .15s ease}
+.c-link:hover{border-color:var(--fg)}
+.c-gh{display:inline-flex;flex-wrap:wrap;gap:4px 14px}
+.c-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.c-tags:first-child{margin-top:0}
+.tag{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:12.5px;line-height:1;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--mute);white-space:nowrap}
+a.tag{color:var(--fg);text-decoration:none;background:transparent;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+a.tag:hover{border-color:var(--fg);transform:translateY(-1px);background:var(--soft)}
 /* 防溢出兜底 */
 html,body{max-width:100%;overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 img,video,pre,table{max-width:100%}
 h1,h2,h3,h4,h5,h6,p{overflow-wrap:break-word;word-break:break-word}
+@media (max-width:640px){
+.pad{padding-left:16px;padding-right:16px}
+.lead{max-width:100%}
+.msgs{padding:16px}
+.chat-in{padding:12px 16px}
+.quick{padding:0 16px 12px}
+.contact{margin-top:24px;padding-top:18px}
+.c-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;margin-right:-16px;padding-right:16px}
+.c-tags::-webkit-scrollbar{display:none}
+}
 /* 手机补充：输入框16px防iOS放大、输入区回到首屏、点击区域 */
 @media (max-width:760px){
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -63,7 +87,7 @@ h1{font-size:clamp(1.8rem,8vw,2.2rem);line-height:1.3}
 .chat-in{padding:10px 14px}
 .chat-in input{font-size:16px;min-height:44px}
 .chat-in button{min-height:44px;padding:0 20px}
-.contact{margin-top:20px}
+.contact{margin-top:24px;padding-top:18px}
 }
 </style>
 <link rel='stylesheet' href='/theme.css'>
@@ -190,13 +214,53 @@ h1{font-size:clamp(1.8rem,8vw,2.2rem);line-height:1.3}
   fetch('/api/site').then(function(r){return r.json()}).then(function(d){
     // 联系方式的值：空的、或者只是"待填"之类的占位文字，都当没填，整行不显示
     var filled=function(v){var s=String(v==null?'':v).trim();return s&&!/待填|待补|待定|暂无|未填|^(无|TBD|TODO|N\/?A|[-—–_.·…]+)$/i.test(s)?s:''};
-    var c=d.contact||{},rows=[];
-    if(filled(c.note))$('note').textContent=c.note;
-    if(filled(c.email))rows.push(['邮箱',filled(c.email)]);
-    if(filled(c.wechat))rows.push(['微信',filled(c.wechat)]);
-    (d.socials||[]).forEach(function(s){var n=filled(s.name),h=filled(s.handle);if(n&&h)rows.push([n,h])});
-    $('contact').innerHTML='';
-    rows.forEach(function(r){var el=document.createElement('div');var s=document.createElement('small');s.textContent=r[0];el.appendChild(s);el.appendChild(document.createTextNode(r[1]));$('contact').appendChild(el)});
+    // 只有真正的 http/https 地址才算链接，其余一律当纯文本标签
+    var web=function(u){var s=filled(u);return /^https?:\/\//i.test(s)?s:''};
+    var c=d.contact||{},box=$('contact');
+
+    if(filled(c.note))$('note').textContent=filled(c.note);
+
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+    var rows=el('div','c-rows');
+    function addRow(label,node){
+      var r=el('div','c-row');
+      r.appendChild(el('small','',label));
+      var v=el('span','v');v.appendChild(node);r.appendChild(v);
+      rows.appendChild(r);
+    }
+
+    var mail=filled(c.email);
+    if(mail){var ma=el('a','c-link',mail);ma.href='mailto:'+mail;addRow('邮箱',ma)}
+    var wx=filled(c.wechat);
+    if(wx)addRow('微信',el('span','',wx));
+
+    var gh=(Array.isArray(c.github)?c.github:[c.github]).map(web).filter(Boolean);
+    if(gh.length){
+      var wrap=el('span','c-gh');
+      gh.forEach(function(u){
+        var a=el('a','c-link');
+        a.href=u;a.target='_blank';a.rel='noopener noreferrer';
+        var slug=u.replace(/^https?:\/\/(www\.)?github\.com\//i,'').replace(/[?#].*$/,'').replace(/\/+$/,'').split('/')[0];
+        a.textContent=(slug||'GitHub')+' ↗';
+        wrap.appendChild(a);
+      });
+      addRow('GitHub',wrap);
+    }
+
+    var tags=el('div','c-tags');
+    (d.socials||[]).forEach(function(s){
+      var n=filled(s&&s.name);if(!n)return;   // 平台名没填就跳过；handle 不再重复展示
+      var u=web(s.url);
+      var t;
+      if(u){t=el('a','tag',n+' ↗');t.href=u;t.target='_blank';t.rel='noopener noreferrer'}
+      else{t=el('span','tag',n)}             // url 为空：不可点，只留平台名
+      tags.appendChild(t);
+    });
+
+    box.innerHTML='';
+    if(rows.childNodes.length)box.appendChild(rows);
+    if(tags.childNodes.length)box.appendChild(tags);
+    if(!box.childNodes.length)box.hidden=true;   // 什么都没有就别留一条空分割线
   }).catch(function(){});
 })();
 </script>
