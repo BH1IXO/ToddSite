@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-05 07:01",
- "updated_iso": "2026-12-05T07:01:24.370049+08:00",
+ "updated": "2026-12-06 07:00",
+ "updated_iso": "2026-12-06T07:00:47.088174+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -25,24 +25,17 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "Asymmetric Speculative Decoding: Unlocking In-Context Learning in Draft Models",
-   "date": "2026-11-25",
-   "url": "https://arxiv.org/abs/2611.34010v2",
-   "summary": "Speculative decoding addresses Large Language Model (LLM) inference latency by first drafting and then verifying in parallel…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
    "date": "2026-12-03",
    "url": "https://arxiv.org/abs/2612.06227v1",
    "summary": "Parallel drafters such as DFlash and DSpark generate token blocks efficiently, yet speculative decoding still serializes drafting and verification: the next block cannot be drafted until the current…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "Any-Rate: Half-Bit Multi-Precision LLM Quantization with Coded Bit-Planes",
-   "date": "2026-11-25",
-   "url": "https://arxiv.org/abs/2611.34402v1",
-   "summary": "Nested multi-precision quantization derives multiple precisions from a single checkpoint by reading only the leading bits of each weight, which makes it attractive for on-device deployment under…"
+   "group": "KV cache / 投机解码",
+   "title": "Beyond the Drafting Boundary: Bi-Grained Self-Speculative Decoding via Verifier-Aligned Draft Subnets",
+   "date": "2026-12-03",
+   "url": "https://arxiv.org/abs/2612.05672v1",
+   "summary": "With the widespread deployment of large language models (LLMs) in long-sequence generation, the core optimization objective is shifting from solely improving model quality to balancing generation…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -71,6 +64,13 @@
    "date": "2026-12-03",
    "url": "https://arxiv.org/abs/2612.04985v1",
    "summary": "Large language models (LLMs) exhibit increasingly complex reasoning and agentic capabilities, broadening their applicability to diverse real-world tasks…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Joint KV-Cache and Recurrent-State Quantization in Hybrid Linear-Attention LLMs",
+   "date": "2026-11-28",
+   "url": "https://arxiv.org/abs/2611.38968v1",
+   "summary": "Hybrid language models that interleave linear-attention layers with softmax attention keep two inference memories: a KV cache that grows with the context and a fixed-size recurrent state…"
   },
   {
    "group": "长上下文加速",
