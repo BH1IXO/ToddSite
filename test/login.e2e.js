@@ -22,7 +22,28 @@ const freePort = () => new Promise(ok => { const s = net.createServer().listen(0
   let out = ''; srv.stdout.on('data', d => out += d); srv.stderr.on('data', d => out += d);
   const B = 'http://127.0.0.1:' + PORT;
   try {
-    for (let i = 0; i < 50 && !out.includes('localhost:' + PORT); i++) await sleep(100);
+    // 等端口真的能连上：CI 慢机器上 server 启动可能超过 5 秒，所以给 30 秒上限。
+    // 日志只是辅助信号，真正的判据是 TCP 能连上（比 grep stdout 稳，不受输出缓冲影响）。
+    const portOpen = p => new Promise(ok => {
+      const s = net.connect({ host: '127.0.0.1', port: p });
+      const done = v => { try { s.destroy(); } catch (e) {} ok(v); };
+      s.once('connect', () => done(true));
+      s.once('error', () => done(false));
+      s.setTimeout(1000, () => done(false));
+    });
+    let up = false;
+    for (let i = 0; i < 300 && !up; i++) {          // 300 × 100ms = 30 秒
+      if (srv.exitCode !== null) break;             // 服务已退出，没必要再等
+      up = await portOpen(PORT);
+      if (!up) await sleep(100);
+    }
+    if (!up) {
+      // 起不来就把服务的完整输出打出来，否则 CI 上只能看到一句 fetch failed，根本没法查
+      srv.kill();
+      console.error('❌ server 未能在 30 秒内监听 ' + PORT + (srv.exitCode !== null ? '（进程已退出，code=' + srv.exitCode + '）' : ''));
+      console.error('--- server 输出开始 ---\n' + (out || '(无任何输出)') + '\n--- server 输出结束 ---');
+      throw new Error('server 启动失败');
+    }
     const req = async (method, p, { body, ip, token, ua } = {}) => {
       const h = { 'Content-Type': 'application/json', 'User-Agent': ua || 'e2e-agent/1.0' };
       if (ip) h['X-Forwarded-For'] = ip;
@@ -65,5 +86,9 @@ const freePort = () => new Promise(ok => { const s = net.createServer().listen(0
     assert(lines.some(l => l.result === 'success' && l.ip === '203.0.113.8' && l.ua === 'Mozilla/5.0 e2e'));
     assert(!raw.includes(PW) && !raw.includes(ok.json.token) && !raw.includes('wrong3'), '日志里不能出现密码或 token');
     console.log('LOGIN E2E PASSED (' + lines.length + ' log lines)');
-  } finally { srv.kill(); }
+  } catch (e) {
+    // 失败时把服务端输出一起打出来，方便在 CI 上定位
+    console.error('--- server 输出（失败时抓取）---\n' + (out || '(无输出)') + '\n--- 结束 ---');
+    throw e;
+  } finally { try { srv.kill(); } catch (e2) {} }
 })().catch(e => { console.error(e); process.exit(1); });
