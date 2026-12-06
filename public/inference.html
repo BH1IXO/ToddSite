@@ -119,6 +119,21 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
 // 正文已由服务端直出：有内容时 JS 不再重画，只负责论文分组筛选；没有（直出失败）才整页由前端渲染
 const SSR = document.getElementById('papers').children.length > 0;
 
+// 日期提取：date 字段优先，否则从文本里找「2026-12-03」或「2026年12月3日」
+function dateKey(x) {
+  const raw = String((x && (x.date || x.src_name || x.detail || '')) || '');
+  let m = /(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (!m) m = /(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(raw);
+  return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : 0;
+}
+// 最新在前；无日期的排最后；同日保持原始相对顺序（稳定排序）
+function latestFirst(list) {
+  const arr = Array.isArray(list) ? list.slice() : [];
+  return arr.map((x, i) => ({ x, i, k: dateKey(x) }))
+            .sort((a, b) => b.k - a.k || a.i - b.i)
+            .map(o => o.x);
+}
+
 function renderPapers(g) {
   const list = g === 'all' ? ALL : ALL.filter(p => p.group === g);
   const box = document.getElementById('papers');
@@ -142,7 +157,7 @@ function bindFilter() {
 }
 
 fetch('/daily/inference.json').then(r => r.json()).then(d => {
-  ALL = d.papers || [];
+  ALL = latestFirst(d.papers); // 最新在前（分组筛选不影响，分组按钮顺序按下文原始数据生成）
   bindFilter();
   if (SSR) return; // 已直出：只接上论文分组筛选，不重画
   document.getElementById('stamp').textContent = '更新于 ' + d.updated;
@@ -158,13 +173,14 @@ fetch('/daily/inference.json').then(r => r.json()).then(d => {
       </div>`).join('') || '<div class="rel"><span>暂无数据</span><span></span></div>'}
     </div>`).join('');
 
-  const groups = [...new Set(ALL.map(p => p.group))];
+  // 分组按钮按原始数据的首次出现顺序，不随日期排序跳动
+  const groups = [...new Set((d.papers || []).map(p => p.group))];
   document.getElementById('filter').innerHTML =
     `<button class="on" data-g="all">全部 ${ALL.length}</button>` +
     groups.map(g => `<button data-g="${g}">${g}</button>`).join('');
   renderPapers('all');
 
-  document.getElementById('news').innerHTML = (d.news || []).map(n => `
+  document.getElementById('news').innerHTML = latestFirst(d.news || []).map(n => `
     <li><div class="meta"><span class="grp">${esc(n.source || '资讯')}</span><span class="dt">${esc(n.date || '')}</span></div>
     <a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a>
     ${n.snippet ? `<div class="snip">${esc(n.snippet)}</div>` : ''}</li>`).join('');

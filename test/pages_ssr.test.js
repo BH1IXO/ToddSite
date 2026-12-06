@@ -15,9 +15,28 @@ assert.strictEqual(DAILY.newsDate({ date: '2026/11/07' }), 20261107, '应能解�
 assert.strictEqual(DAILY.newsDate({ date: '2026年11月5日' }), 20261105, '应能解析 2026年11月5日');
 assert.strictEqual(DAILY.newsDate({ date: '2026-11-20', snippet: '2019年1月1日 · 旧' }), 20261120, 'n.date 优先于 snippet');
 assert.strictEqual(DAILY.newsDate({ snippet: '2026年11月6日 · 正文' }), 20261106, '没有 n.date 时回退 snippet');
-assert.strictEqual(DAILY.newsDate({ snippet: '5 天之前 · 11月23日消息' }), null, '只有月日没有年份不算日期');
+// 相对时间按渲染当天折算成 YYYYMMDD
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const fiveAgo = new Date(today); fiveAgo.setDate(fiveAgo.getDate() - 5);
+assert.strictEqual(DAILY.newsDate({ snippet: '5 天之前 · 11月23日消息' }), dayKey(fiveAgo), '5 天之前要按当天折算');
+assert.strictEqual(DAILY.newsDate({ snippet: '3 小时前 · 刚发' }), dayKey(today), '3 小时前算今天');
+assert.strictEqual(DAILY.newsDate({ snippet: '刚刚 · 快讯' }), dayKey(today), '刚刚算今天');
 assert.strictEqual(DAILY.newsDate({}), null, '没有任何日期返回 null');
 assert.strictEqual(DAILY.newsDate({ date: '2026-13-40' }), null, '非法月日返回 null');
+
+// 最新在前：日期倒序、无日期排最后、同日保持原顺序
+const ORDER_IN = [
+  { id: 'a', date: '2026-11-29' },
+  { id: 'b', date: '2026-11-29' },
+  { id: 'c', date: '2026-11-27' },
+  { id: 'd', date: '2026-12-03' },
+  { id: 'e' },
+  { id: 'f', date: '2026-12-03' },
+];
+assert.deepStrictEqual(DAILY.latestFirst(ORDER_IN).map(x => x.id), ['d', 'f', 'a', 'b', 'c', 'e'], '最新在前且稳定');
+assert.deepStrictEqual(ORDER_IN.map(x => x.id), ['a', 'b', 'c', 'd', 'e', 'f'], '不能改动原数组');
+assert.deepStrictEqual(DAILY.latestFirst(null), [], '非数组返回空列表');
 
 const CUT_FIXED = 20260607;
 assert.strictEqual(DAILY.newsKeep({ date: '2026-06-07' }, CUT_FIXED), true, '切点当天保留');

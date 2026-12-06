@@ -113,9 +113,24 @@ function methodCard(m) {
   </div>`;
 }
 
+// 日期提取：显式 date 字段优先；否则从 src_name / detail / result 文本里找「2026-11-24」或「2026年11月24日」
+function dateKey(x) {
+  const raw = String((x && (x.date || x.src_name || x.detail || '')) || '');
+  let m = /(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (!m) m = /(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(raw);
+  return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : 0;
+}
+// 最新在前；无日期的排最后；同日保持原始相对顺序（稳定排序）
+function latestFirst(list) {
+  const arr = Array.isArray(list) ? list.slice() : [];
+  return arr.map((x, i) => ({ x, i, k: dateKey(x) }))
+            .sort((a, b) => b.k - a.k || a.i - b.i)
+            .map(o => o.x);
+}
+
 function fill(id, list, fn) {
   const box = document.getElementById(id);
-  const arr = Array.isArray(list) ? list : [];
+  const arr = latestFirst(list); // 最新在前
   box.innerHTML = arr.length ? arr.map(fn).join('') : '<p class="empty">暂无内容</p>';
   document.getElementById('n-' + id).textContent = arr.length ? '· ' + arr.length + ' 条' : '';
 }

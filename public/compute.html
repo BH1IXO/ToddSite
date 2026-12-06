@@ -209,6 +209,28 @@
     if (/\d+\s*天\s*之?前/.test(s)) return true;
     return true;
   };
+  // news 没有 date 字段：先认 snippet 里的「2026年11月6日 / 2026-11-06」，再折算「5 天之前 / 3 小时前 / 刚刚」，都没有返回 0 排最后
+  function newsSortKey(n) {
+    const s = String((n && (n.date || n.snippet || n.title)) || '');
+    let m = /(\d{4})\s*[年-]\s*(\d{1,2})\s*[月-]\s*(\d{1,2})/.exec(s);
+    if (m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+    const now = new Date();
+    const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    let r = /(\d+)\s*天\s*之?前/.exec(s);
+    if (r) { const d = new Date(now); d.setDate(d.getDate() - Number(r[1])); return dayKey(d); }
+    r = /(\d+)\s*小时\s*之?前/.exec(s);
+    if (r) return dayKey(now);           // 小时级都算今天
+    if (/刚刚/.test(s)) return dayKey(now);
+    return 0;
+  }
+  // 最新在前；无日期的排最后；同日保持原始相对顺序（稳定排序）
+  function latestFirst(list, keyFn) {
+    const arr = Array.isArray(list) ? list.slice() : [];
+    const k = keyFn || newsSortKey;
+    return arr.map((x, i) => ({ x, i, k: k(x) }))
+              .sort((a, b) => b.k - a.k || a.i - b.i)
+              .map(o => o.x);
+  }
 
   function paint(d) {
     document.getElementById('stamp').textContent = '更新于 ' + d.updated;
@@ -267,7 +289,8 @@
         </tr>`).join('')}</table>
       </div>` : '');
 
-    document.getElementById('newsList').innerHTML = (d.news || []).filter(newsKeep).map(n => {
+    // 最新在前：SSR 之外的兜底路径，news 按日期（含相对时间）倒序，gpu / models_grouped 顺序不动
+    document.getElementById('newsList').innerHTML = latestFirst((d.news || []).filter(newsKeep)).map(n => {
       const title = n.title || '';
       const url = /^https?:\/\//i.test(String(n.url || '')) ? n.url : 'https://cn.bing.com/search?q=' + encodeURIComponent(title);
       return `<li data-s="${hay(title, n.snippet)}"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>
