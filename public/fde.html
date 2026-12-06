@@ -46,6 +46,8 @@ h2 .n{font-variant-numeric:tabular-nums;color:var(--fg);opacity:.35}
 .lv.b{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
 .foot a{font-family:var(--mono);font-size:12px;color:var(--mute);text-decoration:none;min-width:0;overflow-wrap:anywhere}
 .foot a:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+/* 收录时间 / 原文时间：两个都写出来，muted 小字，不抢主内容 */
+.ftdate{font-family:var(--mono);font-size:11.5px;color:var(--mute);margin-top:6px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 
 /* 方法论：两列线格，标题加粗、正文次色 */
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
@@ -91,7 +93,31 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '原文'; } };
 const level = l => l === 'A' ? `<span class="lv a">官方原文</span>` : (l === 'B' ? `<span class="lv b">转述口径</span>` : '');
-const srcLink = (u, name) => u ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(name || host(u))} ↗</a>` : '';
+// 出处名显示时剥掉尾巴上的日期：src_name 原值（溯源记录）不动，只在这里清洗。
+// 那个日期是采集程序写进去的采集日，和下面「原文 …」那行真实发布时间直接矛盾。
+const DATE_RE = /\d{4}-\d{2}-\d{2}/;
+const cleanSrcName = s => String(s || '')
+  // 括号里带日期：只摘日期。「（引某官网新闻，2025-02-18）」→「（引某官网新闻）」，括号里只剩日期则整组去掉
+  .replace(/\s*[（(]([^（）()]*)[）)]\s*$/, (m, inner) => {
+    if (!DATE_RE.test(inner)) return m;
+    const keep = inner.replace(DATE_RE, '').replace(/[,，、;；·・|｜\-–—\s]+$/, '').trim();
+    return keep ? '（' + keep + '）' : '';
+  })
+  // 分隔点/连字符 + 日期尾巴：· 2026-11-24、・ …、- …
+  // 日期后面允许跟「（转载…）」这类补充说明，说明保留、日期去掉
+  .replace(/\s*[·・|｜\-–—]\s*\d{4}-\d{2}-\d{2}\s*/g, m => (m.trim().length && m.trim()[0] === '·' ? '' : ' '))
+  // 收尾：残留空括号、日期后多出来的空格一并清掉
+  .replace(/\s*[（(]\s*[）)]\s*$/, '')
+  .trim();
+const srcLink = (u, name) => u ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(cleanSrcName(name) || host(u))} ↗</a>` : '';
+// 收录时间 / 原文时间：两个都显式写出来，原文拿不到就写「原文未标注」，绝不留空
+const stampLine = x => {
+  const o = x && typeof x === 'object' ? x : {};
+  const a = o.added ? '收录 ' + esc(o.added) : '收录时间未标注';
+  const p = o.published ? '原文 ' + esc(o.published) : '原文未标注';
+  const t = '收录依据：' + esc(o.added_src || '未标注') + '；原文依据：' + esc(o.published_src || '原文未标注');
+  return `<div class="ftdate" title="${t}">${a} · ${p}</div>`;
+};
 
 function caseCard(c) {
   return `<article class="case">
@@ -101,7 +127,7 @@ function caseCard(c) {
     ${c.detail ? `<div class="dtl">${esc(c.detail)}</div>` : ''}
     ${c.quote ? `<blockquote>「${esc(c.quote)}」${c.who ? `<span class="who">— ${esc(c.who)}</span>` : ''}</blockquote>` : ''}
     ${c.caveat ? `<div class="cav">注：${esc(c.caveat)}</div>` : ''}
-    <div class="foot">${level(c.src_level)}${srcLink(c.src, c.src_name)}</div>
+    <div class="foot">${level(c.src_level)}${srcLink(c.src, c.src_name)}</div>${stampLine(c)}
   </article>`;
 }
 
@@ -109,33 +135,34 @@ function methodCard(m) {
   return `<div class="m">
     <div class="t">${esc(m.t)}</div>
     <div class="x">${esc(m.x)}</div>
-    <div class="foot">${level(m.src_level)}${srcLink(m.src, m.src_name)}</div>
+    <div class="foot">${level(m.src_level)}${srcLink(m.src, m.src_name)}</div>${stampLine(m)}
   </div>`;
 }
 
-// 日期提取：显式 date 字段优先；否则从 src_name / detail / result 文本里找「2026-11-24」或「2026年11月24日」
-function dateKey(x) {
-  const raw = String((x && (x.date || x.src_name || x.detail || '')) || '');
-  let m = /(\d{4})-(\d{2})-(\d{2})/.exec(raw);
-  if (!m) m = /(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(raw);
+// 排序只看 added（收录时间）。不再从 src_name / detail 文本里刮日期：
+// 那是原文发布时间，不是收录时间，混用会把「出处文字里恰好带日期」的条目顶到最前。
+const addedKey = x => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((x && x.added) || ''));
   return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : 0;
-}
-// 最新在前；无日期的排最后；同日保持原始相对顺序（稳定排序）
-function latestFirst(list) {
+};
+// 收录时间倒序；added 相同（或都没有）时保持数组原顺序（稳定）
+function byAdded(list) {
   const arr = Array.isArray(list) ? list.slice() : [];
-  return arr.map((x, i) => ({ x, i, k: dateKey(x) }))
+  return arr.map((x, i) => ({ x, i, k: addedKey(x) }))
             .sort((a, b) => b.k - a.k || a.i - b.i)
             .map(o => o.x);
 }
 
 function fill(id, list, fn) {
   const box = document.getElementById(id);
-  const arr = latestFirst(list); // 最新在前
+  const arr = byAdded(list);
   box.innerHTML = arr.length ? arr.map(fn).join('') : '<p class="empty">暂无内容</p>';
   document.getElementById('n-' + id).textContent = arr.length ? '· ' + arr.length + ' 条' : '';
 }
 
-fetch('/api/fde').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+// 正文已由服务端直出：有卡片就不再取数重画；没有（直出失败）才由前端渲染
+const SSR = document.querySelector('#domestic .case') !== null;
+if (!SSR) fetch('/api/fde').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
   fill('domestic', d.domestic, caseCard);
   fill('overseas', d.overseas, caseCard);
   fill('method', d.method, methodCard);

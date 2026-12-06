@@ -82,8 +82,8 @@
     "id": "anthropic/claude-sonnet-5.5:batch",
     "name": "Anthropic: Claude Sonnet 5.5 (batch)",
     "ctx": 1000000,
-    "in_usd": 1.0,
-    "out_usd": 5.0,
+    "in_usd": 1,
+    "out_usd": 5,
     "in_cny": 7.25,
     "out_cny": 36.25
    },
@@ -91,8 +91,8 @@
     "id": "anthropic/claude-sonnet-5:batch",
     "name": "Anthropic: Claude Sonnet 5 (batch)",
     "ctx": 1000000,
-    "in_usd": 1.0,
-    "out_usd": 5.0,
+    "in_usd": 1,
+    "out_usd": 5,
     "in_cny": 7.25,
     "out_cny": 36.25
    },
@@ -289,9 +289,9 @@
     "name": "MoonshotAI: Kimi K3",
     "ctx": 1048576,
     "in_usd": 0.192,
-    "out_usd": 16.0,
+    "out_usd": 16,
     "in_cny": 1.392,
-    "out_cny": 116.0
+    "out_cny": 116
    },
    {
     "id": "moonshotai/kimi-k3.1-pro",
@@ -325,7 +325,7 @@
     "name": "MoonshotAI: Kimi K2.7 Code",
     "ctx": 262144,
     "in_usd": 0.6,
-    "out_usd": 3.0,
+    "out_usd": 3,
     "in_cny": 4.35,
     "out_cny": 21.75
    },
@@ -334,7 +334,7 @@
     "name": "MoonshotAI: Kimi K2.5",
     "ctx": 262144,
     "in_usd": 0.6,
-    "out_usd": 3.0,
+    "out_usd": 3,
     "in_cny": 4.35,
     "out_cny": 21.75
    }
@@ -652,57 +652,101 @@
   {
    "title": "B300 看这一篇就够了【概述OVERVIEW】B300（全称 NVIDIA Blackwell Ultra）规格与部署梳理",
    "snippet": "2026年11月6日 · B300 全称 NVIDIA Blackwell Ultra，面向推理时代的加速卡，本文梳理其规格、互联与集群部署要点。",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-11-06",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "H200 看这一篇就够了（史上最全版）",
    "snippet": "2026年11月9日 · H200 与 H100、B300 的差异、显存容量与适用场景，一篇讲清。",
-   "query": "H200 显卡 价格 2026"
+   "query": "H200 显卡 价格 2026",
+   "published": "2026-11-09",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "H200可以卖！特朗普称只想向中国出售落后芯片：我国回应",
    "snippet": "5 天之前 · 11月23日消息，英伟达临时首席执行官……",
-   "query": "H200 显卡 价格 2026"
+   "query": "H200 显卡 价格 2026",
+   "published": "2026-11-23",
+   "published_src": "摘要正文自述「11月23日消息」",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "晨涧云 | GPU租用，高效算力，轻松掌握AI",
    "snippet": "2026年11月20日 · 晨涧云是专业的 AI 算力平台，提供按需 GPU 租用与容器化推理环境。",
-   "query": "GPU 算力租赁 价格 行情"
+   "query": "GPU 算力租赁 价格 行情",
+   "published": "2026-11-20",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "An AI Factory for AI Reasoning · NVIDIA DGX B300",
    "snippet": "1 天前 · NVIDIA DGX B300 has been built for AI reasoning workloads……",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-10-15",
+   "published_src": "NVIDIA DGX B300 产品页标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "B300半年涨三倍：一台服务器从400万到1450万，到底发生了什么",
    "snippet": "2026年8月4日 · 作为一个长期在一线经手 B300 的渠道，聊聊这轮涨价背后的供需与政策变化。",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-08-04",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "2026年9月显卡怎么选：H100、H200、B300，价格和路子一次说清",
    "snippet": "2026年9月14日 · 最近好几个朋友来问显卡，H100、H200、B300 怎么选，这里一次讲清。",
-   "query": "H200 显卡 价格 2026"
+   "query": "H200 显卡 价格 2026",
+   "published": "2026-09-14",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "英伟达业务经理被抓！B300走私案最新进展公布",
    "snippet": "2026年7月29日 · 全案至此共计 7 名涉案人员被限制……",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-07-29",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "千万级投入一年回本？英伟达B300的中国生意",
    "snippet": "2026年8月28日 · 谁在买？B300 是目前能流到国内的……",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-08-28",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "英伟达B300全解析：当前最强AI算力芯片，到底强在哪？",
    "snippet": "2026年4月21日 · 咱们最近常听到的 B300，也叫 GB300，本文拆解它的架构与算力。",
-   "query": "B300 GPU 服务器 报价"
+   "query": "B300 GPU 服务器 报价",
+   "published": "2026-04-21",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "title": "英伟达H系列显卡对比：H200、H100、H800、H20差异全解析",
    "snippet": "2026年8月5日 · 本文从算力、显存、NVLink 互联等方面对比 H 系列主流型号。",
-   "query": "H200 显卡 价格 2026"
+   "query": "H200 显卡 价格 2026",
+   "published": "2026-08-05",
+   "published_src": "搜索摘要原文标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   }
  ],
  "sources": [
@@ -884,8 +928,8 @@
     "kind": "Serverless 推理",
     "pitch": "Together 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 2.0,
-     "out_usd": 10.0
+     "in_usd": 2,
+     "out_usd": 10
     },
     "src": "auto",
     "url": "https://www.together.ai/pricing"
@@ -950,7 +994,7 @@
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 3.0,
+     "in_usd": 3,
      "out_usd": 0.3
     },
     "src": "auto",
@@ -961,7 +1005,7 @@
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 2.0,
+     "in_usd": 2,
      "out_usd": 0.2
     },
     "src": "auto",
@@ -972,7 +1016,7 @@
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 2.0,
+     "in_usd": 2,
      "out_usd": 0.25
     },
     "src": "auto",

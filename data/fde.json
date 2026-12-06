@@ -11,7 +11,11 @@
    "src": "https://adp.tencent.com/zh/blog/enterprise-ai-transformation-agent-implementation-path",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
    "src_level": "A",
-   "caveat": "原文认定为「典型案例」但未说明交付起止时间与项目范围；85% 为厂商披露口径，未见迈瑞方独立披露。原文未给出人工支持的响应时长或工单量，故不写。"
+   "caveat": "原文认定为「典型案例」但未说明交付起止时间与项目范围；85% 为厂商披露口径，未见迈瑞方独立披露。原文未给出人工支持的响应时长或工单量，故不写。",
+   "published": "2026-07-17",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "广东广播电视台",
@@ -23,7 +27,11 @@
    "src": "https://adp.tencent.com/zh/blog/enterprise-ai-transformation-agent-implementation-path",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
    "src_level": "A",
-   "caveat": "「效率提升约 40%」「百余条爆款」原文标注为「相关资料显示」而非台方正式披露，口径未公开；「爆款」定义亦未说明。"
+   "caveat": "「效率提升约 40%」「百余条爆款」原文标注为「相关资料显示」而非台方正式披露，口径未公开；「爆款」定义亦未说明。",
+   "published": "2026-07-17",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "某头部乳品企业（原文未具名）",
@@ -35,7 +43,11 @@
    "src": "https://adp.tencent.com/zh/blog/retail-ai-assistant-agent-solution",
    "src_name": "腾讯云 ADP 官方博客 · 2026-12-02",
    "src_level": "A",
-   "caveat": "机构原文只说「某头部乳品企业」，未公开全名；与已收录的「伊利」条目来自不同来源（后者出自《FDE 指南》第 8 章，指标为订单提升 26%），原文未确认是否同一家，故不合并。"
+   "caveat": "机构原文只说「某头部乳品企业」，未公开全名；与已收录的「伊利」条目来自不同来源（后者出自《FDE 指南》第 8 章，指标为订单提升 26%），原文未确认是否同一家，故不合并。",
+   "published": "2026-07-31",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "普联 TP-Link",
@@ -47,7 +59,11 @@
    "src": "https://adp.tencent.com/zh/blog/retail-ai-assistant-agent-solution",
    "src_name": "腾讯云 ADP 官方博客 · 2026-12-02",
    "src_level": "A",
-   "caveat": "原文未说明转人工率 20% 的分母口径（按会话数还是按咨询量）以及上线前的基线值。"
+   "caveat": "原文未说明转人工率 20% 的分母口径（按会话数还是按咨询量）以及上线前的基线值。",
+   "published": "2026-07-31",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "腾讯云 ADP for AOI（工业质检智能体，原文未披露客户名）",
@@ -59,7 +75,11 @@
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-industrial-aoi-agent-solution",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
    "src_level": "A",
-   "caveat": "原文只写「实际样板中」可自然语言下发任务，未披露任何具体客户、产线或效果数字；本条属方案+样板层面，收录是因为其详细描述了现场交付会遇到的操作痛点。"
+   "caveat": "原文只写「实际样板中」可自然语言下发任务，未披露任何具体客户、产线或效果数字；本条属方案+样板层面，收录是因为其详细描述了现场交付会遇到的操作痛点。",
+   "published": "2026-07-17",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "尚美数智",
@@ -72,7 +92,11 @@
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
    "src_level": "A",
    "caveat": "文中未披露智能体上线后的效率或成本变化；华住会「首 Token 5 秒内、常见客需准确率 95% 以上」为厂商实测口径，未纳入结果字段。",
-   "date": "2026-11-24"
+   "date": "2026-11-24",
+   "published": "2026-09-11",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "邯郸市住房公积金管理中心",
@@ -85,7 +109,11 @@
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
    "src_level": "A",
    "caveat": "数字引自邯郸公积金中心 2025 年年报、经腾讯云博客转述；同文另含深圳宝安「小宝」机器人与广西「汇小二」两个案例，后续可分条收录。",
-   "date": "2026-11-24"
+   "date": "2026-11-24",
+   "published": "2026-09-09",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "M 医疗（医疗器械，文中代号）",
@@ -98,7 +126,11 @@
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-06",
    "src_level": "A",
    "caveat": "客户以代号「M 医疗」披露，机构全名未公开；数据来自腾讯云 ADP 官方博客户实践自述。",
-   "date": "2026-11-06"
+   "date": "2026-11-06",
+   "published": "2026-08-10",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "东北证券",
@@ -110,7 +142,11 @@
    "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
    "src_name": "腾讯云 ADP 官方博客 · 2026",
    "src_level": "A",
-   "caveat": "原文注明：准确率数据来自客户现场分享，基于特定项目环境，不构成普遍效果承诺。"
+   "caveat": "原文注明：准确率数据来自客户现场分享，基于特定项目环境，不构成普遍效果承诺。",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "毕马威中国",
@@ -122,7 +158,11 @@
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-02",
    "src_level": "A",
-   "caveat": "研报耗时拆分为腾讯云披露口径；原文未给出压缩后的最终耗时，此处不引用未经披露的数字。"
+   "caveat": "研报耗时拆分为腾讯云披露口径；原文未给出压缩后的最终耗时，此处不引用未经披露的数字。",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "上海瑞金医院 × 华为",
@@ -134,7 +174,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章（引华为企业业务官网新闻，2025-02-18）",
    "src_level": "B",
-   "caveat": "华为官方新闻页当前抓取受限，数字为该书转引口径。"
+   "caveat": "华为官方新闻页当前抓取受限，数字为该书转引口径。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "华润信托",
@@ -146,7 +190,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
    "src_level": "B",
-   "caveat": "厂商披露口径，未见客户方独立披露。"
+   "caveat": "厂商披露口径，未见客户方独立披露。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "伊利",
@@ -158,7 +206,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
    "src_level": "B",
-   "caveat": "厂商披露口径。"
+   "caveat": "厂商披露口径。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "云南白药",
@@ -170,7 +222,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章（腾讯云披露口径）",
    "src_level": "B",
-   "caveat": "厂商披露口径。"
+   "caveat": "厂商披露口径。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "火山引擎",
@@ -182,7 +238,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章（引谭待公开采访）",
    "src_level": "B",
-   "caveat": "引公开采访，原采访链接需补。"
+   "caveat": "引公开采访，原采访链接需补。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "腾讯云 ADP",
@@ -194,7 +254,11 @@
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-02",
    "src_level": "A",
-   "caveat": ""
+   "caveat": "",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "腾讯云 ADP",
@@ -206,7 +270,11 @@
    "src": "https://adp.tencent.com/zh/blog/adp-fde-certification-guide",
    "src_name": "腾讯云 ADP 官方博客 · 2026-09-17",
    "src_level": "A",
-   "caveat": ""
+   "caveat": "",
+   "published": "2026-09-17",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "工业和信息化部工业文化发展中心",
@@ -218,7 +286,11 @@
    "src": "https://www.icdc-pc.org.cn/ueditor/php/upload/file/20261125/1795614289385636.pdf",
    "src_name": "《FDE 前沿部署工程师》培训文件（PDF 原文）",
    "src_level": "A",
-   "caveat": "薪资区间该文件自述为「网上信息显示」，属二手转述，本专区不采用。"
+   "caveat": "薪资区间该文件自述为「网上信息显示」，属二手转述，本专区不采用。",
+   "published": "2026-11-25",
+   "published_src": "PDF 文件名日期段",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "鸿福堂（香港）× UXSoft × 腾讯云",
@@ -231,7 +303,11 @@
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24（转载香港01，撰文 謝顯文）",
    "src_level": "B",
    "caveat": "原文为 ADP 博客转载香港01 报道，属二手转述；文中「预测天气、假期对销售影响」等为管理层期望方向，未落地，不引用。",
-   "date": "2026-11-24"
+   "date": "2026-11-24",
+   "published": "2026-07-28",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   }
  ],
  "overseas": [
@@ -245,7 +321,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 1/8 章",
    "src_level": "B",
-   "caveat": "订单金额为「据报道」口径，Palantir 官方博客抓取受限。"
+   "caveat": "订单金额为「据报道」口径，Palantir 官方博客抓取受限。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "美国空军 × Palantir",
@@ -257,7 +337,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 8 章",
    "src_level": "B",
-   "caveat": "需补美军方或 Palantir 官方一手源。"
+   "caveat": "需补美军方或 Palantir 官方一手源。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "John Deere × OpenAI",
@@ -269,7 +353,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 4 章（引 OpenAI 官方访谈，2025-05）",
    "src_level": "B",
-   "caveat": "该书标注「待核」，OpenAI 原页当前 404。"
+   "caveat": "该书标注「待核」，OpenAI 原页当前 404。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "MIT NANDA",
@@ -281,7 +369,11 @@
    "src": "https://www.media.mit.edu/groups/nanda/overview/",
    "src_name": "MIT NANDA 项目主页",
    "src_level": "B",
-   "caveat": "95% 这个口径存在争议：采样窗口六个月、价值口径仅三项、样本偏向大企业。引用时应带上限定。"
+   "caveat": "95% 这个口径存在争议：采样窗口六个月、价值口径仅三项、样本偏向大企业。引用时应带上限定。",
+   "published": "2026-07-20",
+   "published_src": "MIT Media Lab 页面图片目录日期",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "Palantir",
@@ -293,7 +385,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 2 章",
    "src_level": "B",
-   "caveat": "转化金额需补一手源。"
+   "caveat": "转化金额需补一手源。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "美国海军",
@@ -305,7 +401,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 4 章",
    "src_level": "B",
-   "caveat": "需补美国海军或 Palantir 官方源。"
+   "caveat": "需补美国海军或 Palantir 官方源。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "Wendy's",
@@ -317,7 +417,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 4 章",
    "src_level": "B",
-   "caveat": "需补一手源。"
+   "caveat": "需补一手源。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "西班牙对外银行（BBVA）",
@@ -329,7 +433,11 @@
    "src": "https://openai.com/index/bbva/",
    "src_name": "OpenAI 官方案例页 · 2026-06-11",
    "src_level": "A",
-   "caveat": ""
+   "caveat": "",
+   "published": "2026-12-04",
+   "published_src": "OpenAI 官网页面 time 标签",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "org": "《金融时报》引 Indeed 数据",
@@ -341,7 +449,11 @@
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
    "src_name": "《FDE 指南》第 1 章（引《金融时报》2025-11 报道）",
    "src_level": "B",
-   "caveat": "FT 原站抓取受限，转引口径。"
+   "caveat": "FT 原站抓取受限，转引口径。",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   }
  ],
  "method": [
@@ -350,62 +462,102 @@
    "x": "鸿福堂的转型顺序不是先上 Agent，而是先把零售、营销、会员、库存四套各自独立的系统迁移整合成一个综合管理中心，库存从滞后一天变成实时，然后 AI 代理才开始做业务分析和会员分析。原文的判断很直白：若数据仍散落在多个系统，Agent 很容易停留在「问答助手」层面，难以承担库存管理、会员分析和促销自动化等真实运营任务。对 FDE 来说，这就是交付顺序——先修数据链路，再交付智能体。",
    "src": "https://adp.tencent.com/zh/blog/smart-retail-ai-agent-adp-solution",
    "src_name": "腾讯云 ADP 官方博客 · 2026-11-24",
-   "src_level": "B"
+   "src_level": "B",
+   "published": "2026-07-28",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "FDE 的价值在「最后一公里」，不在模型参数量",
    "x": "2006 年前后 Palantir 给军方和情报机构交付系统时，把核心软件工程师直接派往一线，甚至随军进驻阿富汗、伊拉克前线的数据指挥节点。创始人 Alex Karp 用「法国餐厅」作比：顶级餐厅的服务生不是端盘子的话务员，本身深刻理解后厨的火候与调味，站在离食客最近的地方把反馈反哺后厨。这类人被称为 FDE。近二十年后这个工种在硅谷和国内技术圈复兴——从 OpenAI、Anthropic 到国内一线团队都在招，薪资一度反超纯实验室的算法研发。企业 AI 阶段重新被看见的原因很直接：会议室里的演示都很顺滑，一进企业内网、接入真实业务，文档版本、设备批次、权限边界、私有接口、审批规则这些「最后一公里」的问题，靠单一模型能力消化不掉。",
    "src": "https://adp.tencent.com/zh/blog/why-fde-matters-for-enterprise-ai",
    "src_name": "腾讯云 ADP 官方博客 · 2026-12-02",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-09-14",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "先问怎么干，不问想要什么",
    "x": "东北证券的做法是反着来：不让业务直接提需求，而是问「平时怎么干、人是怎么完成这件事的、难点在哪」，尤其盯 Bad Case。这是 FDE 区别于售前的第一个动作——售前收集需求，FDE 观察工作。",
    "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "把能力拆成原子，再嵌进现有系统",
    "x": "企业内部的业务系统非常多元，已有流程接口很难按固定规则改造，一刀切的成本高。腾讯云 ADP 的思路是把智能体能力拆散打碎成原子能力，进入企业系统时像积木一样嵌进去。",
    "src": "https://adp.tencent.com/zh/blog/tencent-adp-atomic-capabilities-northeast-securities",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "70% 复制，30% 定制",
    "x": "25 个行业场景包，覆盖零售、制造、教育、金融、医疗 5 个行业。每个场景包的目标是变成标准服务甚至产品，起步阶段希望做到 70% 复制、30% 定制，交付团队不必每个项目从零摸索。这个配比就是对「可重复性」的公开押注。",
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "FDE 不只是工程师",
    "x": "毕马威柳晓光的判断：FDE 的第一类人是行业和业务专家，要懂客户所处的细分赛道，能用业务的语言、可衡量的价值的语言，通过培训和工作坊把 AI 需求和场景落下来。技术之外，这是另一半。",
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "前中后三段，而不是一次性交付",
    "x": "毕马威与腾讯云的 FDE 合作分三段：前期挖掘客户内部的高价值 AI 场景，中期通过扎实的 FDE 把场景落地，后期在上线之后持续推广和运营。真正做到从建好到用好。",
    "src": "https://adp.tencent.com/zh/blog/tencent-cloud-adp-fde-methodology-kpmg-partnership",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-02",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "只依据知识库回答，答不上来就不答",
    "x": "腾讯云 ADP 的客服实践里，应用被明确要求：只依据知识库回答，答案末尾附来源，不编造功能与价格；资料里没有答案时回复固定话术，不要硬答；复杂问题提示联系人工客服。这三条就是最基本的兜底设计。",
    "src": "https://adp.tencent.com/zh/blog/adp-software-services-practical-cases",
-   "src_level": "A"
+   "src_level": "A",
+   "published": "2026-11-11",
+   "published_src": "腾讯云 ADP 博客页内标注",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "先和专家评审真实案例，再迭代模型",
    "x": "OpenAI 与约翰迪尔的合作顺序是先评价、后优化：先和农艺专家一起评审数百个真实作业案例，建起定制评估体系，然后才开始迭代模型。顺序反过来，你永远不知道改动是变好还是变坏。",
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
-   "src_level": "B"
+   "src_level": "B",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   },
   {
    "t": "让决策者亲手操作系统",
    "x": "Palantir 训练营的时间设计：1–5 天做出一个能部署的原型，第 4–5 天让高管亲手操作系统、当场拍板。不是听他汇报，是让他上手。这一招解决的是「客户不知道自己在要什么」的根本问题。",
    "src": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
-   "src_level": "B"
+   "src_level": "B",
+   "published": "2026-07-30",
+   "published_src": "GitHub 仓库 created_at",
+   "added": "2026-12-06",
+   "added_src": "本次统一建档"
   }
  ]
 }
