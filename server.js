@@ -11,6 +11,11 @@ const STATS = require('./lib/stats').create({
 });
 // 自进化只读层：判据、变更记录、文章打分。见 lib/evolution.js 顶部的边界说明。
 const EVO = require('./lib/evolution');
+// 分身持续运行：定时器转事件、收件箱逐步处理、结果先进发件箱。只写 data/agent，不碰站点内容。
+const AGENT = require('./lib/agent-runner');
+const AGENT_INBOX = require('./lib/agent-inbox');
+const AGENT_TIMER = require('./lib/agent-timer');
+const AGENT_OUTBOX = require('./lib/agent-outbox');
 const GEOIP = require('./lib/geoip').create({});
 const COURSE = require('./lib/course');
 const PORT = process.env.PORT || 3000;
@@ -18,6 +23,8 @@ const PASS = process.env.ADMIN_PASSWORD; // 后台密码只从环境变量读，
 if (!PASS) { console.error('请先设置环境变量 ADMIN_PASSWORD'); process.exit(1); }
 if (PASS.length < 12) console.warn('[auth] 警告：ADMIN_PASSWORD 少于 12 位，建议换成更长的随机密码');
 const ROOT = __dirname, PUB = path.join(ROOT, 'public');
+// 分身的运行数据默认落在 data/agent；测试可以用 AGENT_ROOT 指到临时目录，避免污染仓库
+const AGENT_ROOT = process.env.AGENT_ROOT || ROOT;
 const DATA = path.join(ROOT, 'data', 'site.json');
 const USERS = MEM.ensureDir(path.join(ROOT, 'data', 'users'));
 const envNum = (k, d) => { const n = Number(process.env[k]); return Number.isFinite(n) && n > 0 ? n : d; };
@@ -341,6 +348,38 @@ async function api(req, res, url) {
   if (url === '/api/judgment') {
     if (req.method !== 'GET') return send(res, 405, { error: '只读接口，不接受 GET 以外的方法' }, 'application/json; charset=utf-8', { Allow: 'GET', 'Cache-Control': 'no-store' });
     return send(res, 200, { ok: true, judgment: EVO.loadJudgment(ROOT) }, 'application/json; charset=utf-8', { 'Cache-Control': 'no-store' });
+  }
+  // ---- 分身持续运行：发件箱 / 手动 tick / 状态。全部要求后台令牌 ----
+  // 这一版只读站点数据、只写 data/agent，不提供任何改文章、课程或首页的入口。
+  if (url === '/api/admin/agent/outbox' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    return send(res, 200, {
+      ok: true,
+      outbox: AGENT_OUTBOX.listOutbox(AGENT_ROOT, { limit: 100 }),
+      sent: AGENT_OUTBOX.listSent(AGENT_ROOT, { limit: 20 }),
+    });
+  }
+  // 手动跑一轮：先投一条当天的简报事件，再由处理器判断今天是否已经跑过。
+  // 这样验收时不用等 07:00，第二次手动 tick 也会走到「今天已生成」的跳过分支。
+  if (url === '/api/admin/agent/tick' && req.method === 'POST') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    AGENT_INBOX.pushEvent(AGENT_ROOT, {
+      type: 'daily_brief',
+      payload: { source: 'manual' },
+      dedupeKey: 'daily_brief:manual:' + Date.now() + ':' + crypto.randomBytes(3).toString('hex'),
+    });
+    const summary = await AGENT.tick(AGENT_ROOT, { now: Date.now() });
+    return send(res, 200, Object.assign({}, summary, { requestOk: true }));
+  }
+  if (url === '/api/admin/agent/status' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    return send(res, 200, {
+      ok: true,
+      timers: AGENT_TIMER.listTimers(AGENT_ROOT),
+      pendingEvents: AGENT_INBOX.listPending(AGENT_ROOT).length,
+      outboxCount: AGENT_OUTBOX.listOutbox(AGENT_ROOT, { limit: 1000 }).length,
+      lastRuns: AGENT_INBOX.listRuns(AGENT_ROOT, 10),
+    });
   }
   // 明细逐条接口：页面访问明细 / 访客 IP 明细。分页，流式读 jsonl。
   // days 最多 3650（约 10 年）；pageSize 默认 50、上限 200。
@@ -768,7 +807,7 @@ async function api(req, res, url) {
   const listPosts = () => { // 读取全部文章（含草稿），列表和标签计数共用
     fs.mkdirSync(POSTS, { recursive: true });
     return fs.readdirSync(POSTS).filter(f => f.endsWith('.json')).map(f => {
-      try { const p = readPost(f.slice(0, -5)); return { id: p.id, title: p.title, date: p.date, summary: p.summary, tag: tagOf(p), createdAt: p.createdAt || '', published: p.published !== false }; } catch (e) { return null; }
+      try { const p = readPost(f.slice(0, -5)); return { id: p.id, title: p.title, date: p.date, summary: p.summary, shortTitle: p.shortTitle || '', tag: tagOf(p), createdAt: p.createdAt || '', published: p.published !== false }; } catch (e) { return null; }
     }).filter(Boolean);
   };
   if (url === '/api/posts' && req.method === 'GET') {
@@ -803,7 +842,9 @@ async function api(req, res, url) {
       if (o.tag != null && !TAGS.includes(o.tag)) return send(res, 400, { error: '标签只能是 original、paper、news' }); // 传了非法值不静默降级
       const post = { id, title: String(o.title).trim(), date: String(o.date || '').trim(), tag: o.tag != null ? o.tag : tagOf(prev), summary: String(o.summary || '').trim(), body: String(o.body || '') }; // tag 缺失则沿用原文件，新建默认 original
       const isNew = !fs.existsSync(file), str = v => (typeof v === 'string' ? v.trim() : ''), okTime = v => typeof v === 'string' && v && !isNaN(Date.parse(v)); // 非字符串的 link/source 当没传
+      const shortTitle = Array.from(str(o.shortTitle)).slice(0, 8).join(''); // shortTitle：分享卡片主词（2~4 汉字），可选；传空字符串表示清除，超长截到 8 字
       const link = str(o.link) || str(prev.link), source = str(o.source) || str(prev.source); // 请求体优先，其次原文件
+      if (shortTitle) post.shortTitle = shortTitle;
       if (link) post.link = link;
       if (source) post.source = source;
       post.published = o.published !== false;
@@ -919,6 +960,15 @@ http.createServer(async (req, res) => {
     send(res, 500, { error: '服务器出错' });
   }
 }).listen(PORT, () => console.log('http://localhost:' + PORT));
+
+// 分身后台轮询：每 60 秒醒一次。首次启动会自动补 daily_brief 的 07:00 周期定时器；
+// 内部 setInterval 已 unref，不会拖住进程退出。
+try {
+  AGENT.start(AGENT_ROOT, { intervalMs: 60000 });
+  console.log('[agent] 已启动，数据目录：' + path.join(AGENT_ROOT, 'data', 'agent'));
+} catch (e) {
+  console.warn('[agent] 启动失败：' + e.message);
+}
 
 // 知识库空的时候，用网站已公开的内容自动灌一次种子；已有内容就跳过，不覆盖命令行写入的东西
 setImmediate(() => {
