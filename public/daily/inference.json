@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-06 07:00",
- "updated_iso": "2026-12-06T07:00:47.088174+08:00",
+ "updated": "2026-12-07 07:01",
+ "updated_iso": "2026-12-07T07:01:47.856855+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -74,24 +74,10 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Linear Attention Has Superlinear Capacity",
-   "date": "2026-12-02",
-   "url": "https://arxiv.org/abs/2612.03155v1",
-   "summary": "An attention head can be viewed as an associative memory in which queries retrieve stored key-value associations…"
-  },
-  {
-   "group": "长上下文加速",
    "title": "PickPack: Scaling Context Extension To Millions Of Tokens With Sparse Attention",
    "date": "2026-12-01",
    "url": "https://arxiv.org/abs/2612.01902v1",
    "summary": "Due to a growing range of applications, long-context processing and long-form generation with AI are becoming increasingly common, particularly with the transition to agentic workloads…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "VP-OBS: Visual Token Pruning with Multi-Objective Optimal Brain Surgeon",
-   "date": "2026-12-02",
-   "url": "https://arxiv.org/abs/2612.03959v1",
-   "summary": "Visual token pruning reduces the prefill computation and KV-cache cost of multimodal language models, but selecting a compact subset alone does not account for changes in visual coverage and…"
   },
   {
    "group": "长上下文加速",
@@ -101,11 +87,18 @@
    "summary": "Long-context generation must integrate distant evidence while controlling the cost of repeated token prediction…"
   },
   {
-   "group": "服务框架 / 调度",
-   "title": "Mind the Gap: Minimizing Bubbles in Pipeline-Parallel LLM Serving",
-   "date": "2026-11-26",
-   "url": "https://arxiv.org/abs/2611.36722v1",
-   "summary": "Whether accelerators are connected by PCIe or NVLink, serving a model that outgrows a tightly coupled accelerator group requires pipeline parallelism (PP), yet pipeline bubbles keep PP from turning…"
+   "group": "长上下文加速",
+   "title": "SparseGUI: Accelerating Long-Horizon GUI Agents with Learned Sparse Attention",
+   "date": "2026-12-01",
+   "url": "https://arxiv.org/abs/2612.02762v1",
+   "summary": "Graphical user interface (GUI) agents often need precise visual details from screenshots observed many steps earlier…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Far, Not Just Long: What Limits Long-Context Speculative Decoding",
+   "date": "2026-12-02",
+   "url": "https://arxiv.org/abs/2612.03576v1",
+   "summary": "Speculative decoding speeds up large language models: a small drafter proposes several tokens, and the target model verifies them in one step…"
   },
   {
    "group": "服务框架 / 调度",
@@ -134,6 +127,13 @@
    "date": "2026-11-28",
    "url": "https://arxiv.org/abs/2611.38629v2",
    "summary": "LLM-powered agents execute tasks through interdependent LLM calls interleaved with tool executions, making end-to-end Job Completion Time (JCT) a central serving objective…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "AdaptShift: Reducing GPU Energy in LLM Serving under Changing Loads and Variable Clock Transition Delays",
+   "date": "2026-11-30",
+   "url": "https://arxiv.org/abs/2611.41045v1",
+   "summary": "Growing demand for LLM inference increases GPU energy consumption and serving costs. The most energy-efficient GPU frequency varies with the serving load, and a frequency change can take effect after…"
   }
  ],
  "frameworks": [
