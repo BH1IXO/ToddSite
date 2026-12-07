@@ -65,12 +65,16 @@ const c = PAGES.render(ROOT, '/compute');
 assert.ok(c && c.status === 200 && c.html, '/compute 必须直出');
 
 // Token 工厂按平台分组成面板，模型卡片总数与源数据一致
-assert.strictEqual(cGroups.size, 9, 'Token 工厂应分成 9 个平台面板');
-assert.strictEqual(count(c.html, "<details class='plat"), cGroups.size, '平台面板数量必须与分组数一致');
+// 平台数来自每日采集（public/daily/compute.json），会增减，所以不写死具体数字：
+// 只断言「渲染出的面板数 == 数据里的分组数」，再加一条下限防止采集空了也算通过。
+const cPlatPanels = count(c.html, "<details class='plat");
+assert.strictEqual(cPlatPanels, cGroups.size, '平台面板数量（' + cPlatPanels + '）必须与数据分组数（' + cGroups.size + '）一致');
+assert.ok(cGroups.size >= 5, '平台面板数量异常偏少（' + cGroups.size + '），请检查 compute.json 采集是否正常');
 assert.strictEqual(count(c.html, "class='vendor f-card'"), cPlats.length, 'Token 工厂模型卡片总数必须与源数据一致');
 
 // 厂商卡改成 details，默认全部收起（展开态才带 open）
 assert.strictEqual(count(c.html, "<details class='vendor vcard"), cModels, '模型 API 厂商面板必须全部在 HTML 里');
+assert.ok(cModels >= 5, '模型 API 厂商数量异常偏少（' + cModels + '），请检查 compute.json 采集是否正常');
 assert.ok(!/<details[^>]*\sopen>/.test(c.html), '折叠面板默认全部收起');
 
 // 顶部 tab 栏：四个 role=tab、四个 role=tabpanel，默认只显示第一个
@@ -149,6 +153,7 @@ const iPapers = (iData.papers || []).length;
 const i = PAGES.render(ROOT, '/inference');
 assert.ok(i && i.status === 200 && i.html, '/inference 必须直出');
 assert.strictEqual(count(i.html, "class='pt'"), iPapers, '/inference 的论文卡片必须全部在 HTML 里');
+assert.ok(iPapers >= 5, '论文篇数异常偏少（' + iPapers + '），请检查 inference.json 采集是否正常');
 
 const ih = PAGES.render(ROOT, '/inference.html');
 assert.ok(ih && ih.html, '/inference.html 必须直出，不能回退成静态空壳');
