@@ -306,6 +306,12 @@ async function api(req, res, url) {
     });
     return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
   }
+  // 公开的浏览量查询：只返回一个数字，不含任何访客信息
+  if (url === '/api/pv' && req.method === 'GET') {
+    const p = new URL(req.url, 'http://x').searchParams.get('p') || '';
+    const n = STATS.countPath(p);
+    return send(res, 200, { p, n }, null, { 'Cache-Control': 'public, max-age=30' });
+  }
   if (url === '/api/admin/stats' && req.method === 'GET') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, STATS.summary(new URL(req.url, 'http://x').searchParams.get('days')));
