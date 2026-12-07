@@ -1,4 +1,4 @@
-// 页面浏览量显示：右下角浮动小标签 + 文章页标题下方。
+// 页面浏览量显示：仅文章页标题下方（右下角浮动标签已移除）。
 // 只调公开接口 /api/pv 拿一个数字，不涉及任何访客信息。
 (function () {
   try {
@@ -25,26 +25,7 @@
     function paint(n) {
       if (!n || n <= 0) return; // 0 次就不显示，避免新页面挂个「👁 0」很难看
 
-      // ---- 1) 右下角浮动标签 ----
-      // 注意：bottom 必须避开主题切换按钮（.theme-fab 在 right:16px / bottom:16px），
-      // 否则会被压在下面看不见。抬到 76px，正好在主题按钮上方错开。
-      var tag = document.createElement('div');
-      tag.id = 'pv-tag';
-      tag.innerHTML = EYE + '<span>' + fmt(n) + '</span>';
-      tag.title = '本页累计浏览量';
-      tag.style.cssText = [
-        'position:fixed', 'right:16px', 'bottom:76px', 'z-index:50',
-        'display:inline-flex', 'align-items:center', 'gap:5px',
-        'padding:5px 11px', 'border-radius:999px',
-        'background:rgba(0,0,0,.55)', 'color:#fff',
-        'font:500 12.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
-        'backdrop-filter:blur(6px)', '-webkit-backdrop-filter:blur(6px)',
-        'pointer-events:none', 'opacity:.82',
-        'letter-spacing:.2px', 'user-select:none'
-      ].join(';');
-      document.body.appendChild(tag);
-
-      // ---- 2) 文章页标题下方 ----
+      // ---- 文章页标题下方 ----
       var art = document.querySelector('article#post h1');
       if (art) {
         var meta = document.createElement('p');
