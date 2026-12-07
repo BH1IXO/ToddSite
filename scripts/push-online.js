@@ -8,7 +8,10 @@
 // 为什么不用 git：deploy.yml 里 `git checkout origin/main -- . ':(exclude)data'` 明确排除 data/，
 // 所以提交到 git 的 data/posts/*.json 永远不会生效，线上内容只能走 API 写入。
 //
-// 流程：复用 ingest.js 的解析器（dry-run 模式取 items）→ 拉线上已有列表做去重 → PUT /api/posts/:id
+// 流程：复用 ingest.js 的解析器（dry-run 模式取 items）→ 深度闸门拦截 → 拉线上已有列表做去重 → PUT /api/posts/:id
+// 深度闸门：本文件里的 depthCheck()。规则模板拼出来的稿子（没五节、没判断、字数不够、夹内部备注）一律不上线，
+// 只有人写的五节深度稿才该出现在博客里。被拦下的素材写进 data/drafts/blocked.jsonl，等 Agent 拿它写深度稿。
+// 闸门只能拦、不能写；真正的深度稿由 Agent（人写不出来时由会读原文的模型写）产出。--force-depth 可绕过（不建议）。
 
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +25,7 @@ function log(...a) { console.log(...a); }
 function die(msg) { console.error('❌ ' + msg); process.exit(1); }
 
 function parseArgs(argv) {
-  const a = { dryRun: false, limit: 5, source: '', tag: '', token: '', keepLocal: false };
+  const a = { dryRun: false, limit: 5, source: '', tag: '', token: '', keepLocal: false, forceDepth: false };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x === '--dry-run') a.dryRun = true;
@@ -31,6 +34,7 @@ function parseArgs(argv) {
     else if (x === '--tag') a.tag = argv[++i] || '';
     else if (x === '--token') a.token = argv[++i] || '';
     else if (x === '--keep-local') a.keepLocal = true;
+    else if (x === '--force-depth') a.forceDepth = true;
   }
   return a;
 }
@@ -87,6 +91,44 @@ function extract(sourceFile, tag, limit) {
   return res.items || [];
 }
 
+// ---------- 深度闸门 ----------
+// 为什么放在这里：博客「变简单」的根因是自动流水线用规则模板把一条几百字的日报素材
+// 拼成 300~700 字的摘要文，结构上没有判断、没有延展。这种稿子不该出现在博客上。
+// 闸门只拦不修：字数/五节/判断/禁区词任一项不过，就不推，并给出交给人写的信号。
+const GATE = {
+  total: 1400,
+  sections: {
+    '这条讲了什么': 180, '关键数据': 200, '为什么值得关注': 220, '我的判断': 250, '值得思考的地方': 250
+  },
+  banned: ['适合口播', '口播', '热度判断', '潜在热度', '选题', '视频选题', '可以直接引用', '必念',
+    '素材1', '素材 1', '揭黑向', '安全垫', '制作备注', '开场白脚本',
+    '要冷静的地方', '别被带节奏', '泼冷水', '值得注意的是', '综上所述', '总而言之']
+};
+function cnLen(s) { const a = String(s || '').match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g); return a ? a.length : 0; }
+function splitSecs(body) {
+  const out = {}; let cur = null;
+  for (const ln of String(body || '').split('\n')) {
+    const m = ln.match(/^#{2,3}\s+(.+?)\s*$/);
+    if (m) { cur = m[1].trim().replace(/^「|」$/g, ''); out[cur] = ''; continue; }
+    if (cur) out[cur] += ln + '\n';
+  }
+  return out;
+}
+function depthCheck(post) {
+  const body = post.body || '', secs = splitSecs(body), issues = [];
+  const total = cnLen(body);
+  if (total < GATE.total) issues.push('总字数 ' + total + ' < ' + GATE.total);
+  for (const [name, min] of Object.entries(GATE.sections)) {
+    if (!(name in secs)) issues.push('缺节「' + name + '」');
+    else { const n = cnLen(secs[name]); if (n < min) issues.push('「' + name + '」' + n + ' 字 < ' + min); }
+  }
+  if (secs['关键数据'] && !/\d/.test(secs['关键数据'])) issues.push('「关键数据」没有数字');
+  if (secs['我的判断'] && !/(我|咱)/.test(secs['我的判断'])) issues.push('「我的判断」没有第一人称');
+  const hit = GATE.banned.filter(w => body.includes(w) || String(post.title || '').includes(w));
+  if (hit.length) issues.push('禁区词：' + hit.join('、'));
+  return issues;
+}
+
 async function pushOne(token, post, dryRun) {
   if (dryRun) {
     log('  [试运行] 将推上线：' + post.title);
@@ -110,6 +152,7 @@ async function main() {
 
   log('=========== ToddSite 内容推送 ===========');
   log('目标站点：' + SITE + (args.dryRun ? '（试运行，不写入线上）' : ''));
+  if (args.forceDepth) log('⚠️  --force-depth：已关闭深度闸门，摘要级稿件会上线（不建议）');
 
   let tk = token;
   if (!args.dryRun) {
@@ -151,16 +194,26 @@ async function main() {
     log('线上现有文章：' + online.ids.size + ' 篇');
   }
 
-  let totalPush = 0, totalSkip = 0, totalFail = 0;
+  let totalPush = 0, totalSkip = 0, totalFail = 0, blocked = 0;
   for (const job of jobs) {
     log('\n--- ' + job.label + '（tag=' + job.tag + '）---');
     let items;
     try { items = extract(job.source, job.tag, args.limit); }
     catch (e) { log('  ❌ 解析失败：' + e.message); continue; }
-    log('  解析出 ' + items.length + ' 篇可推送');
+    log('  解析出 ' + items.length + ' 篇条目');
     for (const post of items) {
+      if (post.valid === false) { log('  ⛔ 丢弃无效条目：' + (post.title || '(无标题)')); totalSkip++; continue; }
       const dup = online.titles.has(post.title.trim()) || online.ids.has(post.id);
       if (dup) { log('  ⏭  已存在，跳过：' + post.title); totalSkip++; continue; }
+      const issues = args.forceDepth ? [] : depthCheck(post);
+      if (issues.length) {
+        log('  ⛔ 深度闸门拦下：' + post.title);
+        log('     ' + issues.join('；'));
+        blocked += 1; totalSkip++;
+        fs.appendFileSync(path.join(__dirname, '..', 'data', 'drafts', 'blocked.jsonl'),
+          JSON.stringify({ at: new Date().toISOString(), title: post.title, link: post.link || '', chars: cnLen(post.body || ''), issues }) + '\n');
+        continue;
+      }
       const r = await pushOne(tk, post, args.dryRun);
       if (r.ok) { totalPush++; online.titles.add(post.title.trim()); online.ids.add(post.id); }
       else totalFail++;
@@ -168,7 +221,11 @@ async function main() {
   }
 
   log('\n=========== 汇总 ===========');
-  log((args.dryRun ? '[试运行] ' : '') + '推送成功 ' + totalPush + ' 篇，跳过 ' + totalSkip + ' 篇，失败 ' + totalFail + ' 篇');
+  log((args.dryRun ? '[试运行] ' : '') + '推送成功 ' + totalPush + ' 篇，跳过 ' + totalSkip + ' 篇（其中深度闸门拦下 ' + blocked + ' 篇），失败 ' + totalFail + ' 篇');
+  if (blocked > 0) {
+    log('\n⚠️  有 ' + blocked + ' 条素材没过深度闸门，说明它们只值一段摘要，不该占一篇的位置。');
+    log('    这些素材清单已写入 data/drafts/blocked.jsonl，建议交给人（五节深度稿）去写：');
+  }
 
   if (!args.dryRun && totalPush > 0) {
     const check = await api('GET', '/api/tags', { token: tk });

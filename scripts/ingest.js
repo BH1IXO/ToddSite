@@ -41,7 +41,7 @@ function detectDate(sourceFile, text) {
 // 两种日报开头都有 ## Prompt（整份技能文档，里面全是示例标题），真正的产出在最后一个 ## Response 之后，
 // 所以必须先截取 Response 之后的内容，否则示例会被当成条目。
 // 资讯日报(06d320c5f6ee)：条目是二级标题「## 素材一（🔥今日最推荐）：标题」；键值是「- **来源**：媒体 → URL ｜ ...」「- **核心看点**：...」
-//   「- **热度评级**：...」「- **口播切入点**：...」，「- **可用金句/数据**：」后面接缩进子列表；「## 备选」「## 今日口播选题推荐」不是条目。
+//   「- **热度评级**：...」「- **切入角度**：...」，「- **可用金句/数据**：」后面接缩进子列表；「## 备选」「## 推荐汇总」这类栏目不是条目。
 // 论文日报(efc0fb26f8d0)：没有标题行，条目是加粗行「**论文1：标题**」，下面是不带项目符号的「作者：/arXiv编号：/核心贡献：/为什么值得读：/论文链接：」；
 //   「🔥 **第1条：标题**」是资讯类条目（tag=paper 时跳过，不算解析失败）。
 // 同时兼容任务文档设想的格式：「### 1. 标题」+「- arXiv: ...」，「### 素材一：标题」+「**原文链接**：...」。
@@ -54,7 +54,6 @@ const KEY_ALIASES = {
   authors: ['作者'],
   arxiv: ['arxiv', 'arxiv编号', 'arxivid'],
   heat: ['热度', '热度评级'],
-  angle: ['口播切入点', '切入点'],
   quotes: ['可用金句/数据', '可用金句', '金句'],
   rating: ['重要性']
 };
@@ -68,6 +67,10 @@ function cleanText(s) { return String(s || '').replace(/\*\*/g, '').replace(/`/g
 // 标题前缀：素材一：/ 论文1： / 第1条： / 素材一（🔥今日最推荐）：
 const PREFIX_RE = /^(?:素材|论文|第)\s*[一二三四五六七八九十百零\d]+\s*[条篇个]?(?:\s*[（(][^）)]*[）)])?\s*[：:.、]/;
 const NUMBERED_RE = /^\d+\s*[.、)）]\s*\S/;
+// 日报末尾给创作者看的策划小节，不是素材条目。命中就不当作条目开头。
+// 注：「30 秒」里的「秒」必须出现，否则「30 亿参数…」这类以 30 开头的真标题会被误杀；
+//     关键词后必须紧跟分隔符/行尾或策划类后缀，否则「剪辑师被 AI 取代」「字幕组…」这类真标题会被误杀。
+const PLANNING_RE = /^\s*(?:首选|首推|次选|备选|开场白|30\s*秒(?:开场白|脚本)?|口播|制作备注|拍摄备注|封面|标题备选|素材组合|剪辑|B\s*roll|配乐|字幕|选题|发布(?:建议|时间))(?=\s*(?:[：:（(·｜|\-—]|$|脚本|建议|备注|推荐|方案|稿|快发|清单))/i;
 function cleanTitle(t) {
   let s = String(t).replace(/\*\*/g, '').replace(/`/g, '').trim();
   s = s.replace(/^[^\p{L}\p{N}]+/u, ''); // 去掉开头的 emoji 等符号
@@ -81,10 +84,12 @@ function entryStart(line) {
   let m = line.match(/^(#{2,4})\s+(.+?)\s*#*\s*$/);
   if (m) {
     const text = m[2].replace(/\*\*/g, '').replace(/^[^\p{L}\p{N}]+/u, '');
+    if (PLANNING_RE.test(text)) return null; // 策划小节直接不算条目，落到 isTerminator 终止当前条目
     if (m[1].length >= 3 || isEntryText(text)) return { raw: text, title: cleanTitle(text), level: m[1].length };
     return null;
   }
   m = line.match(/^[^\p{L}\p{N}*]*\*\*(.+?)\*\*\s*$/u);
+  if (m && PLANNING_RE.test(m[1].trim())) return null; // 加粗形式的策划小节（如「**首选：素材1…**」）同样不算条目
   if (m && isEntryText(m[1].trim())) return { raw: m[1].trim(), title: cleanTitle(m[1]), level: 9 };
   return null;
 }
@@ -111,7 +116,7 @@ function firstUrl(s) {
   const m = String(s || '').match(/https?:\/\/[^\s)）｜|>\]」”]+/);
   return m ? m[0].replace(/[.,，。;；、]+$/, '') : '';
 }
-// 解析整份 markdown，返回条目数组：{ title, kind(paper|news), link, arxivId, authors, srcName, summary, contrib, why, heat, angle, quotes, valid }
+// 解析整份 markdown，返回条目数组：{ title, kind(paper|news), link, arxivId, authors, srcName, summary, contrib, why, heat, quotes, valid }
 function parseMarkdown(text) {
   const marks = [...String(text).matchAll(/^## Response\s*$/gm)];
   const last = marks[marks.length - 1];
@@ -138,7 +143,7 @@ function parseMarkdown(text) {
       authors: cleanText(f.authors),
       srcName: cleanText(String(f.src || '').split(/[→｜|]|https?:\/\//)[0]), // 来源行形如「量子位 → URL ｜ 项目官网 URL（备注）」，只取第一段媒体名
       summary: cleanText(f.summary), contrib: cleanText(f.contrib), why: cleanText(f.why),
-      heat: cleanText(f.heat), angle: cleanText(f.angle), quotes: cleanText(f.quotes)
+      heat: cleanText(f.heat), quotes: cleanText(f.quotes)
     };
     item.valid = !!(item.title && (item.link || item.summary || item.contrib || item.why));
     return item;
@@ -194,37 +199,73 @@ function composePaper(it) {
   if (!it.why && !it.contrib && it.summary) p.push('## 核心内容', ...paragraphize(it.summary, 110));
   p.push('## 怎么用到我的工作里', pickTopic(it.title, [it.title, it.contrib, it.why, it.summary].join(' ')).text);
   if (it.link) p.push('原文链接：' + it.link);
-  return p.join('\n\n');
+  return stripCreatorNotes(p.join('\n\n'));
 }
 
-// 「为什么这条适合口播」：1-2 句，按热度判断 + 有无现成金句/切入点来选措辞
-function whyVoiceover(it) {
-  const h = it.heat || '';
-  let a, b;
-  if (/起飞前夜|上升期|潜在热度[^；。]{0,8}(极高|高)/.test(h)) a = '它正处在升温阶段，现在发出来有赶早的优势。';
-  else if (/高点期|当前热度[^；。]{0,4}高/.test(h)) a = '它已经是公认的热点，观众有现成的关注度，适合快速跟进并加上自己的判断。';
-  else a = '话题本身信息量够，用一个具体数字或对比开场就能抓住观众。';
-  if (it.quotes) b = '素材里已经带了可直接引用的数据和说法，口播时不用再花时间找素材。';
-  else if (it.angle) b = '建议的切入角度是：' + clip(it.angle, 70) + '。';
-  else b = /\d/.test(it.summary || '') ? '里面有具体的数字，开口就能给观众一个记忆点。' : '可以挑其中一个细节展开，把一件事讲清楚就够了。';
-  return a + b;
+// 来源行常混着 markdown 链接、文章编号和备注，只留一个干净的媒体名；拿不准就整段略过
+function cleanSource(s) {
+  const t = String(s || '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S*/g, ' ')
+    .replace(/[\[\]（）()【】<>]/g, ' ').replace(/[＋+｜|]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 14 || /[\d\/…]|\.(com|org|net|ai|io|cn|co)\b|github|指控/i.test(t)) return '';
+  return t.replace(/[。，,、:：;；\s]+$/, '');
+}
+// 摘要/推荐理由里已经被导语用掉的部分：整句用掉就把剩下的交给正文；只切到分句中间，就把尾巴接回导语同一段
+function splitLead(t, lead) {
+  const s = String(t || '').trim();
+  if (!lead || !s.startsWith(lead)) return { tail: '', rest: s };
+  const after = s.slice(lead.length);
+  if (/^[。！？…]/.test(after)) return { tail: '', rest: after.replace(/^[。！？…\s]+/, '').trim() };
+  if (/^[，、；：,;]/.test(after)) {
+    const m = after.match(/^[^。！？]*[。！？]/); // 尾巴只接到本句结束，后面的句子照常分段
+    const tail = m ? m[0] : after;
+    return { tail, rest: after.slice(tail.length).trim() };
+  }
+  return { tail: '', rest: s };
+}
+// 引用多半是中英混排，英文句末已经有 . ! ? 就不再补中文句号
+function endQuote(s) {
+  return /[。！？…]$/.test(s) || /[.!?][”’"']?$/.test(s) ? s : s + '。';
 }
 
-// 资讯：导语 → 要点展开 → 为什么这条适合口播 → 原文链接
+// 正文里绝不能出现的创作备注措辞。出现即判定为污染行，整行丢弃。
+const CREATOR_NOTE_RE = /(?:必念|素材\s*\d|素材组合|会更有层次|开场白|口播|金句|揭黑向|安全垫|制作备注|拍摄备注|给创作者|做\s*["“]?[^"”]{0,12}人设|配合.{0,12}一起做|标题备选|封面建议|B\s*roll)/i;
+// 作用于最终 body：污染可能从 quotes / heat / why 任何字段混进来，所以不按字段过滤，而是对成品逐行过滤。
+// 行被删光后留下的空小标题（如「## 相关细节」下面什么都没了）一并去掉。
+function stripCreatorNotes(body) {
+  const lines = String(body || '').split('\n').filter(l => !CREATOR_NOTE_RE.test(l));
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^#{1,6}\s/.test(lines[i])) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      if (j >= lines.length || /^#{1,6}\s|^原文链接[：:]/.test(lines[j])) continue; // 空节（下面直接是下一节或原文链接）
+    }
+    out.push(lines[i]);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// 资讯：导语（直接讲这条讲什么）→ 正文展开 → 相关细节 → 原文链接
 function composeNews(it) {
   const p = [];
-  const lead = firstSentence(it.summary || it.why, 90, true); // 切不干净就不写这句结论，「要点展开」里有完整原句
-  p.push('今天值得关注的一条资讯：' + it.title + '。' + (it.srcName ? '消息来自' + clip(it.srcName, 30) + '。' : '') + (lead ? endSentence('先说结论：' + lead) : ''));
+  const base = it.summary || it.why;
+  const lead = firstSentence(base, 120, true); // 切不干净就不写这句导语，正文展开里有完整原句
+  const cut = splitLead(base, lead);
+  const src = cleanSource(it.srcName);
+  p.push(endSentence(endSentence(it.title) + (src ? '这条消息来自' + src + '。' : '') + lead + cut.tail));
+  // 导语用掉的那句不再重复；哪边出的导语，就从哪边扣掉
   const detail = [];
-  if (it.summary) detail.push(...paragraphize(it.summary, 110));
-  if (it.why) detail.push(...paragraphize(it.why, 110));
-  if (it.heat) detail.push('热度判断：' + clip(it.heat, 160));
+  const restSummary = it.summary === base ? cut.rest : it.summary;
+  const restWhy = it.why === base ? cut.rest : it.why;
+  if (restSummary) detail.push(...paragraphize(restSummary, 110));
+  if (restWhy) detail.push(...paragraphize(restWhy, 110));
+  if (detail.length) p.push(...detail);
   const qs = String(it.quotes || '').split('\n').map(s => s.replace(/^[“「]|[”」]$/g, '').trim()).filter(Boolean).slice(0, 3);
-  if (qs.length) { detail.push('可以直接引用的数据和说法：'); qs.forEach(q => detail.push('· ' + clip(q, 140))); }
-  if (detail.length) p.push('## 要点展开', ...detail);
-  p.push('## 为什么这条适合口播', whyVoiceover(it));
+  if (qs.length) p.push('## 相关细节', ...qs.map(q => endQuote(clip(q, 140))));
   if (it.link) p.push('原文链接：' + it.link);
-  return p.join('\n\n');
+  return stripCreatorNotes(p.join('\n\n'));
 }
 
 function composeBody(it, tag) { return (tag === 'paper' ? composePaper(it) : composeNews(it)).trim(); }
@@ -289,7 +330,8 @@ function ingestFile(opts) {
       link: it.link || '',
       source: path.basename(source),
       published: true,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      valid: it.valid // 只供 push-online 兜底判断；serializePost 与服务端 PUT 都按白名单取字段，不会落盘/上线
     };
     if (dry) {
       log('[试运行] 将新增：' + id + ' ｜ ' + title);
@@ -325,7 +367,7 @@ function parseArgs(argv) {
 function usage() {
   console.log('用法：node scripts/ingest.js --source <日报.md> --tag paper|news [--dry-run] [--force] [--verbose]\n' +
     '  --source   cron 产出的日报 markdown 文件\n' +
-    '  --tag      paper（论文日报）或 news（口播素材日报）\n' +
+    '  --tag      paper（论文日报）或 news（资讯日报）\n' +
     '  --dry-run  试运行：只打印将写入什么，不落盘\n' +
     '  --force    忽略去重，强制写入\n' +
     '  --verbose  试运行时把完整正文也打印出来');
@@ -349,5 +391,5 @@ function main() {
   }
 }
 
-module.exports = { ingestFile, parseMarkdown, composeBody, makeSummary, sha8, loadExisting, POSTS_DIR };
+module.exports = { ingestFile, parseMarkdown, composeBody, makeSummary, sha8, loadExisting, POSTS_DIR, PLANNING_RE, CREATOR_NOTE_RE };
 if (require.main === module) main();
