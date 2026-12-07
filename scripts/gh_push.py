@@ -4,7 +4,7 @@
 import os, sys, json, base64, urllib.request, urllib.error
 
 REPO = 'BH1IXO/ToddSite'
-PAT = open('/tmp/pat.txt').read().strip()
+PAT = open(os.path.expanduser('~/.hermes/scripts/aiucc_secrets/gh_pat.txt')).read().strip()
 API = 'https://api.github.com'
 
 
@@ -59,6 +59,33 @@ if __name__ == '__main__':
             continue
         files.append((line, os.path.join(root, line)))
     print(f'{len(files)} 个文件', flush=True)
+
+    # 🔍 漏推检测（12-07 加）：git 里有改动、却没列在待推清单里的文件，明确警告。
+    # 本地 git 已有基线提交后，git status 是唯一可信的「改了什么」真相。
+    # 漏列 = 静默漏推 = 线上跑旧代码，这个坑踩过两次（lib/pages.js、ingest.js）。
+    try:
+        import subprocess as _sp
+        listed = {f[0] for f in files}
+        st = _sp.run(['git', 'status', '--porcelain'], cwd=root,
+                     capture_output=True, text=True, timeout=60)
+        missed = []
+        for ln in st.stdout.split('\n'):
+            if not ln.strip():
+                continue
+            path = ln[3:].strip().strip('"')
+            if ' -> ' in path:
+                path = path.split(' -> ')[-1]
+            if path and path not in listed:
+                missed.append(path)
+        if missed:
+            print('\n⚠️  以下文件有改动但不在本次推送清单里（如果是故意不推可忽略）：', flush=True)
+            for m in missed[:20]:
+                print('     ' + m, flush=True)
+            if len(missed) > 20:
+                print(f'     …还有 {len(missed) - 20} 个', flush=True)
+            print('', flush=True)
+    except Exception as e:
+        print(f'（漏推检测跳过：{e}）', flush=True)
 
     # 🔒 提交前闸门：待提交文件里有内部备注痕迹就拒绝上传（主人硬性要求）
     import subprocess
