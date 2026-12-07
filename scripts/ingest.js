@@ -112,39 +112,111 @@ function appendField(fields, key, val) {
   if (!val) return;
   fields[key] = fields[key] ? fields[key] + '\n' + val : val;
 }
-function firstUrl(s) {
-  const m = String(s || '').match(/https?:\/\/[^\s)）｜|>\]」”]+/);
-  return m ? m[0].replace(/[.,，。;；、]+$/, '') : '';
+const URL_RE = /https?:\/\/[^\s)）（｜|>\]」”，。]+/g;
+function trimUrl(u) { return u.replace(/[.,，。;；、]+$/, ''); }
+function allUrls(s) { return (String(s || '').match(URL_RE) || []).map(trimUrl); }
+// 整行（去掉缩进、列表符号、尖括号后）就是一个纯 URL，才算「裸 URL 行」；正文里夹着 URL 的句子不算。
+// 允许 URL 后面跟一个括号备注，如「https://www.geekpark.net（首页头条）」，备注不进链接。
+function bareUrlLine(line) {
+  const s = String(line).trim().replace(/^[-*+]\s+/, '').replace(/^<(.+)>$/, '$1').trim();
+  const m = s.match(new RegExp('^' + URL_RE.source));
+  if (!m) return '';
+  const rest = s.slice(m[0].length).trim();
+  return !rest || /^[（(【][^）)】]*[）)】]$/.test(rest) ? trimUrl(m[0]) : '';
 }
-// 解析整份 markdown，返回条目数组：{ title, kind(paper|news), link, arxivId, authors, srcName, summary, contrib, why, heat, quotes, valid }
-function parseMarkdown(text) {
-  const marks = [...String(text).matchAll(/^## Response\s*$/gm)];
+// 社交平台链接（日报常附一条 tweet），不适合当「原文链接」
+const SOCIAL_RE = /^https?:\/\/(?:[\w-]+\.)*(?:twitter\.com|x\.com|t\.co|weibo\.com|weibo\.cn)(?:[\/:?#]|$)/i;
+function isSocial(u) { return SOCIAL_RE.test(u); }
+function pickLink(urls) { return urls.find(u => !isSocial(u)) || urls[0] || ''; }
+
+// 原文日期：日报标题/来源里写着「WIRED（12月6日早）」「arXiv:2612.03914（12月2日提交）」，入库应用这个日期而不是整理日。
+// 规则：来源字符串里的日期优先（它是署名）；来源里没有，才看 summary / quotes，并且只认整理日前 14 天内的
+//（正文里常有「3月4日删数据」「2027年1月4日停托管」这类事件日期，不能当原文日期）。
+// 晚于整理日的一律不认（「12月9日起下架」是未来事件）。多个候选取最早。都没有就退回整理日，不猜。
+const CN_DATE_RE = /(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/g;
+const BODY_DATE_WINDOW_DAYS = 14;
+function ymd(y, m, d) { const p = n => String(n).padStart(2, '0'); return y + '-' + p(m) + '-' + p(d); }
+function datesIn(text, fallbackDate) {
+  const [fy, fm] = fallbackDate.split('-').map(Number);
+  const out = [];
+  for (const m of String(text || '').matchAll(CN_DATE_RE)) {
+    const mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    const y = m[1] ? +m[1] : (mo > fm ? fy - 1 : fy); // 月份大于日报月份 → 上一年
+    const s = ymd(y, mo, d);
+    if (s <= fallbackDate) out.push({ date: s, text: m[0] });
+  }
+  return out;
+}
+function daysBetween(a, b) { return (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000; }
+// 返回 { date, basis }；basis 是命中的原文片段（便于核查），退回整理日时 basis 为空
+function pickOriginDateInfo(item, fallbackDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fallbackDate || ''))) return { date: fallbackDate || '', basis: '' };
+  const earliest = arr => arr.reduce((a, b) => (b.date < a.date ? b : a));
+  const fromSrc = datesIn(item.srcText || item.srcName, fallbackDate);
+  if (fromSrc.length) { const e = earliest(fromSrc); return { date: e.date, basis: '来源：' + e.text }; }
+  const fromBody = [['summary', item.summary], ['quotes', item.quotes]]
+    .flatMap(([k, t]) => datesIn(t, fallbackDate).map(x => ({ ...x, text: k + '：' + x.text })))
+    .filter(x => daysBetween(x.date, fallbackDate) <= BODY_DATE_WINDOW_DAYS);
+  if (fromBody.length) { const e = earliest(fromBody); return { date: e.date, basis: e.text }; }
+  return { date: fallbackDate, basis: '' };
+}
+function pickOriginDate(item, fallbackDate) { return pickOriginDateInfo(item, fallbackDate).date; }
+// parseMarkdown 没拿到整理日时，从正文里找：Run Time 行 →「2026年12月7日」式的日报大标题 → 今天
+function detectReportDate(text) {
+  let m = String(text).match(/Run Time:\**\s*(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  m = String(text).match(/^#\s.*?(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/m);
+  return m ? ymd(+m[1], +m[2], +m[3]) : todayStr();
+}
+
+// 解析整份 markdown，返回条目数组：
+// { title, kind(paper|news), link, srcLinks, date, dateBasis, arxivId, authors, srcName, summary, contrib, why, heat, quotes, valid }
+// reportDate：日报整理日（YYYY-MM-DD），用于推断原文日期的年份和兜底；不传则从正文推断。
+function parseMarkdown(text, reportDate) {
+  text = String(text);
+  const fallbackDate = reportDate || detectReportDate(text);
+  const marks = [...text.matchAll(/^## Response\s*$/gm)];
   const last = marks[marks.length - 1];
   const body = last ? text.slice(last.index + last[0].length) : text;
   const entries = [];
   let cur = null, lastKey = null;
   for (const line of body.split(/\r?\n/)) {
     const st = entryStart(line);
-    if (st) { cur = { raw: st.raw, title: st.title, fields: {} }; entries.push(cur); lastKey = null; continue; }
+    if (st) { cur = { raw: st.raw, title: st.title, fields: {}, linkUrls: [], srcUrls: [] }; entries.push(cur); lastKey = null; continue; }
     if (isTerminator(line)) { cur = null; lastKey = null; continue; }
     if (!cur) continue;
+    // 裸 URL 行（常缩进挂在「来源」下面）：单独收集，不并进任何文本字段
+    const bare = bareUrlLine(line);
+    if (bare) { cur.srcUrls.push(bare); continue; }
     const kv = parseKV(line);
-    if (kv) { appendField(cur.fields, kv.key, kv.value); lastKey = kv.key; }
-    else if (line.trim() && lastKey) appendField(cur.fields, lastKey, line.replace(/^\s*[-*+]\s+/, ''));
+    let key = null, val = '';
+    if (kv) { key = kv.key; val = kv.value; lastKey = key; }
+    else if (line.trim() && lastKey) { key = lastKey; val = line.replace(/^\s*[-*+]\s+/, ''); }
+    if (!key) continue;
+    appendField(cur.fields, key, val);
+    // 来源链接按原文出现顺序记录（「来源」行内联 URL、续行里的「补充：URL」与裸 URL 行交错时不打乱顺序）
+    if (key === 'link') cur.linkUrls.push(...allUrls(val));
+    else if (key === 'src') cur.srcUrls.push(...allUrls(val));
   }
   return entries.map(e => {
     const f = e.fields;
     const arxivId = (String(f.arxiv || '').match(/\d{4}\.\d{4,5}/) || [])[0] || '';
-    const link = firstUrl(f.link) || firstUrl(f.src) || (arxivId ? 'https://arxiv.org/abs/' + arxivId : '');
+    // 所有来源链接：显式「原文链接」优先，其后是来源区里按出现顺序的 URL，去重保序
+    const srcLinks = [...new Set([...e.linkUrls, ...e.srcUrls])];
+    const link = pickLink(srcLinks) || (arxivId ? 'https://arxiv.org/abs/' + arxivId : '');
     // 类型：「论文N」是论文；「第N条/素材N」是资讯；其余标题看有没有 arXiv 字段或链接
     const kind = /^论文/.test(e.raw) ? 'paper' : /^(第|素材)/.test(e.raw) ? 'news' : (f.arxiv || /arxiv\.org/.test(link) ? 'paper' : 'news');
     const item = {
-      title: e.title, kind, link, arxivId,
+      title: e.title, kind, link, srcLinks, date: fallbackDate, dateBasis: '', arxivId,
       authors: cleanText(f.authors),
       srcName: cleanText(String(f.src || '').split(/[→｜|]|https?:\/\//)[0]), // 来源行形如「量子位 → URL ｜ 项目官网 URL（备注）」，只取第一段媒体名
       summary: cleanText(f.summary), contrib: cleanText(f.contrib), why: cleanText(f.why),
       heat: cleanText(f.heat), quotes: cleanText(f.quotes)
     };
+    // 日期看完整来源串（srcName 只留了「→」前的媒体名，「Bloomberg → The Verge（12月6日 19:11 UTC）」的日期在后半段）
+    const od = pickOriginDateInfo({ srcText: cleanText(f.src), summary: item.summary, quotes: item.quotes }, fallbackDate);
+    item.date = od.date; item.dateBasis = od.basis;
     item.valid = !!(item.title && (item.link || item.summary || item.contrib || item.why));
     return item;
   });
@@ -199,6 +271,8 @@ function composePaper(it) {
   if (!it.why && !it.contrib && it.summary) p.push('## 核心内容', ...paragraphize(it.summary, 110));
   p.push('## 怎么用到我的工作里', pickTopic(it.title, [it.title, it.contrib, it.why, it.summary].join(' ')).text);
   if (it.link) p.push('原文链接：' + it.link);
+  const others = otherSources(it);
+  if (others.length) p.push('其他来源：' + others.join(' '));
   return stripCreatorNotes(p.join('\n\n'));
 }
 
@@ -265,8 +339,12 @@ function composeNews(it) {
   const qs = String(it.quotes || '').split('\n').map(s => s.replace(/^[“「]|[”」]$/g, '').trim()).filter(Boolean).slice(0, 3);
   if (qs.length) p.push('## 相关细节', ...qs.map(q => endQuote(clip(q, 140))));
   if (it.link) p.push('原文链接：' + it.link);
+  const others = otherSources(it);
+  if (others.length) p.push('其他来源：' + others.join(' '));
   return stripCreatorNotes(p.join('\n\n'));
 }
+// 除原文链接外的其他来源链接（社交链接也列出，读者可自行点开）
+function otherSources(it) { return (it.srcLinks || []).filter(u => u !== it.link); }
 
 function composeBody(it, tag) { return (tag === 'paper' ? composePaper(it) : composeNews(it)).trim(); }
 function makeSummary(it, tag) {
@@ -301,7 +379,7 @@ function ingestFile(opts) {
   const source = path.resolve(opts.source);
   const text = fs.readFileSync(source, 'utf-8');
   const date = detectDate(source, text);
-  const all = parseMarkdown(text);
+  const all = parseMarkdown(text, date);
   log((dry ? '[试运行] ' : '') + '读取日报：' + path.basename(source) + '（日期 ' + date + '，按「' + kindName + '」处理），共识别出 ' + all.length + ' 个条目');
 
   let cands = [];
@@ -320,11 +398,11 @@ function ingestFile(opts) {
   if (!dry && !fs.existsSync(POSTS_DIR)) fs.mkdirSync(POSTS_DIR, { recursive: true });
   for (const it of cands) {
     const title = it.title.trim();
-    const id = tag + '-' + date + '-' + sha8(title); // 标题 sha1 前 8 位
+    const id = tag + '-' + date + '-' + sha8(title); // 标题 sha1 前 8 位；id 仍用整理日，保证与已入库/已上线文章的 id 去重口径不变
     const dup = !force && (ex.titles.has(title) || (it.link && ex.links.has(it.link)) || ex.ids.has(id));
     if (dup) { res.exists++; res.skipped++; log('SKIP (exists): ' + title); continue; }
     const post = {
-      id, title, date, tag,
+      id, title, date: it.date || date, tag, // date 用原文日期（解析不到时 it.date 就是整理日）
       summary: makeSummary(it, tag),
       body: composeBody(it, tag),
       link: it.link || '',
@@ -391,5 +469,5 @@ function main() {
   }
 }
 
-module.exports = { ingestFile, parseMarkdown, composeBody, makeSummary, sha8, loadExisting, POSTS_DIR, PLANNING_RE, CREATOR_NOTE_RE };
+module.exports = { ingestFile, parseMarkdown, pickOriginDate, composeBody, makeSummary, sha8, loadExisting, POSTS_DIR, PLANNING_RE, CREATOR_NOTE_RE };
 if (require.main === module) main();
