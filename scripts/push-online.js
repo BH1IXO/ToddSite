@@ -100,6 +100,7 @@ const GATE = {
   sections: {
     '这条讲了什么': 180, '关键数据': 200, '为什么值得关注': 220, '我的判断': 250, '值得思考的地方': 250
   },
+  shortTitle: { min: 2, max: 4 },
   banned: ['适合口播', '口播', '热度判断', '潜在热度', '选题', '视频选题', '可以直接引用', '必念',
     '素材1', '素材 1', '揭黑向', '安全垫', '制作备注', '开场白脚本',
     '要冷静的地方', '别被带节奏', '泼冷水', '值得注意的是', '综上所述', '总而言之']
@@ -126,6 +127,22 @@ function depthCheck(post) {
   if (secs['我的判断'] && !/(我|咱)/.test(secs['我的判断'])) issues.push('「我的判断」没有第一人称');
   const hit = GATE.banned.filter(w => body.includes(w) || String(post.title || '').includes(w));
   if (hit.length) issues.push('禁区词：' + hit.join('、'));
+  // shortTitle：分享卡片主词。没写就没有好卡片（会退回「标题前 4 个汉字」的兜底截断），所以必填。
+  const st = String(post.shortTitle || '').trim();
+  if (!st) {
+    issues.push('缺 shortTitle（分享卡片主词）');
+  } else {
+    const stLen = Array.from(st.replace(/\s+/g, '')).length;
+    if (stLen < GATE.shortTitle.min || stLen > GATE.shortTitle.max) {
+      issues.push('shortTitle「' + st + '」长度 ' + stLen + '，要求 ' + GATE.shortTitle.min + '-' + GATE.shortTitle.max + ' 字');
+    }
+    if (!/^[一-鿿]+$/.test(st)) issues.push('shortTitle「' + st + '」含非汉字字符');
+    // 等于标题前几字 = 等于没设：卡片会把它当成兜底截断，等于白写
+    const titleCn = String(post.title || '').match(/[一-鿿]/g) || [];
+    if ([2, 3, 4].some(n => titleCn.slice(0, n).join('') === st)) {
+      issues.push('shortTitle「' + st + '」等于标题前几字，等于没设（会被当成兜底截断）');
+    }
+  }
   return issues;
 }
 
@@ -134,6 +151,7 @@ async function pushOne(token, post, dryRun) {
     log('  [试运行] 将推上线：' + post.title);
     log('    摘要：' + post.summary);
     log('    正文：' + post.body.length + ' 字，' + post.body.split(/\n\s*\n/).length + ' 段' + (post.link ? '，链接 ' + post.link : ''));
+    log('    短标题：' + (post.shortTitle || '(未设置)'));
     return { ok: true, dry: true };
   }
   const r = await api('PUT', '/api/posts/' + encodeURIComponent(post.id), { token, body: post });
