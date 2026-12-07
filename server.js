@@ -872,6 +872,21 @@ http.createServer(async (req, res) => {
       const r = await GEO.run(ROOT, PORT, new URL(req.url, 'http://x').searchParams.get('target'));
       return send(res, r.status, r.body);
     }
+    // SSR 自检：三个数据直出页各渲染一次，统计字节数 / <article 个数 / 「加载中」残留；部署后的健康检查靠它判断直出是否真的生效。
+    // 不需要登录，内容只有页面统计和直出失败的报错
+    if (url === '/api/ssr-health' && req.method === 'GET') {
+      const checks = {};
+      for (const p of ['/fde', '/inference', '/compute']) {
+        try {
+          const r = PAGES.build(ROOT, p), h = r && r.html ? String(r.html) : '';
+          checks[p] = { bytes: Buffer.byteLength(h), articles: (h.match(/<article/g) || []).length, loading: h.split('加载中').length - 1 };
+        } catch (e) {
+          checks[p] = { bytes: 0, articles: 0, loading: 0, error: e.message };
+        }
+      }
+      const ok = Object.values(checks).every(c => !c.error && c.bytes > 20000 && c.loading === 0);
+      return send(res, ok ? 200 : 503, { ok, errors: PAGES.ssrErrors, checks });
+    }
     if (url.startsWith('/api/')) return await api(req, res, url);
     // 动态 sitemap：每次请求都从真实路由和已发布文章现生成
     if (url === '/sitemap.xml') return send(res, 200, SITEMAP.sitemapXml(ROOT), 'application/xml; charset=utf-8');

@@ -90,5 +90,7 @@ jobs:
           curl -fsS -m 10 http://127.0.0.1:3000/api/site > /dev/null
           curl -fsS -m 10 "http://127.0.0.1:3000/api/chat/history?uid=none" | grep -q '"messages"'
           curl -fsS -m 10 http://127.0.0.1:3000/courses/vibe-coding/1 | grep -q "id='more'"
+          # SSR 直出硬检查：/fde、/inference、/compute 任一退回空壳（字节过少或残留「加载中」）就让部署失败
+          curl -fsS -m 15 "http://127.0.0.1:3000/api/ssr-health" | grep -q '"ok":true'
           echo deployed
           REMOTE
