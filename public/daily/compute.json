@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-07 07:45",
- "updated_iso": "2026-12-07T07:45:23.783568+08:00",
+ "updated": "2026-12-08 07:43",
+ "updated_iso": "2026-12-08T07:43:39.378991+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-07 07:45",
+  "updated": "2026-12-08 07:43",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1088,10 +1088,10 @@
    {
     "name": "llm-d",
     "repo": "llm-d/llm-d",
-    "version": "v1.0.0",
-    "date": "2026-10-20",
+    "version": "v1.1.0",
+    "date": "2026-12-07",
     "pitch": "Kubernetes 原生的分布式推理编排",
-    "url": "https://github.com/llm-d/llm-d/releases/tag/v1.0.0"
+    "url": "https://github.com/llm-d/llm-d/releases/tag/v1.1.0"
    }
   ]
  }
