@@ -59,6 +59,8 @@ if __name__ == '__main__':
             continue
         files.append((line, os.path.join(root, line)))
     print(f'{len(files)} 个文件', flush=True)
+    if not files:
+        raise SystemExit('⛔ 待推清单为空，什么也没推。检查清单是不是漏传了。')
 
     # 🔍 漏推检测（12-07 加）：git 里有改动、却没列在待推清单里的文件，明确警告。
     # 本地 git 已有基线提交后，git status 是唯一可信的「改了什么」真相。
