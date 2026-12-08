@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08 07:43",
- "updated_iso": "2026-12-08T07:43:39.378991+08:00",
+ "updated": "2026-12-09 07:42",
+ "updated_iso": "2026-12-09T07:42:55.551011+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-08 07:43",
+  "updated": "2026-12-09 07:42",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1012,6 +1012,94 @@
     "url": "https://www.together.ai/pricing"
    },
    {
+    "name": "Fireworks · Kimi K3",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 3.0,
+     "out_usd": 0.3
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · Kimi K3.1 Pro",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 2.0,
+     "out_usd": 0.2
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · Qwen 3.8 Max",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 2.0,
+     "out_usd": 0.25
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · GLM 5.3",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 1.4,
+     "out_usd": 0.26
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · NVIDIA Nemotron 3 Ultra (Preview)",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 0.6,
+     "out_usd": 0.12
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · DeepSeek V4.1 Flash",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 0.3,
+     "out_usd": 0.006
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · DeepSeek V4.1 Flash 1017",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 0.3,
+     "out_usd": 0.006
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · MiniMax M3",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 0.3,
+     "out_usd": 0.06
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
     "name": "Groq",
     "kind": "推理云",
     "pitch": "自研 LPU 芯片，主打低延迟与高吞吐的推理服务",
@@ -1064,10 +1152,10 @@
    {
     "name": "vLLM",
     "repo": "vllm-project/vllm",
-    "version": "v0.34.0",
-    "date": "2026-11-16",
+    "version": "v0.35.0",
+    "date": "2026-12-08",
     "pitch": "PagedAttention 起家的开源推理引擎，吞吐优先",
-    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.34.0"
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
    },
    {
     "name": "SGLang",
