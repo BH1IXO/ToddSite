@@ -1,21 +1,7 @@
 {
- "updated": "2026-12-09 07:01",
- "updated_iso": "2026-12-09T07:01:28.245158+08:00",
+ "updated": "2026-12-10 07:00",
+ "updated_iso": "2026-12-10T07:00:54.624614+08:00",
  "papers": [
-  {
-   "group": "KV cache / 投机解码",
-   "title": "SplitVerify: CPU-GPU Speculative Verification for Exact Long-Context Decoding",
-   "date": "2026-11-29",
-   "url": "https://arxiv.org/abs/2611.39543v1",
-   "summary": "When a long context's KV cache exceeds GPU memory capacity, it must be offloaded to host memory and transferred over PCIe, which often becomes the performance bottleneck…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Glimpse: Exploiting Draft Attention for Bandwidth-Efficient Verification in Mobile Edge Speculative Decoding",
-   "date": "2026-11-29",
-   "url": "https://arxiv.org/abs/2611.39994v1",
-   "summary": "Large language models (LLMs) deployed on edge devices face a severe memory-bandwidth bottleneck during autoregressive decoding, which is further worsened by the ever-growing KV cache of emerging…"
-  },
   {
    "group": "KV cache / 投机解码",
    "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
@@ -38,11 +24,18 @@
    "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "NestMSQ: Nested Multi-State Quantization for Fast and Accurate LLM Prefill and Decoding",
-   "date": "2026-11-29",
-   "url": "https://arxiv.org/abs/2611.39201v1",
-   "summary": "Nested quantization of large language models embeds lower-precision models in the bits of a higher-precision one, so one checkpoint serves requests with different latency and accuracy needs without…"
+   "group": "KV cache / 投机解码",
+   "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
+   "date": "2026-12-07",
+   "url": "https://arxiv.org/abs/2612.11533v1",
+   "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Prompt-Based Speculative Decoding for Grammatical Error Correction",
+   "date": "2026-12-01",
+   "url": "https://arxiv.org/abs/2612.01605v1",
+   "summary": "Speculative decoding accelerates LLM inference by drafting tokens that the target model verifies in parallel, making the output exactly the same as with standard decoding…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -50,6 +43,13 @@
    "date": "2026-12-07",
    "url": "https://arxiv.org/abs/2612.11281v1",
    "summary": "Deep learning models perform well across many tasks, but they are computationally heavy and memory-hungry, which makes them difficult to deploy on edge devices such as phones and embedded boards…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Quantization Scientist: Agent-Driven Discovery of Optimized Quantization Recipes for LLM Serving",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.12957v1",
+   "summary": "Quantization reduces the memory, bandwidth, and compute requirements of LLM inference, but its end-to-end benefits are highly deployment-dependent…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -74,20 +74,6 @@
   },
   {
    "group": "长上下文加速",
-   "title": "MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale",
-   "date": "2026-12-04",
-   "url": "https://arxiv.org/abs/2612.07395v1",
-   "summary": "Sparse attention bounds the number of tokens each query attends to, yet reducing theoretical FLOPs does not automatically translate into end-to-end speedups…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "Not All Tokens Deserve Equal Resolution: Score-Adaptive Indexing for Sparse Attention in Long-Context LLMs",
-   "date": "2026-12-05",
-   "url": "https://arxiv.org/abs/2612.09048v1",
-   "summary": "Indexer-based sparse attention reduces the cost of the main attention operator by retrieving only a small subset of the context, but the indexing stage itself is expensive for long sequence lengths…"
-  },
-  {
-   "group": "长上下文加速",
    "title": "Tessera: Composing Structured Sparse Attention with Calibrated Coverage for Long-Context Prefilling",
    "date": "2026-12-06",
    "url": "https://arxiv.org/abs/2612.10092v1",
@@ -99,6 +85,20 @@
    "date": "2026-12-06",
    "url": "https://arxiv.org/abs/2612.09588v1",
    "summary": "Sparse attention makes long-context LLM inference tractable, yet multi-turn agent workflows still accumulate massive KV histories across tool calls and reasoning turns…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "A Tile-Based Sparse Grouped-Query Attention Accelerator for Long-Context LLMs",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.12722v1",
+   "summary": "Grouped-query attention (GQA) reduces LLM KV-cache overhead via KV-head sharing, but conventional head-centric sparse-attention accelerators underutilize cross-head data reuse…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Training at Long Context via an Adaptive-Size Refreshable Memory",
+   "date": "2026-12-06",
+   "url": "https://arxiv.org/abs/2612.10052v1",
+   "summary": "Memory in Transformers is passively retained: key-value pairs grow linearly with context, dominating peak memory and latency in training and inference…"
   },
   {
    "group": "服务框架 / 调度",
@@ -130,10 +130,10 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "$μ$Smith: An Agentic Factory for the Fastest Specialized LLM Serving Engines",
-   "date": "2026-12-01",
-   "url": "https://arxiv.org/abs/2612.02898v1",
-   "summary": "Software engineering has long been organized around the scarcity of human expert effort, which leads to generality and modularity that split systems into abstraction layers…"
+   "title": "TraCT: Disaggregated LLM Serving with CXL Shared Memory KV Cache at Rack Scale",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.13607v1",
+   "summary": "Disaggregated LLM serving improves resource efficiency by separating prefill and decode, but requires transferring key/value (KV) cache tensors between workers, typically through the network stack…"
   }
  ],
  "frameworks": [
