@@ -869,6 +869,7 @@ async function api(req, res, url) {
 }
 
 const PAGES = require('./lib/pages'), SITEMAP = require('./lib/sitemap'), GEO = require('./lib/geo'), CARD = require('./lib/card');
+const LLMS = require('./lib/llms'), MDVIEW = require('./lib/mdview');
 http.createServer(async (req, res) => {
   try {
     let url = decodeURIComponent(req.url.split('?')[0]);
@@ -894,6 +895,17 @@ http.createServer(async (req, res) => {
       return send(res, ok ? 200 : 503, { ok, errors: PAGES.ssrErrors, checks });
     }
     if (url.startsWith('/api/')) return await api(req, res, url);
+    // /llms.txt：给 AI 读的站点索引，每次现生成。.txt 不在 MIME 表里，静态分支会当成 octet-stream，所以这里显式指定类型
+    if (url === '/llms.txt') return send(res, 200, LLMS.render(ROOT), 'text/plain; charset=utf-8');
+    // 任意页面的 Markdown 版本：?md 或 Accept: text/markdown。拿不到内容时静默退回下面的普通 HTML 渲染
+    // 注意 url 在上面已经去掉 query，判断 ?md 要回到原始 req.url
+    if (req.method === 'GET') {
+      const wantsMd = /[?&]md(=|&|$)/.test(String(req.url || '')) || /text\/markdown/i.test(String(req.headers.accept || ''));
+      if (wantsMd) {
+        const r = MDVIEW.render(ROOT, url);
+        if (r && r.ok) return send(res, 200, r.markdown, 'text/markdown; charset=utf-8', { 'Cache-Control': 'no-store' });
+      }
+    }
     // 动态 sitemap：每次请求都从真实路由和已发布文章现生成
     if (url === '/sitemap.xml') return send(res, 200, SITEMAP.sitemapXml(ROOT), 'application/xml; charset=utf-8');
     // 每篇文章的分享卡片：/og/post/ID.png，服务端实时渲染，渲染失败退回全站默认图
