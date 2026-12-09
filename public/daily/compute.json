@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-09 07:42",
- "updated_iso": "2026-12-09T07:42:55.551011+08:00",
+ "updated": "2026-12-10 07:40",
+ "updated_iso": "2026-12-10T07:40:52.165585+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-09 07:42",
+  "updated": "2026-12-10 07:40",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -928,8 +928,8 @@
     "kind": "Serverless 推理",
     "pitch": "Together 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 1.4,
-     "out_usd": 4.4
+     "in_usd": 1.26,
+     "out_usd": 3.96
     },
     "src": "auto",
     "url": "https://www.together.ai/pricing"
