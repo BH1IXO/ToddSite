@@ -212,6 +212,135 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 .flip.is-flipped .flip-front{visibility:hidden;transition:visibility 0s .3s}
 @media (hover:hover) and (pointer:fine){.flip:hover .flip-in{transform:rotateY(180deg)}.flip:hover .flip-back{visibility:visible;transition-delay:0s}.flip:hover .flip-front{visibility:hidden;transition:visibility 0s .3s}}
 @media (max-width:760px){.card .foot .flip-toggle{padding:11px 0 11px 16px;margin:-11px 0}.flip-close{width:44px;height:44px;top:4px;right:4px}}
+/* ===== 首页首屏：可交互桌面场景（只作用于 #about / .desk，不影响其他区块） ===== */
+section#about{padding-top:0;padding-bottom:26px}
+.desk{--sw:max(100%,calc(100vh * 16 / 9));--sh:max(calc(min(100vw,var(--w)) * 9 / 16),100vh);position:relative;min-height:100vh;background:#14110e;overflow:hidden}
+.desk-stage{position:absolute;inset:0;z-index:0;overflow:hidden}
+/* 场景层固定 16:9，超出首屏的部分居中裁掉：热区百分比因此与图片像素一一对应，不会被 cover 裁偏 */
+.desk-scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,calc(100vh * 16 / 9));aspect-ratio:16/9}
+.desk-scene picture{display:block;width:100%;height:100%}
+.desk-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;color:transparent}
+/* 热区：<button>，点了不跳转，只在原地展开纸片；悬停/键盘聚焦/已展开时显示柔光 */
+.hs{position:absolute;z-index:2;border-radius:16px;text-decoration:none;overflow:hidden;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.hs::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(closest-side,rgba(255,255,255,.46),rgba(255,255,255,.12) 68%,rgba(255,255,255,0) 100%);opacity:0;transition:opacity .3s ease}
+.hs:hover::after,.hs:focus-visible::after,.hs[aria-expanded='true']::after{opacity:1}
+.hs:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* 以下百分比对应 desk-wide.png（16:9），按 vision 实测校准 */
+.hs-music{left:13%;top:8%;width:19%;height:49%}
+.hs-blog{left:39%;top:4%;width:37%;height:43%}
+.hs-compute{left:77%;top:29%;width:16%;height:23%}
+.hs-courses{left:37%;top:49%;width:29%;height:22%}
+.hs-inference{left:74%;top:54%;width:12%;height:13%}
+.hs-fde{left:61%;top:58%;width:12%;height:33%}
+/* 打开纸片时场景轻微变暗：在图片之上、热区之下（还能直接点别的物件换纸片），点它关闭纸片 */
+.desk-dim{position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+.desk.pn-open .desk-dim{opacity:1;visibility:visible;transition:opacity .22s ease}
+/* 纸片：一张随手放在桌上的纸，从对应物件那边翻出来；不遮全屏，层级低于左侧文字块。
+   外层 .desk-pn 只管位置、旋转、投影（光从显示器和左上来，影子往右下偏）；
+   纸面（纸色渐变 + 纤维噪点 + 折痕 + 不规则切角）画在内层 .pn-in 上——clip-path 会把同一元素的 box-shadow 一起裁掉，所以分两层 */
+.desk-pn{--rot:0deg;position:absolute;z-index:2;left:0;top:0;box-sizing:border-box;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column;border-radius:2px;color:#1f1a14;box-shadow:6px 10px 24px rgba(0,0,0,.38),1px 2px 4px rgba(0,0,0,.22);line-height:1.7;opacity:0;transform:rotate(var(--rot)) scale(.94);transition:opacity .22s ease-out,transform .22s ease-out}
+.desk-pn[hidden]{display:none}
+.desk-pn.on{opacity:1;transform:rotate(var(--rot))}
+.desk-pn:focus{outline:none}
+.pn-in{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px 22px 18px;border-radius:2px;background-color:#f3ead9;
+  background-image:linear-gradient(180deg,transparent 38%,rgba(150,130,100,.10) 38%,rgba(150,130,100,.10) calc(38% + 1px),transparent calc(38% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.16'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg,rgba(120,100,70,.035) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(-45deg,rgba(120,100,70,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(172deg,#f6efe1,#efe5d3);
+  clip-path:polygon(0 1px,1px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 1px),calc(100% - 1px) 100%,2px 100%,0 calc(100% - 2px))}
+/* 指向物件的小三角（纯几何，伪元素画）：位置按物件在 @media (min-width:769px) 里分别给 */
+.desk-pn::after{content:'';position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none}
+.pn-x{position:absolute;z-index:1;top:10px;right:10px;width:22px;height:22px;border:0;border-radius:0;padding:0;cursor:pointer;font:inherit;font-size:15px;font-weight:300;line-height:22px;text-align:center;color:rgba(60,50,40,.42);background:none;transition:color .15s ease}
+.pn-x:hover{color:rgba(60,50,40,.8)}
+.pn-x:focus-visible,.desk-pn a:focus-visible{outline:2px solid #1f1a14;outline-offset:2px}
+.pn-k{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a7d6e}
+.pn-t{margin:2px 28px 0 0;font-size:19px;font-weight:600;letter-spacing:-.02em;color:#1f1a14}
+.pn-d{margin:8px 0 0;font-size:14px;color:#4a4138}
+.pn-list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid rgba(31,26,20,.12)}
+.pn-list li{border-bottom:1px solid rgba(31,26,20,.12)}
+.pn-list a{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:7px 0;font-size:13.5px;line-height:1.5;color:#1f1a14;text-decoration:none}
+.pn-list a:hover span{text-decoration:underline}
+.pn-list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-list time{flex:none;font-family:var(--mono);font-size:11px;color:#8a7d6e}
+.pn-go{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:#1f1a14;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.pn-go:hover{color:#7a4a1c}
+@media (prefers-reduced-motion:reduce){.desk-pn,.desk-dim{transition:none}}
+/* 纸片定位（只在桌面端）：每张纸贴着自己的物件。
+   --x/--xr/--y/--yb 是「场景图坐标」（和 .hs-* 热区同一套百分比，写成小数），映射到 .desk 上：
+   场景宽 --sw = max(100%,16/9·100vh)，场景高 --sh = 9/16·场景宽，两者都以 .desk 中心对齐（场景比首屏宽/高时两侧被裁）。
+   再用 clamp 兜底两条硬线：左边界 ≥ 48%（不压左侧文字块）、左边界 + 宽 ≤ 94%（不出画面）。
+   左锚的纸（物件在它左边）：left = clamp(48%, 映射值, 94% - 宽)
+   右锚的纸（物件在它右边）：right = clamp(6%, 映射值, 52% - 宽)  ⇔  48% ≤ left 且 left + 宽 ≤ 94% */
+@media (min-width:769px){
+.desk-pn{--pw:24%;--pwx:max(var(--pw),264px);width:var(--pwx);top:calc(50% + (var(--y) - .5) * var(--sh));max-height:calc(97% - (50% + (var(--y) - .5) * var(--sh)))}
+#pn-music,#pn-blog,#pn-courses{left:clamp(48%,calc(50% + (var(--x) - .5) * var(--sw)),calc(94% - var(--pwx)))}
+#pn-compute,#pn-inference,#pn-fde{left:auto;right:clamp(6%,calc(50% - (var(--xr) - .5) * var(--sw)),calc(52% - var(--pwx)))}
+/* 架子鼓 13–32%：从鼓右侧展开（鼓整个在文字块后面，实际会被 48% 那条线挡住，见报告） */
+#pn-music{--x:.33;--y:.16;--pw:22%;--rot:-1.2deg;transform-origin:0 0;left:clamp(36%,calc(50% + (var(--x) - .5) * var(--sw)),calc(94% - var(--pwx)))}
+#pn-music::after{left:-12px;top:18px;border-right-color:#f5eedf}
+/* 显示器 39–76%：从屏幕右下方展开 */
+#pn-blog{--x:.64;--y:.12;--rot:.9deg;transform-origin:0 0}
+#pn-blog::after{left:-12px;top:18px;border-right-color:#f5eedf}
+/* 键盘 37–66%：从键盘右端往下展开 */
+#pn-courses{--x:.64;--y:.46;--rot:-.7deg;transform-origin:0 30%}
+#pn-courses::after{left:-12px;top:26px;border-right-color:#f4ecdd}
+/* 木盒 77–93%：从木盒左下方展开，纸的右边贴着木盒左边 */
+#pn-compute{--xr:.76;--y:.33;--rot:1.4deg;transform-origin:100% 0}
+#pn-compute::after{right:-12px;top:18px;border-left-color:#f5eedf}
+/* 鼠标 74–86%：从鼠标左侧展开，纸的右边贴着鼠标左边 */
+#pn-inference{--xr:.735;--y:.42;--rot:-1deg;transform-origin:100% 60%}
+#pn-inference::after{right:-12px;top:56%;border-left-color:#f1e8d7}
+/* 小玩偶 61–73% / 58–91%：纸压在玩偶头顶上方，底边贴着玩偶顶 */
+#pn-fde{--xr:.74;--yb:.565;--rot:.8deg;transform-origin:70% 100%;top:auto;bottom:calc(50% - (var(--yb) - .5) * var(--sh));max-height:calc(97% - (50% - (var(--yb) - .5) * var(--sh)))}
+#pn-fde::after{right:30%;bottom:-12px;border-top-color:#efe5d3}
+}
+/* 左侧文字块：压在场景暗区上，渐变底保证可读；pointer-events 交给下层热区，仅交互控件可点 */
+.desk-copy{position:absolute;z-index:3;left:5%;top:50%;transform:translateY(-50%);width:30%;max-width:520px;padding:26px 24px 22px;border-radius:18px;color:#fff;background:linear-gradient(115deg,rgba(0,0,0,.76),rgba(0,0,0,.52) 52%,rgba(0,0,0,0) 100%);pointer-events:none}
+.desk-copy h1{margin:0;font-size:clamp(2rem,3.4vw,3rem);line-height:1.15;letter-spacing:-.04em;color:#fff;font-weight:600}
+.desk-line{margin:12px 0 0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;color:rgba(255,255,255,.92);max-width:100%}
+.desk-kicker{margin:24px 0 10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.desk-chat{pointer-events:auto;max-width:480px}
+.dc-log{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:2px 4px 2px 0;scrollbar-width:thin}
+.dc-log[hidden]{display:none}
+.dc-msg{max-width:88%;padding:9px 13px;border-radius:10px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.dc-msg.me{align-self:flex-end;background:rgba(255,255,255,.94);color:#14110e}
+.dc-msg.bot{align-self:flex-start;background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(2px)}
+.dc-msg.err{align-self:flex-start;color:#ffd9d9;background:rgba(120,20,20,.35);border:1px dashed rgba(255,255,255,.28)}
+.dc-in{display:flex;gap:8px}
+.dc-in input{flex:1;min-width:0;font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:9px 12px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dc-in input::placeholder{color:rgba(255,255,255,.55)}
+.dc-in input:focus-visible{outline:2px solid #fff;outline-offset:1px;border-color:rgba(255,255,255,.6)}
+.dc-in button{font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:#14110e;background:#fff;border:1px solid #fff;border-radius:8px;padding:9px 20px;transition:background .2s ease,color .2s ease}
+.dc-in button:hover{background:rgba(255,255,255,.82)}
+.dc-in button:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:768px){
+/* 手机上改为上下布局：图在上，文字块全宽铺在图下，不压图 */
+.desk{display:flex;flex-direction:column;min-height:auto;padding-bottom:4px}
+.desk-stage{position:relative;inset:auto;width:100%;aspect-ratio:9/16;flex:none;overflow:hidden}
+.desk-scene{position:relative;left:auto;top:auto;transform:none;width:100%;height:100%;aspect-ratio:auto}
+.desk-copy{position:relative;left:auto;top:auto;transform:none;width:auto;max-width:none;margin:20px;padding:22px 20px 20px;background:linear-gradient(180deg,#14110e,rgba(20,17,14,.92))}
+.desk-copy h1{font-size:clamp(1.9rem,8vw,2.4rem)}
+.desk-line{font-size:15.5px}
+.desk-kicker{margin-top:20px}
+.dc-log{max-height:220px}
+.dc-in input{font-size:16px;min-height:44px}
+.dc-in button{min-height:44px;padding:0 18px}
+/* 以下百分比对应 desk-mobile.png（832×1472，9:16） */
+.hs-music{left:5.4%;top:34.3%;width:31%;height:24.5%}
+.hs-blog{left:23.4%;top:14.6%;width:67.5%;height:19.6%}
+.hs-courses{left:36%;top:41%;width:42%;height:10%}
+.hs-inference{left:83.5%;top:42%;width:9%;height:7.5%}
+.hs-fde{left:58.5%;top:63.3%;width:26.5%;height:21%}
+.hs-compute{left:46.5%;top:53.5%;width:20.5%;height:9.5%}
+/* 手机上纸片不贴物件，改成从底部滑上来的半屏卡片（覆盖脚本写的 left/top）；层级高于右下角「主题」按钮。纸感照旧，但不旋转、不切角、不画指示三角 */
+.desk-pn{--sw:100vw;--sh:100vh;position:fixed;z-index:60;left:0 !important;right:0;top:auto !important;bottom:0;width:100%;max-height:60vh;border-radius:16px 16px 0 0;transform:translateY(100%);transform-origin:50% 100% !important;opacity:1;box-shadow:0 -10px 40px rgba(0,0,0,.4);transition:opacity .22s ease,transform .22s var(--ease)}
+.desk-pn.on{transform:none}
+.desk-pn::after{display:none}
+.pn-in{border-radius:16px 16px 0 0;clip-path:none;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.pn-x{width:44px;height:44px;line-height:44px;top:8px;right:8px}
+.pn-list a{padding:10px 0}
+}
 </style>
 <link rel='stylesheet' href='/theme.css'>
 </head>
@@ -221,7 +350,7 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
 <nav><a href='#about'>介绍</a><a href='#work'>工作</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><a href='#life'>生活</a><a href='/chat'>聊聊</a></nav>
 </div></header>
 <main id='top' class='frame'>
-<section class='sec pad' id='about'><div id='hero'></div></section>
+<section class='sec' id='about'><div id='hero'></div></section>
 <section class='sec pad' id='work'><div id='areas'></div></section>
 <section class='sec pad' id='life'><div id='life-box'></div></section>
 <section class='sec pad' id='services'><div id='offers'></div></section>
@@ -238,16 +367,105 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
   function pad2(n){n=parseInt(n,10)||0;return (n<10?'0':'')+n}
   var $=function(id){return document.getElementById(id)};
 
+  // 首屏桌面场景：热区用绝对定位 + CSS 百分比（样式在 <style> 的 .desk 区块里）
+  function heroChat(){
+    return '<div class="desk-chat"><div class="dc-log" id="dc-log" aria-live="polite" hidden></div>'
+      +'<form class="dc-in" id="dc-form" autocomplete="off"><input id="dc-input" maxlength="300" placeholder="问点什么，比如：你们做 GEO 是怎么回事？" aria-label="给分身发消息"><button id="dc-send" type="submit">发送</button></form></div>';
+  }
+  // 六个物件 → 六张纸片，与 lib/render_home.js 的 DESK_PANELS 同一份表；前端兜底渲染时博客纸片只放简介和链接
+  var DESK_PANELS=[
+    ['music','架子鼓','音乐','写歌、编曲、玩声音。新歌《一公里的晚风》在音乐专区可以直接听。','/music'],
+    ['blog','显示器','博客','关于 AI 落地、FDE 和产品的长文与随笔。','/blog'],
+    ['compute','木盒','算力专区','模型 API 比价、Token 工厂、GPU 规格选型，每天自动采集官方页面价格，不做估算。','/compute'],
+    ['courses','键盘','课程','FDE 前线部署工程师等系列课程：从需求翻译到项目交付，讲 AI 落地真正难的部分。','/courses'],
+    ['inference','鼠标','推理优化','每天自动抓取 arXiv 新论文、推理框架版本与工程实践，按 KV cache / 投机解码、量化蒸馏、长上下文、服务调度归档。','/inference'],
+    ['fde','小玩偶','FDE 专区','进到客户现场做 AI 改造：国内外真实落地案例与方法论，每条都标了出处。','/fde']
+  ];
   function renderHero(d){
     var p=d.profile||{};
     var facts=(d.facts||[]).map(function(f){return '<li><span class="k">'+esc(f.k)+'</span><span class="v">'+esc(f.v)+'</span></li>'}).join('');
-    var av=safeUrl(p.avatar)||((p.avatar||'').indexOf('/posts-img/uploads/')===0&&(p.avatar||'').indexOf('..')<0?p.avatar:'');
-    var pic=av?'<img src="'+esc(av)+'" alt="'+esc(p.name)+'">':esc((p.name||'').slice(0,1));
-    $('hero').innerHTML='<div class="hero"><div class="hero-id"><div class="portrait">'+pic+'</div><div><p class="hero-meta">'+esc(p.name)+(p.alias?' / '+esc(p.alias):'')+'</p><h1>'+esc(p.headline)+'</h1></div></div>'
-      +'<p class="lead">'+esc(p.intro)+'</p>'
-      +'<div class="hero-actions"><a class="btn solid" href="#work">看看我在做什么</a><a class="btn" href="#contact">跟我聊聊</a></div></div>'
-      +(facts?'<ul class="facts">'+facts+'</ul>':'');
+    var nm=esc(p.name)+(p.alias?' / '+esc(p.alias):'');
+    var spots=DESK_PANELS.map(function(s){
+      return '<button type="button" class="hs hs-'+s[0]+'" data-panel="'+s[0]+'" aria-label="'+esc(s[2]+'（'+s[1]+'）')+'" aria-haspopup="dialog" aria-expanded="false" aria-controls="pn-'+s[0]+'"></button>';
+    }).join('');
+    var panels=DESK_PANELS.map(function(s){
+      return '<div class="desk-pn" id="pn-'+s[0]+'" role="dialog" aria-labelledby="pn-'+s[0]+'-t" tabindex="-1" hidden>'
+        +'<button type="button" class="pn-x" aria-label="关闭">×</button><div class="pn-in">'
+        +'<p class="pn-k">'+esc(s[1])+'</p><p class="pn-t" id="pn-'+s[0]+'-t">'+esc(s[2])+'</p><p class="pn-d">'+esc(s[3])+'</p>'
+        +'<a class="pn-go" href="'+s[4]+'">进去看看 →</a></div></div>';
+    }).join('');
+    $('hero').innerHTML='<div class="desk"><div class="desk-stage"><div class="desk-scene">'
+      +'<picture><source media="(max-width:768px)" srcset="/home/desk-mobile.png"><img src="/home/desk-wide.png" alt="刘涛的书桌：架子鼓、显示器、键盘、鼠标、小木偶和木盒" fetchpriority="high"></picture>'
+      +'<div class="desk-dim" aria-hidden="true"></div>'+spots+'</div></div>'+panels
+      +'<div class="desk-copy"><h1>'+nm+'</h1><p class="desk-line">'+esc(p.headline)+'</p><p class="desk-kicker">跟我聊聊</p>'+heroChat()+'</div></div>'
+      +(facts?'<div class="pad"><ul class="facts">'+facts+'</ul></div>':'');
   }
+
+  // ---- 首屏纸片：点物件原地展开，不跳转。事件委托到 document，SSR 直出和 renderHero 两种 DOM 都能用 ----
+  (function(){
+    var cur=null,trig=null,mq=window.matchMedia('(max-width:768px)');
+    function deskOf(el){return el&&el.closest?el.closest('.desk'):null}
+    // 纸片位置、展开方向（transform-origin）全部由 CSS 按物件写死（见 <style> 里的 #pn-*，桌面端按场景坐标映射，手机端是底部卡片）；
+    // 这里只清掉可能残留的内联定位，让 CSS 生效
+    function place(pn){
+      pn.style.left='';pn.style.top='';pn.style.transformOrigin='';
+    }
+    function close(restore){
+      if(!cur)return;
+      var pn=cur,b=trig;cur=trig=null;
+      pn.classList.remove('on');pn.hidden=true;
+      if(b)b.setAttribute('aria-expanded','false');
+      var dk=deskOf(pn);if(dk)dk.classList.remove('pn-open');
+      if(restore&&b&&document.contains(b))b.focus({preventScroll:true});
+    }
+    function open(btn){
+      var pn=document.getElementById('pn-'+btn.getAttribute('data-panel'));if(!pn)return;
+      if(cur===pn){close(true);return}   // 再点同一个物件 = 收起
+      close(false);                       // 同一时间只开一张
+      pn.hidden=false;place(pn,btn);void pn.offsetWidth;pn.classList.add('on');
+      btn.setAttribute('aria-expanded','true');
+      var dk=deskOf(pn);if(dk)dk.classList.add('pn-open');
+      cur=pn;trig=btn;
+      pn.focus({preventScroll:true});
+    }
+    document.addEventListener('click',function(e){
+      var t=e.target;if(!t||!t.closest)return;
+      var b=t.closest('#hero .hs[data-panel]');
+      if(b){e.preventDefault();open(b);return}
+      if(!cur)return;
+      if(t.closest('.pn-x')){close(true);return}
+      // 点纸片外面（含暗层）关闭；焦点原本在纸片里或落到 body 时才还给热区，点对话框输入框时不抢焦点
+      if(!cur.contains(t)){var a=document.activeElement;close(!a||a===document.body||cur.contains(a))}
+    });
+    document.addEventListener('keydown',function(e){if(cur&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();close(true)}});
+    function re(){if(cur&&trig)place(cur,trig)}
+    window.addEventListener('resize',re);
+    if(mq.addEventListener)mq.addEventListener('change',re);else if(mq.addListener)mq.addListener(re);
+  })();
+
+  // ---- 首屏纸片坐标系：--sw/--sh 取 .desk-scene 的真实宽高（公式 max(100%,16/9·100vh) 和实际布局不一致）----
+  // 注意：纸片 .desk-pn 是 .desk 的子节点，不在 .desk-scene 里，所以变量要写到共同祖先 .desk 才能被纸片继承；
+  // 同时写到 .desk-scene 上，方便自身读取和调试。
+  var deskRO=null;
+  function syncSceneMetrics(){
+    var scene=document.querySelector('.desk-scene');if(!scene)return;
+    var r=scene.getBoundingClientRect();if(!r.width||!r.height)return;
+    var sw=r.width+'px',sh=r.height+'px';
+    scene.style.setProperty('--sw',sw);scene.style.setProperty('--sh',sh);
+    var desk=scene.closest('.desk');
+    if(desk){desk.style.setProperty('--sw',sw);desk.style.setProperty('--sh',sh)}
+    // 图片加载完尺寸才准；renderHero 会换掉整段 DOM，所以每次都尝试绑定
+    var img=scene.querySelector('img');
+    if(img&&!img.__smBound){img.__smBound=true;if(!img.complete)img.addEventListener('load',syncSceneMetrics)}
+    if(window.ResizeObserver&&!deskRO){deskRO=new ResizeObserver(function(){syncSceneMetrics()})}
+    if(deskRO)deskRO.observe(scene);
+  }
+  var smRaf=0;
+  function queueSyncSceneMetrics(){if(smRaf)return;smRaf=requestAnimationFrame(function(){smRaf=0;syncSceneMetrics()})}
+  if(document.readyState==='complete'||document.readyState==='interactive')queueSyncSceneMetrics();
+  else document.addEventListener('DOMContentLoaded',queueSyncSceneMetrics);
+  window.addEventListener('resize',queueSyncSceneMetrics);
+  window.addEventListener('load',queueSyncSceneMetrics);
 
   function renderAreas(d){
     var list=d.workAreas||[];
@@ -413,9 +631,85 @@ footer a{display:inline-block;padding:12px 0;margin:-12px 0}
     });
   })();
 
+  // ---- 首屏对话框：直接 POST /api/chat，SSE 解析方式与 /chat 页一致 ----
+  (function(){
+    var busy=false,uid='';
+    function cookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
+    // uid 存 localStorage（aiucc_uid）；服务端在 X-UID 头里回传，浏览器也会自动落 tid cookie
+    function saveUid(u){
+      if(!u)return;uid=u;
+      try{localStorage.setItem('aiucc_uid',u)}catch(e){}
+      if(cookie('tid')!==u)document.cookie='tid='+u+'; Path=/; Max-Age=31536000; SameSite=Lax';
+    }
+    try{uid=localStorage.getItem('aiucc_uid')||''}catch(e){}
+    if(!uid)uid=cookie('tid');
+    function log(){return document.getElementById('dc-log')}
+    // 追加一条消息；对话区首次有内容才展开，最多保留最近 6 轮（12 条）
+    function add(cls,t){
+      var b=log();if(!b)return null;
+      var e=document.createElement('div');e.className='dc-msg '+cls;e.textContent=t;
+      b.hidden=false;b.appendChild(e);b.scrollTop=b.scrollHeight;
+      while(b.children.length>12)b.removeChild(b.firstChild);
+      return e;
+    }
+    // 打字机：到达的内容先入队，再逐字吐出（与 /chat 页同一套节奏）
+    function typer(el){
+      var q=[],shown='',timer=0,dead=false,waiters=[];
+      function settle(){var w=waiters;waiters=[];w.forEach(function(f){f()})}
+      function tick(){
+        timer=0;if(dead)return;
+        var n=document.hidden?q.length:1;
+        shown+=q.splice(0,n).join('');el.textContent=shown;
+        var b=log();if(b)b.scrollTop=b.scrollHeight;
+        if(q.length)timer=setTimeout(tick,Math.max(10,Math.min(60,1000/q.length)));else settle();
+      }
+      return {
+        push:function(s){q=q.concat(Array.from(s));if(!timer&&!dead)timer=setTimeout(tick,0)},
+        done:function(){return new Promise(function(r){if(dead||(!q.length&&!timer))r();else waiters.push(r)})},
+        stop:function(){dead=true;clearTimeout(timer);q=[];settle()}
+      };
+    }
+    function send(text){
+      text=String(text||'').trim();if(!text||busy)return;
+      var input=document.getElementById('dc-input'),btn=document.getElementById('dc-send');
+      busy=true;if(btn)btn.disabled=true;if(input)input.value='';
+      add('me',text);
+      var out=add('bot','…'),got='',tp=typer(out);
+      var payload={message:text};if(uid)payload.uid=uid;
+      fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){
+        var hu=r.headers.get('X-UID');if(hu)saveUid(hu);
+        // 503 / 429 / 502 都是 JSON error：原样显示后端文案，不静默
+        if(!r.ok||!r.body){return r.json().catch(function(){return{}}).then(function(j){throw new Error(j.error||'分身这会儿没响应，稍后再试。')})}
+        var rd=r.body.getReader(),dec=new TextDecoder(),buf='';
+        function pump(){return rd.read().then(function(x){
+          if(x.done)return;
+          buf+=dec.decode(x.value,{stream:true});
+          var i;while((i=buf.indexOf('\n\n'))>=0){var line=buf.slice(0,i).trim();buf=buf.slice(i+2);
+            if(line.indexOf('data:')!==0)continue;var d=line.slice(5).trim();if(d==='[DONE]')continue;
+            try{var o=JSON.parse(d);if(o.uid)saveUid(o.uid);if(o.content){got+=o.content;tp.push(o.content)}}catch(e){}
+          }
+          return pump()})}
+        return pump();
+      }).then(function(){
+        if(!got){out.className='dc-msg err';out.textContent='分身没有给出回答，请换个问法再试。';return}
+        return tp.done();
+      }).catch(function(e){
+        tp.stop();out.className='dc-msg err';out.textContent=(e&&e.message)||'网络不太稳，稍后再试。';
+      }).then(function(){busy=false;if(btn)btn.disabled=false;if(input)input.focus()});
+    }
+    // 事件委托：SSR 直出和前端重渲染出来的 #dc-form 都能用
+    document.addEventListener('submit',function(e){
+      var f=e.target;if(!f||f.id!=='dc-form')return;e.preventDefault();
+      var i=document.getElementById('dc-input');send(i?i.value:'');
+    });
+  })();
+
   fetch('/api/site',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    renderHero(d);renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();loadCompute();loadFde();
-  }).catch(function(){$('hero').innerHTML='<h1>页面内容加载失败</h1><p class="lead">请刷新重试。</p>'});
+    // 服务端已直出首屏时不再重渲染，避免把已经开始的对话（#dc-log）冲掉
+    if(!$('hero').children.length)renderHero(d);
+    syncSceneMetrics();
+    renderAreas(d);renderLife(d);renderOffers(d);renderContact(d);loadInference();loadCompute();loadFde();
+  }).catch(function(){if(!$('hero').children.length)$('hero').innerHTML='<h1>页面内容加载失败</h1><p class="lead">请刷新重试。</p>'});
 })();
 </script>
 <script src='/theme.js'></script>
