@@ -73,7 +73,11 @@ BAD_GUARD = re.compile(
     r'lattice quantiz|codebook|data synchronization|incremental backup|'
     # 边界：实时直接改权重、对齐式流式生成（无快餐式 accept/reject 验证）不属于推理工程
     r'unlearning|\bunwrite\b|record deletion|diffusion streaming|acceptance-aligned|'
-    r'linear attention (capacity|memory|recall)|associative memory capacity', re.I)
+    r'linear attention (capacity|memory|recall)|associative memory capacity|'
+    # 边界：注意力容量理论、多模态视觉 token 剪枝不属于纯 LLM 推理加速
+    r'superlinear capacity|visual token|multimodal|'
+    # 边界：经典小模型（BiLSTM/CNN/情感分类）压到 CPU 不算 LLM 推理
+    r'bilstm|sentiment classifier|sentiment classification', re.I)
 
 # 每个方向的核心证据词：命中越多排越前，避免「先到先得」把好论文挤掉
 SIGNAL = {
