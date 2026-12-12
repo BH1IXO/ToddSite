@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-12 07:05",
- "updated_iso": "2026-12-12T07:05:05.473444+08:00",
+ "updated": "2026-12-13 07:01",
+ "updated_iso": "2026-12-13T07:01:08.969182+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -25,17 +25,17 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "LoopD: Diffusion Drafting for Looped Language Models",
-   "date": "2026-12-02",
-   "url": "https://arxiv.org/abs/2612.03418v1",
-   "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
    "date": "2026-12-07",
    "url": "https://arxiv.org/abs/2612.11533v1",
    "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Outlier-Preserved Quantization for Speculative Decoding",
+   "date": "2026-12-10",
+   "url": "https://arxiv.org/abs/2612.16478v1",
+   "summary": "Quantizing a draft model reduces its execution cost but can lower speculative acceptance, offsetting the benefit of faster drafting…"
   },
   {
    "group": "量化 / 蒸馏",
