@@ -1,21 +1,7 @@
 {
- "updated": "2026-12-13 07:01",
- "updated_iso": "2026-12-13T07:01:08.969182+08:00",
+ "updated": "2026-12-14 07:02",
+ "updated_iso": "2026-12-14T07:02:29.286397+08:00",
  "papers": [
-  {
-   "group": "KV cache / 投机解码",
-   "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
-   "date": "2026-12-03",
-   "url": "https://arxiv.org/abs/2612.06227v1",
-   "summary": "Parallel drafters such as DFlash and DSpark generate token blocks efficiently, yet speculative decoding still serializes drafting and verification: the next block cannot be drafted until the current…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Beyond the Drafting Boundary: Bi-Grained Self-Speculative Decoding via Verifier-Aligned Draft Subnets",
-   "date": "2026-12-03",
-   "url": "https://arxiv.org/abs/2612.05672v1",
-   "summary": "With the widespread deployment of large language models (LLMs) in long-sequence generation, the core optimization objective is shifting from solely improving model quality to balancing generation…"
-  },
   {
    "group": "KV cache / 投机解码",
    "title": "ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum",
@@ -38,11 +24,18 @@
    "summary": "Quantizing a draft model reduces its execution cost but can lower speculative acceptance, offsetting the benefit of faster drafting…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine",
+   "group": "KV cache / 投机解码",
+   "title": "KVCC: Compiling KV Cache Optimizations into Production Inference Engines",
    "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.15928v1",
-   "summary": "Below two bits per weight, distilled language models keep most of their knowledge but lose long-chain reasoning: a $1.30$ GB ternary Qwen3.5-4B retains $86\\%$ of the bf16 core score but only $29\\%$…"
+   "url": "https://arxiv.org/abs/2612.16243v1",
+   "summary": "KV cache optimizations, i.e., methods that modify the shape, data type, or content of the KV cache of LLMs, show large throughput gains and latency reductions in their research prototypes, yet they…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "TraCT: Disaggregated LLM Serving with CXL Shared Memory KV Cache at Rack Scale",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.13607v1",
+   "summary": "Disaggregated LLM serving improves resource efficiency by separating prefill and decode, but requires transferring key/value (KV) cache tensors between workers, typically through the network stack…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -53,13 +46,6 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "A Survey of Large Language Model Quantization: Representation, Optimization, System, Evaluation, Application and Frontier",
-   "date": "2026-12-03",
-   "url": "https://arxiv.org/abs/2612.04985v1",
-   "summary": "Large language models (LLMs) exhibit increasingly complex reasoning and agentic capabilities, broadening their applicability to diverse real-world tasks…"
-  },
-  {
-   "group": "量化 / 蒸馏",
    "title": "FR-FP4: Designing a Fault-Resilient FP4 Quantization for LLMs",
    "date": "2026-12-09",
    "url": "https://arxiv.org/abs/2612.15379v1",
@@ -67,10 +53,24 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "Cryptanalytic Extraction of Deeper Quantized Neural Networks Beyond float64",
-   "date": "2026-12-04",
-   "url": "https://arxiv.org/abs/2612.07540v1",
-   "summary": "Cryptanalytic model extraction recovers the parameters of a neural network, up to its symmetries, from black-box queries alone…"
+   "title": "Stand Alone, Improve Together: Distributed Error-Aware Collaborative Inference for Edge Large Language Models",
+   "date": "2026-12-10",
+   "url": "https://arxiv.org/abs/2612.16026v1",
+   "summary": "Large language models are increasingly expected to run on edge and personal devices, where low-bit quantization enables local inference under constrained resource budgets…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Shortening Reasoning Traces in Quantized Models via Risk-Adaptive Probe Scheduling",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.12491v1",
+   "summary": "Low-bit quantization reduces per-token decoding costs, but quantized reasoning models often generate longer trajectories that offset these savings…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Unifying Mixed-Precision KV Cache Policies for LLM Serving with Allotrope",
+   "date": "2026-12-09",
+   "url": "https://arxiv.org/abs/2612.14202v1",
+   "summary": "Long-context workloads, e.g., multi-turn dialogue, RAG, and agentic tasks, inflate KV cache memory and limit serving performance…"
   },
   {
    "group": "长上下文加速",
@@ -81,13 +81,6 @@
   },
   {
    "group": "长上下文加速",
-   "title": "CanonSparse: Replaying Sparse Computation Patterns for Efficient Long-Context Reinforcement Learning",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16055v1",
-   "summary": "In this paper, we observe that sparse computation patterns, including sparse attention selections and expert routing decisions, can be replayed within and across the rollout and training stages in…"
-  },
-  {
-   "group": "长上下文加速",
    "title": "Jumpin' Jack Flash: Enabling Long-context Decoding at Scale with ASU",
    "date": "2026-12-09",
    "url": "https://arxiv.org/abs/2612.14543v1",
@@ -95,10 +88,17 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Tree-MSA: Eliminating Prefix Recomputation in Production-Scale Agent RL with MiniMax Sparse Attention",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16864v1",
-   "summary": "In agentic reinforcement learning (agent RL), multi-turn trajectories frequently branch from shared interaction histories rather than strictly extending prior turns, forcing training updates to…"
+   "title": "A Tile-Based Sparse Grouped-Query Attention Accelerator for Long-Context LLMs",
+   "date": "2026-12-08",
+   "url": "https://arxiv.org/abs/2612.12722v1",
+   "summary": "Grouped-query attention (GQA) reduces LLM KV-cache overhead via KV-head sharing, but conventional head-centric sparse-attention accelerators underutilize cross-head data reuse…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "AtFree: Evidence Selection Before Prefill for Long-Context LLM Inference",
+   "date": "2026-12-09",
+   "url": "https://arxiv.org/abs/2612.14279v1",
+   "summary": "Long-context large language models (LLMs) are increasingly used to interact with large document collections, including reports, research papers, and retrieved documents…"
   },
   {
    "group": "服务框架 / 调度",
@@ -116,13 +116,6 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "SiblingAttention: Efficient Prefill-Decode Attention Parallelism via Tensor-Vector Specialization",
-   "date": "2026-12-03",
-   "url": "https://arxiv.org/abs/2612.05716v1",
-   "summary": "To improve GPU utilization, modern large language model (LLM) serving systems leverage hybrid batching and chunked prefill techniques to process prefill and decode requests together…"
-  },
-  {
-   "group": "服务框架 / 调度",
    "title": "Throughput optimal batching of tokens for LLM Inference",
    "date": "2026-12-05",
    "url": "https://arxiv.org/abs/2612.08824v1",
@@ -134,6 +127,13 @@
    "date": "2026-12-10",
    "url": "https://arxiv.org/abs/2612.16214v1",
    "summary": "Recursive self-improvement (RSI) enables LLM agents to automatically optimize LLM serving engines across kernels, schedulers, and parallel topologies, unlocking substantial throughput and latency…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "DepthPivot: Moving the Prefill-Decode Boundary in LLM Serving",
+   "date": "2026-12-04",
+   "url": "https://arxiv.org/abs/2612.07221v1",
+   "summary": "Prefill-Decode (PD) disaggregation is used to run the two phases of LLM serving on separate GPU pools, but each request is handed off to the decode pool only after the final model layer…"
   }
  ],
  "frameworks": [
