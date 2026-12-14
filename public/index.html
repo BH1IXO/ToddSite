@@ -35,7 +35,7 @@ section#about{padding:0;margin:0}
    两层都只在 hover / 键盘焦点 / 纸片打开时淡入，:hover 带一次 lum 呼吸。
    光圈是正圆：伪元素取热区长边（cqmax）做直径的正方形，渐变用 closest-side，
    保证 82%~100% 这一圈在盒子内就已归零——盒子边缘处透明度恰为 0，不会被裁出边线。 */
-.hs{position:absolute;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;appearance:none;container-type:size}
+.hs{position:absolute;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent;appearance:none;container-type:size}
 .hs::before,.hs::after{content:'';position:absolute;left:50%;top:50%;width:120%;height:120%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;border:0;filter:none;transition:opacity .32s ease}
 @supports (width:1cqmax){.hs::before{width:118cqmax;height:118cqmax}.hs::after{width:150cqmax;height:150cqmax}}
 .hs::before{background:radial-gradient(circle closest-side at 50% 50%,rgba(255,226,168,.60) 0%,rgba(255,206,140,.34) 34%,rgba(255,198,130,.12) 62%,transparent 82%);mix-blend-mode:screen}
@@ -49,12 +49,14 @@ section#about{padding:0;margin:0}
 @media (hover:hover){.hs:hover .hs-t{opacity:1}}
 
 /* 热区坐标：宽屏 desk-wide.png 1664×936（PIL 逐物件量，见交付清单） */
-.hs-work{left:40.3%;top:7.4%;width:24.4%;height:32.4%}
-.hs-life{left:9.9%;top:10.6%;width:26.4%;height:50.6%}
-.hs-services{left:54.2%;top:40%;width:17.7%;height:21.8%}
-.hs-courses{left:38.5%;top:64%;width:24.1%;height:21.4%}
-.hs-inference{left:64.7%;top:76.2%;width:5%;height:9.4%}
-.hs-fde{left:72.4%;top:33.4%;width:11.2%;height:48.9%}
+.hs-life{left:24.94%;top:44.231%;width:4.868%;height:5.449%}
+.hs-courses{left:65.204%;top:18.056%;width:10.577%;height:23.825%}
+.hs-zone3{left:19.531%;top:64.103%;width:7.993%;height:16.56%}
+.hs-k12{left:28.966%;top:62.821%;width:6.49%;height:11.966%}
+.hs-works{left:62.019%;top:45.513%;width:4.688%;height:4.915%}
+.hs-blog{left:39.784%;top:66.453%;width:22.837%;height:18.162%}
+.hs-work{left:43.389%;top:14.316%;width:17.789%;height:13.675%}
+.hs-services{left:77.224%;top:47.756%;width:4.748%;height:6.944%}
 
 /* 标语：主人手写的图，不是文字。透明底彩铅质感，不加滤镜/阴影/背景块。
    图本身已按屏幕透视旋转约 5.9°（286×150），页面不再做任何 rotate/skew。
@@ -265,12 +267,15 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 .dcp-form input{font-size:16px;min-height:44px}
 .dcp-send{width:40px;height:40px}
 /* 竖屏热区坐标：desk-mobile.png 1248×1664 */
-.hs-work{left:37.9%;top:10.8%;width:26.8%;height:24%}
-.hs-life{left:1.9%;top:17.8%;width:35.6%;height:33.5%}
-.hs-services{left:76%;top:37.4%;width:18%;height:13.4%}
-.hs-courses{left:26.4%;top:52.6%;width:42.4%;height:24.8%}
-.hs-inference{left:60.3%;top:71.4%;width:10.1%;height:10%}
-.hs-fde{left:71.9%;top:51.2%;width:14.7%;height:27.4%}
+/* 窄屏待校准：先与宽屏同值，竖图物件位置需人工核对 */
+.hs-life{left:24.94%;top:44.231%;width:4.868%;height:5.449%}
+.hs-courses{left:65.204%;top:18.056%;width:10.577%;height:23.825%}
+.hs-zone3{left:19.531%;top:64.103%;width:7.993%;height:16.56%}
+.hs-k12{left:28.966%;top:62.821%;width:6.49%;height:11.966%}
+.hs-works{left:62.019%;top:45.513%;width:4.688%;height:4.915%}
+.hs-blog{left:39.784%;top:66.453%;width:22.837%;height:18.162%}
+.hs-work{left:43.389%;top:14.316%;width:17.789%;height:13.675%}
+.hs-services{left:77.224%;top:47.756%;width:4.748%;height:6.944%}
 /* 手机藏宝图：贴底、宽 calc(100vw - 24px)、最高 60dvh；动画简化为从下往上卷开
    （clip-path inset(100% 0 0 0)→0，480ms）。下拉关闭逻辑不变（拖拽时临时写 translateY 内联 transform）。 */
 .pn-map{position:fixed;left:12px;right:auto;bottom:0;top:auto !important;width:calc(100vw - 24px);max-height:60dvh;transform:none;opacity:1;z-index:60;will-change:transform}
