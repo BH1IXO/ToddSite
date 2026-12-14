@@ -1,3 +1,15 @@
+/* 全站基础层：首页暖色铅笔手稿风，作为默认主题。
+   放在所有 data-palette 规则之前；data-palette 选择器优先级更高，用户显式选皮肤时覆盖这里。 */
+:root{
+  --bg:#F7F0E8;
+  --card:#FDFAF4;
+  --fg:#2a2015;
+  --mute:#8b7861;
+  --line:rgba(96,72,40,.2);
+  --accent:#a9622a;
+  --soft:#F1E7D6;
+  color-scheme:light;
+}
 :root[data-palette='ocean'][data-mode='light']{--bg:#F5F9FC;--fg:#0B2540;--mute:#5B7189;--line:#D5E3EF;--card:#FFFFFF;--soft:#E9F1F8;--accent:#0A6CBF}
 :root[data-palette='ocean'][data-mode='dark']{--bg:#07131F;--fg:#E6F1FB;--mute:#8FA7BD;--line:#183247;--card:#0B1B2B;--soft:#0F2338;--accent:#4DA3E8}
 :root[data-palette='forest'][data-mode='light']{--bg:#F6F8F3;--fg:#1B2A1E;--mute:#66756A;--line:#DCE5D8;--card:#FFFFFF;--soft:#EAF0E5;--accent:#2F7D4F}
