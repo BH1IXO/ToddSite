@@ -56,7 +56,7 @@ section#about{padding:0;margin:0}
 
 /* 场景里的两个小入口：鼠标左键上的绿色心跳点（开分身面板）、耳机上的透明播放按钮。
    坐标系与热区一致（宽屏 1664×936 百分比），层级在热区(z3)与标语(z4)之上、藏宝图(z20)之下。 */
-.hs-mouse-dot{position:absolute;z-index:5;left:66%;top:78%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border:0;border-radius:50%;
+.hs-mouse-dot{position:absolute;z-index:5;left:calc(66% + 5px);top:78%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border:0;border-radius:50%;
   background:radial-gradient(circle at 35% 35%, #6BE58A, #17A94F);cursor:pointer;padding:0;
   box-shadow:0 0 0 0 rgba(23,169,79,.75);animation:mouse-beat 1.5s ease-in-out infinite}
 @keyframes mouse-beat{
@@ -64,13 +64,21 @@ section#about{padding:0;margin:0}
   30%{transform:scale(1.15);box-shadow:0 0 0 7px rgba(23,169,79,0)}
   60%{transform:scale(.95)}
   100%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,0)}}
-.hs-ph-play{position:absolute;z-index:5;left:46.2%;top:48.3%;width:44px;height:44px;transform:translate(-50%,-50%);
-  border:1.5px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.14);
-  backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;cursor:pointer;
-  transition:background .2s,transform .2s;padding:0}
-.hs-ph-play:hover{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.08)}
+.hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:44px;height:44px;transform:translate(-50%,-50%) scale(.86);
+  border:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.52), rgba(255,255,255,.16) 46%, rgba(255,255,255,.07) 72%);
+  -webkit-backdrop-filter:blur(3px) saturate(1.15);backdrop-filter:blur(3px) saturate(1.15);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(255,255,255,.18),0 1px 6px rgba(40,28,14,.10);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  opacity:0;pointer-events:none;
+  transition:opacity .22s var(--ease),background .2s,transform .22s var(--ease)}
+/* 鼠标靠近耳机区域时由 JS 加 .near 类浮出 */
+.hs-ph-play:hover,.hs-ph-play:hover,.hs-ph-play:focus-visible,.hs-ph-play.playing,.hs-ph-play.near{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.hs-ph-play:hover{background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.68), rgba(255,255,255,.26) 46%, rgba(255,255,255,.12) 72%)}
+@media (hover:none){.hs-ph-play{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}}
 .hs-ph-play svg{width:16px;height:16px;fill:#fff;margin-left:2px}
 .hs-ph-play.playing svg{display:none}
+
 .hs-ph-play.playing::after{content:'';display:block;width:11px;height:13px;
   border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
 
@@ -86,13 +94,13 @@ picture.desk-slogan img{display:block;width:100%;height:100%;object-fit:contain;
 picture.desk-slogan.is-m{display:none}
 
 /* 右下角头像按钮：47×47 圆形，柔和投影，无描边；内层 .av-bob 做轻微上下跳动，外层 transform 专注缩放/淡出 */
-.desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:#a9622a;cursor:pointer;
-  box-shadow:0 5px 14px -4px rgba(74,48,20,.30);
+.desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:none;cursor:pointer;
+  box-shadow:none;
   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),opacity 180ms var(--ease)}
-.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 2.4s ease-in-out infinite}
+.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 1s ease-out 1 both}
 @keyframes av-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .desk-av img{display:block;width:100%;height:100%;border-radius:999px;object-fit:cover;object-position:50% 45%;pointer-events:none}
-.desk-av:hover{transform:scale(1.06);box-shadow:0 8px 18px -5px rgba(74,48,20,.38),0 2px 6px rgba(74,48,20,.18)}
+.desk-av:hover{transform:scale(1.06)}
 .desk-av[aria-expanded='true']{transform:scale(1.03)}
 .desk-av:hover .av-bob,.desk-av[aria-expanded='true'] .av-bob{animation-play-state:paused}
 /* 藏宝图展开时头像让位，不要浮在纸面上 */
@@ -552,6 +560,24 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
   function wirePlay(){
     var btn=document.querySelector('.hs-ph-play');if(!btn||btn.dataset.wired)return;
     btn.dataset.wired='1';
+    // 鼠标靠近耳机（按钮中心半径 ~72px 内）才浮出按钮；触屏常显
+    if(window.matchMedia('(hover:hover)').matches){
+      var scene=document.querySelector('.desk-scene');
+      if(scene){
+        var R=72, ticking=false;
+        scene.addEventListener('pointermove',function(e){
+          if(ticking)return;ticking=true;
+          requestAnimationFrame(function(){
+            ticking=false;
+            var r=btn.getBoundingClientRect();
+            var cx=r.left+r.width/2, cy=r.top+r.height/2;
+            var d=Math.hypot(e.clientX-cx,e.clientY-cy);
+            btn.classList.toggle('near', d<R);
+          });
+        });
+        scene.addEventListener('pointerleave',function(){btn.classList.remove('near')});
+      }
+    }
     var audio=null;
     function sync(on){
       btn.classList.toggle('playing',!!on);
