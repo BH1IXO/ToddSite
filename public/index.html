@@ -56,14 +56,30 @@ section#about{padding:0;margin:0}
 
 /* 场景里的两个小入口：鼠标左键上的绿色心跳点（开分身面板）、耳机上的透明播放按钮。
    坐标系与热区一致（宽屏 1664×936 百分比），层级在热区(z3)与标语(z4)之上、藏宝图(z20)之下。 */
-.hs-mouse-dot{position:absolute;z-index:5;left:calc(66% + 5px);top:78%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border:0;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%, #6BE58A, #17A94F);cursor:pointer;padding:0;
-  box-shadow:0 0 0 0 rgba(23,169,79,.75);animation:mouse-beat 1.5s ease-in-out infinite}
+/* 鼠标左键上的玻璃点：通透 + 细亮边 + 顶高光，底下透出插画本身 */
+.hs-mouse-dot{position:absolute;z-index:6;left:calc(66% + 5px);top:78%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  border:0;border-radius:50%;cursor:pointer;padding:0;
+  background:
+    radial-gradient(52% 26% at 50% 1%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.55) 42%, rgba(255,255,255,0) 78%),
+    radial-gradient(34% 34% at 28% 24%, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 74%),
+    radial-gradient(60% 40% at 62% 98%, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 72%),
+    linear-gradient(172deg, rgba(238,250,244,.06) 0%, rgba(255,255,255,0) 52%, rgba(226,242,233,.09) 100%);
+  -webkit-backdrop-filter:blur(1px) saturate(1.9) brightness(1.12) contrast(1.08);
+  backdrop-filter:blur(1px) saturate(1.9) brightness(1.12) contrast(1.08);
+  box-shadow:
+    0 0 0 .8px rgba(255,255,255,.82),
+    0 0 0 1.5px rgba(255,255,255,.26),
+    0 0 0 1.9px rgba(52,84,64,.10),
+    inset 0 1px 1.2px rgba(255,255,255,.95),
+    inset 0 -1.5px 3px rgba(255,255,255,.30),
+    inset 1px 0 1.5px rgba(255,255,255,.24),
+    0 2px 7px -1px rgba(46,30,12,.26);
+  animation:mouse-beat 1.9s ease-in-out infinite}
+/* 呼吸：只做极轻的缩放与光晕外扩，保持玻璃形状不糊 */
 @keyframes mouse-beat{
-  0%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,.7)}
-  30%{transform:scale(1.15);box-shadow:0 0 0 7px rgba(23,169,79,0)}
-  60%{transform:scale(.95)}
-  100%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,0)}}
+  0%{transform:scale(1);box-shadow:0 0 0 .8px rgba(255,255,255,.82),0 0 0 1.5px rgba(255,255,255,.26),0 0 0 1.9px rgba(52,84,64,.10),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1.5px 3px rgba(255,255,255,.34),inset 1px 0 1.5px rgba(255,255,255,.28),0 2px 6px -1px rgba(46,30,12,.30),0 0 0 0 rgba(255,255,255,.55)}
+  45%{transform:scale(1.1);box-shadow:0 0 0 .9px rgba(255,255,255,.92),0 0 0 1.7px rgba(255,255,255,.34),0 0 0 2.1px rgba(52,84,64,.09),inset 0 1px 1.5px rgba(255,255,255,1),inset 0 -1.5px 3px rgba(255,255,255,.4),inset 1px 0 1.5px rgba(255,255,255,.34),0 2px 8px -1px rgba(46,30,12,.26),0 0 0 6px rgba(255,255,255,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 .8px rgba(255,255,255,.82),0 0 0 1.5px rgba(255,255,255,.26),0 0 0 1.9px rgba(52,84,64,.10),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1.5px 3px rgba(255,255,255,.34),inset 1px 0 1.5px rgba(255,255,255,.28),0 2px 6px -1px rgba(46,30,12,.30),0 0 0 0 rgba(255,255,255,0)}}
 .hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:52px;height:52px;transform:translate(-50%,-50%) scale(.8);
   border:0;border-radius:50%;padding:0;
   /* 真玻璃三要素：中间通透(不填白) + 边缘细锐亮线 + 顶部弧形镜面反光 */
@@ -323,6 +339,8 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .pn-soc-row{display:flex;flex-wrap:wrap;gap:6px}
 .pn-soc-row a,.pn-soc-row>span{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid rgba(122,86,38,.30);border-radius:2px 8px 3px 6px;font-size:11.5px;line-height:1.2;text-decoration:none;color:#5c4a33}
 .pn-soc-row img{width:13px;height:13px;opacity:.7}
+.pn-soc .soc-h{margin:0 0 7px;font-family:var(--sans);font-size:11.5px;color:#7a6244}
+.pn-soc .soc-h b{color:#3a2a16;font-weight:600}
 /* 藏宝图底部的原站导航 */
 .pn-nav{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:16px;padding-top:10px;border-top:1px dashed rgba(122,86,38,.28);font-size:12px}
 .pn-nav a,.pn-nav button{padding:2px 0;border:0;background:none;cursor:pointer;color:#5c4a33;text-decoration:none;border-bottom:1px solid transparent}
