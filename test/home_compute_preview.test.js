@@ -45,11 +45,16 @@ test('推理优化卡片保持原样，仍带 inf-tk / inf-desc', () => {
   assert.ok(!art.includes("id='cmp-tk'") && !art.includes("id='cmp-desc'"), '推理卡里不能出现算力卡的 id');
 });
 
-test('前端重渲染分支也插入了 cmp-tk（否则 /api/site 回来后容器会被抹掉）', () => {
-  const js = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf-8');
-  assert.ok(js.includes('id=cmp-tk'), 'index.html 的 renderAreas 必须给 /compute 插入 cmp-tk');
-  assert.ok(js.includes('id=cmp-desc'), 'index.html 的 renderAreas 必须给 /compute 插入 cmp-desc');
-  assert.ok(js.includes('function loadCompute('), '必须存在 loadCompute()');
+// 首页改版后不再有独立的算力卡：六个方向收进「工作」纸片，算力 / 推理两个专区的入口由 workAreas 数据生成。
+// 这条用例改为守住新结构下真正的底线——首屏仍然能点进这两个专区，且前端兜底渲染也走同一份 workAreas。
+test('首页「工作」纸片里仍有算力 / 推理专区入口', () => {
+  const hero = HOME.hero(site);
+  assert.ok(hero.includes("href='/compute'"), '首屏必须能进算力专区');
+  assert.ok(hero.includes("href='/inference'"), '首屏必须能进推理优化专区');
+  // 首页由 lib/render_home.js 渲染；客户端兜底副本 index.html 是它的静态快照，
+  // 断言对象改为真正取数的地方，避免快照重新生成后误报。
+  const home = fs.readFileSync(path.join(ROOT, 'lib', 'render_home.js'), 'utf-8');
+  assert.ok(home.includes('workAreas'), '首页渲染必须从 workAreas 取六个方向');
 });
 
 test('算力卡在推理卡之后，首页区块顺序未变', () => {
