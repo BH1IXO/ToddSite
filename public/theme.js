@@ -2,14 +2,22 @@
 var K='lt-palette',M='lt-mode';
 var P=[['mono','极简黑白','#111111'],['ocean','海洋','#0A6CBF'],['forest','森林','#2F7D4F'],['sunset','日落','#E4572E'],['violet','紫罗兰','#6B3FD4'],['paper','纸本','#8A5A2B']];
 var r=document.documentElement,mq=window.matchMedia('(prefers-color-scheme: dark)');
-function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+// 读 localStorage：没记录就返回 null，表示「没选过」，交给 theme.css 基础层（暖色）当默认
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var pal=get(K,'mono'),md=get(M,'system');
-if(!P.some(function(x){return x[0]===pal}))pal='mono';
-function eff(){return md==='dark'||md==='light'?md:(mq.matches?'dark':'light')}
-function apply(){if(md==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',md);r.setAttribute('data-palette',pal);r.setAttribute('data-mode',eff())}
+var rawPal=get(K),rawM=get(M);
+var pal=rawPal&&P.some(function(x){return x[0]===rawPal})?rawPal:null;   // 没选过 = null
+var md=(rawM==='dark'||rawM==='light'||rawM==='system')?rawM:null;        // 没选过 = null
+// 只有用户手动选过才往 <html> 写属性；什么都没选时保持干净，让暖色基础层生效。
+// 选了皮肤或模式才写 data-mode，因为 data-palette 变体的选择器都要求同时有 data-mode。
+function apply(){
+  var mode=(md==='light'||md==='dark')?md:(mq.matches?'dark':'light');
+  if(pal)r.setAttribute('data-palette',pal);else r.removeAttribute('data-palette');
+  if(pal||md)r.setAttribute('data-mode',mode);else r.removeAttribute('data-mode');
+  if(md==='light'||md==='dark')r.setAttribute('data-theme',md);else r.removeAttribute('data-theme');
+}
 apply();
-if(mq.addEventListener)mq.addEventListener('change',apply);
+if(mq.addEventListener)mq.addEventListener('change',function(){if(md==='system')apply()});
 function build(){
 var box=document.createElement('div');box.className='theme-fab';
 var b=document.createElement('button');b.type='button';b.className='tf-btn';b.textContent='主题';b.setAttribute('aria-expanded','false');
