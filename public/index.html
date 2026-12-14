@@ -264,11 +264,12 @@ html,body{background:#F7F0E8}
 .desk-stage{position:relative;inset:auto;flex:0 0 auto;height:0;min-height:0;background:#F7F0E8}
 picture.desk-slogan{display:none}
 /* 竖屏图中间没有干净的横带，标语放在图下方居中，不贴底边；fit() 会把它算进可用高度 */
-picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transform:none;width:78%;max-width:none;margin:0 auto;padding:14px 0 calc(22px + env(safe-area-inset-bottom));pointer-events:none}
-.desk-av{width:42px;height:42px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transform:none;width:78%;max-width:none;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 0 10px;order:-1;pointer-events:none}
+/* 竖屏标语：原稿墨色偏浅，米色底上欠对比，只加一层极轻同色投影提清晰度，不改墨色不改字形 */
+picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) drop-shadow(0 1px 1.5px rgba(86,60,30,.18))}
+.desk-av{width:42px;height:42px;right:16px;top:calc(14px + env(safe-area-inset-top));bottom:auto}
 /* 竖图里的两个小入口：坐标按 desk-mobile.png 1248×1664 给初值，实测后再校 */
-.hs-mouse-dot{left:64.3%;top:74%}
-.hs-ph-play{left:67.6%;top:46.5%}
+.hs-mouse-dot,.hs-ph-play{display:none}
 /* 面板：全宽底部抽屉，88% 高，可下滑关闭 */
 .desk-chatpn{left:0;right:0;bottom:0;width:auto;max-width:none;height:88dvh;max-height:88dvh;opacity:1;transform:translateY(100%);transform-origin:50% 100%;transition:transform .3s var(--ease);z-index:60;will-change:transform}
 .desk-chatpn.on{transform:translateY(0)}
