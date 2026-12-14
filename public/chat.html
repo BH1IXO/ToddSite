@@ -6,8 +6,8 @@
 <title>跟我聊聊 · 刘涛 Todd</title>
 <style>
 /* 布局：线框内居中，对话窗口占满剩余高度 */
-:root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;--w:72rem;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
+:root{--w:72rem;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
 :root[data-theme='dark']{--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.8;-webkit-font-smoothing:antialiased}
@@ -21,7 +21,7 @@ main{padding-top:40px;padding-bottom:60px;max-width:52rem}
 h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:10px 0 0;font-weight:600}
 .lead{color:var(--mute);margin:14px 0 22px;max-width:52ch;line-height:1.7}
 .chat{border:1px solid #E6E6EA;border-radius:14px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12)}
-@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .chat{border-color:#2E2E35;box-shadow:0 1px 2px rgba(0,0,0,.3)}}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']:not([data-theme='light']) .chat{border-color:#2E2E35;box-shadow:0 1px 2px rgba(0,0,0,.3)}}
 :root[data-theme='dark'] .chat{border-color:#2E2E35;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .chat-top{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .chat-top b{color:var(--fg)}
