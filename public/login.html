@@ -7,8 +7,8 @@
 <title>登录 / 注册 · 刘涛 Todd</title>
 <style>
 /* 读者登录 / 注册：手机号 + 密码；注册时微信号必填。登录状态在 HttpOnly cookie 里，页面脚本不碰 */
-:root{--bg:#FFFFFF;--fg:#111111;--mute:#6B6B72;--line:#E4E4E7;--soft:#F7F7F8;--err:#C62828;--ok:#2E7D32;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--soft:#16161A;--err:#EF5350;--ok:#66BB6A;color-scheme:dark}}
+:root{--err:#C62828;--ok:#2E7D32;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--soft:#16161A;--err:#EF5350;--ok:#66BB6A;color-scheme:dark}}
 :root[data-theme='dark']{--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--soft:#16161A;--err:#EF5350;--ok:#66BB6A;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
