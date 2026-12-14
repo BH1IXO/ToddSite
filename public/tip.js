@@ -1,13 +1,13 @@
 (function(){
 'use strict';
-var TABS=[{id:'wechat',name:'微信',src:'/pay/wechat.png',hint:'打开微信，扫一扫'},{id:'alipay',name:'支付宝',src:'/pay/alipay.png',hint:'打开支付宝，扫一扫'}];
+var TABS=[{id:'wechat',name:'微信',src:'/pay/wechat.png',hint:''},{id:'alipay',name:'支付宝',src:'/pay/alipay.png',hint:''}];
 var CSS=''
 +'.tip-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}'
 +'.tip-ov[hidden]{display:none}'
 +'.tip-box{position:relative;width:100%;max-width:340px;max-height:100%;overflow-y:auto;background:var(--card,#FDFAF4);color:var(--fg,#2B1A12);border:1px solid var(--line,rgba(96,72,40,.22));border-radius:10px;padding:22px 20px 18px;box-shadow:0 24px 60px -18px rgba(40,24,8,.45),0 6px 18px rgba(40,24,8,.16);font-family:var(--sans)}'
 +'.tip-x{position:absolute;top:4px;right:4px;width:44px;height:44px;font:inherit;font-size:22px;line-height:1;cursor:pointer;color:var(--mute,#8a7357);background:transparent;border:0}'
 +'.tip-x:hover{color:var(--fg,#2B1A12)}'
-+'.tip-t{margin:0 0 4px;padding-right:36px;font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.02em}'
++'.tip-t{margin:0 0 16px;padding-right:36px;font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.02em}'
 +'.tip-s{margin:0 0 14px;font-size:13px;line-height:1.7;color:var(--mute,#6B5A44)}'
 +'.tip-tabs{display:flex;gap:6px;margin-bottom:14px}'
 +'.tip-tab{flex:1;min-height:40px;font:inherit;font-size:14px;cursor:pointer;color:var(--mute,#6B5A44);background:transparent;border:1px solid var(--line,rgba(96,72,40,.22));border-radius:4px}'
@@ -27,7 +27,7 @@ ov.addEventListener('click',function(e){if(e.target===ov)close()});
 box=el('div','tip-box');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','tip-title');
 var x=el('button','tip-x','×');x.type='button';x.setAttribute('aria-label','关闭');x.addEventListener('click',close);
 var t=el('h2','tip-t','请我喝杯咖啡');t.id='tip-title';
-var s=el('p','tip-s','内容对你有帮助的话，随意支持一下。完全自愿，不影响任何使用。');
+var s=el('p','tip-s','');
 var tabs=el('div','tip-tabs');tabs.setAttribute('role','tablist');
 TABS.forEach(function(d,i){
 var b=el('button','tip-tab',d.name);b.type='button';b.id='tip-tab-'+d.id;b.setAttribute('role','tab');b.setAttribute('aria-controls','tip-panel');
@@ -38,9 +38,9 @@ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=(i+(e.key
 btns.push(b);tabs.appendChild(b)
 });
 qr=el('div','tip-qr');qr.id='tip-panel';qr.setAttribute('role','tabpanel');
-hint=el('p','tip-h');
+hint=el('p','tip-h');hint.hidden=true;
 var more=el('p','tip-m');var a=el('a',null,'打赏会用在哪里 →');a.href='/support';more.appendChild(a);
-box.appendChild(x);box.appendChild(t);box.appendChild(s);box.appendChild(tabs);box.appendChild(qr);box.appendChild(hint);box.appendChild(more);
+box.appendChild(x);box.appendChild(t);box.appendChild(tabs);box.appendChild(qr);box.appendChild(more);
 ov.appendChild(box);document.body.appendChild(ov);
 built=true;
 }
@@ -52,7 +52,7 @@ qr.textContent='';
 var img=new Image();img.alt=d.name+'收款码';
 img.onerror=function(){if(qr.firstChild!==img)return;qr.textContent='';qr.appendChild(el('p',null,'收款码暂时还没放上来，可以先看看打赏页的说明。'))};
 img.src=d.src;qr.appendChild(img);
-hint.textContent=d.hint+'，金额随意';
+;
 }
 function onKey(e){
 if(e.key==='Escape'){e.preventDefault();close();return}
