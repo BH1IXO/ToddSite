@@ -64,23 +64,102 @@ section#about{padding:0;margin:0}
   30%{transform:scale(1.15);box-shadow:0 0 0 7px rgba(23,169,79,0)}
   60%{transform:scale(.95)}
   100%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,0)}}
-.hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:44px;height:44px;transform:translate(-50%,-50%) scale(.86);
-  border:0;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.52), rgba(255,255,255,.16) 46%, rgba(255,255,255,.07) 72%);
-  -webkit-backdrop-filter:blur(3px) saturate(1.15);backdrop-filter:blur(3px) saturate(1.15);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(255,255,255,.18),0 1px 6px rgba(40,28,14,.10);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+.hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:52px;height:52px;transform:translate(-50%,-50%) scale(.8);
+  border:0;border-radius:50%;padding:0;
+  /* 真玻璃三要素：中间通透(不填白) + 边缘细锐亮线 + 顶部弧形镜面反光 */
+  background:
+    /* ① 顶部弧形镜面高光：要亮要窄，真玻璃最标志性的特征 */
+    radial-gradient(50% 24% at 50% 1%, rgba(255,255,255,1) 0%, rgba(255,255,255,.68) 36%, rgba(255,255,255,0) 76%),
+    /* ② 左上折射光斑 */
+    radial-gradient(32% 32% at 23% 21%, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 72%),
+    /* ③ 右下薄雾反光 */
+    radial-gradient(54% 32% at 64% 97%, rgba(255,255,255,.24) 0%, rgba(255,255,255,0) 70%),
+    /* ④ 内部几乎全透，只留极淡冷调 */
+    linear-gradient(170deg, rgba(242,251,254,.05) 0%, rgba(255,255,255,0) 50%, rgba(228,243,249,.07) 100%);
+  -webkit-backdrop-filter:blur(1px) saturate(2.2) brightness(1.15) contrast(1.12);
+  backdrop-filter:blur(1px) saturate(2.2) brightness(1.15) contrast(1.12);
+  box-shadow:
+    /* 外圈：一圈很细很亮的实线，把玻璃边切成锐利的 */
+    0 0 0 1px rgba(255,255,255,.98),
+    0 0 0 2px rgba(255,255,255,.32),
+    0 0 0 2.5px rgba(255,255,255,.10),
+    /* 内壁：顶部亮、底部暗，制造厚度 */
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 4px rgba(255,255,255,.30),
+    inset 1px 0 2px rgba(255,255,255,.42),
+    inset -1px 0 2px rgba(255,255,255,.42),
+    inset 0 -1px 3px rgba(90,120,140,.14),
+    /* 落地投影：让玻璃"浮"起来 */
+    0 3px 12px rgba(40,28,14,.16),
+    0 1px 3px rgba(40,28,14,.10);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
   opacity:0;pointer-events:none;
-  transition:opacity .22s var(--ease),background .2s,transform .22s var(--ease)}
+  transition:opacity .24s var(--ease),box-shadow .24s var(--ease),transform .24s var(--ease)}
 /* 鼠标靠近耳机区域时由 JS 加 .near 类浮出 */
-.hs-ph-play:hover,.hs-ph-play:hover,.hs-ph-play:focus-visible,.hs-ph-play.playing,.hs-ph-play.near{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.hs-ph-play:hover{background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.68), rgba(255,255,255,.26) 46%, rgba(255,255,255,.12) 72%)}
+.hs-ph-play:hover,.hs-ph-play:focus-visible,.hs-ph-play.playing,.hs-ph-play.near{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.hs-ph-play:hover{
+  background:
+    radial-gradient(58% 34% at 50% 4%, rgba(255,255,255,1) 0%, rgba(255,255,255,.68) 34%, rgba(255,255,255,0) 72%),
+    radial-gradient(46% 46% at 26% 24%, rgba(255,255,255,.70) 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(70% 42% at 50% 104%, rgba(255,255,255,.46) 0%, rgba(255,255,255,0) 68%),
+    linear-gradient(168deg, rgba(236,248,252,.18) 0%, rgba(255,255,255,.02) 46%, rgba(222,238,244,.20) 100%);
+  box-shadow:
+    0 0 0 .75px rgba(255,255,255,1),
+    0 0 0 1.5px rgba(255,255,255,.38),
+    inset 0 1.5px 1.5px rgba(255,255,255,1),
+    inset 0 -2px 5px rgba(255,255,255,.40),
+    inset 1px 0 3px rgba(255,255,255,.55),
+    inset -1px 0 3px rgba(255,255,255,.55),
+    0 4px 18px rgba(40,28,14,.20),
+    0 1px 4px rgba(40,28,14,.12)}
 @media (hover:none){.hs-ph-play{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}}
-.hs-ph-play svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.hs-ph-play svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(30,50,60,.42))}
+/* 玻璃高光：用伪元素单独画，不受背景层叠加冲淡 */
+/* 顶部高光弧：纯白实心 + 深色托底，浅背景上也能看见 */
+.hs-ph-play::before{content:'';position:absolute;left:13%;right:13%;top:4%;height:40%;
+  border-radius:50%;
+  background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.92) 30%,rgba(255,255,255,.35) 68%,rgba(255,255,255,0) 100%);
+  box-shadow:0 1px 3px rgba(60,90,110,.18);
+  filter:blur(.5px);pointer-events:none}
+/* 底部反光 */
+.hs-ph-play::after{content:'';position:absolute;left:26%;right:26%;bottom:8%;height:16%;
+  border-radius:50%;background:linear-gradient(0deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+  filter:blur(1px);pointer-events:none}
+/* 茶杯热区：透明，点一下冒出小头像说话 */
+.hs-cup{position:absolute;z-index:5;left:63.22%;top:57.91%;width:8.71%;height:15.5%;
+  border:0;background:none;padding:0;cursor:pointer}
+/* 说完就消失的小头像气泡 */
+.cup-tip{position:absolute;z-index:9;width:auto;max-width:none;
+  display:flex;align-items:center;gap:9px;
+  padding:9px 15px 9px 9px;border-radius:999px;
+  background:rgba(253,250,244,.97);
+  border:1px solid rgba(96,72,40,.20);
+  box-shadow:0 6px 20px -6px rgba(74,48,20,.32),0 2px 6px rgba(74,48,20,.12);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translateY(6px) scale(.9);
+  transform-origin:0 100%;
+  transition:opacity .26s var(--ease),transform .34s cubic-bezier(.2,1.5,.4,1)}
+.cup-tip.on{opacity:1;transform:translateY(0) scale(1)}
+.cup-tip img{display:block;width:34px;height:34px;border-radius:999px;object-fit:cover;
+  box-shadow:0 0 0 2px #FEFEFE,0 2px 6px rgba(74,48,20,.22)}
+.cup-tip span{font-size:14px;line-height:1.35;color:#4a3418;letter-spacing:-.01em;font-weight:500}
+/* 气泡尖角指向杯子 */
+.cup-tip::after{content:'';position:absolute;left:22px;bottom:-5px;width:10px;height:10px;
+  background:inherit;border-right:1px solid rgba(96,72,40,.20);border-bottom:1px solid rgba(96,72,40,.20);
+  transform:rotate(45deg);border-radius:0 0 2px 0}
+@media (hover:none){.hs-cup::after{content:'';position:absolute;inset:-10%;border-radius:50%;
+  box-shadow:0 0 0 0 rgba(169,98,42,.5);animation:cup-pulse 2.6s ease-out infinite}}
+@keyframes cup-pulse{0%{box-shadow:0 0 0 0 rgba(169,98,42,.42)}70%,100%{box-shadow:0 0 0 14px rgba(169,98,42,0)}}
 .hs-ph-play.playing svg{display:none}
+/* 播放中：两条白色竖杠 */
+.hs-ph-play.playing span.pause{display:flex;gap:4px;align-items:center;justify-content:center}
+.hs-ph-play span.pause{display:none}
+.hs-ph-play span.pause i{display:block;width:4px;height:16px;border-radius:1px;background:#fff;
+  filter:drop-shadow(0 1px 2px rgba(30,50,60,.42))}
 
-.hs-ph-play.playing::after{content:'';display:block;width:11px;height:13px;
-  border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
+.hs-ph-play.playing::after{content:'';position:absolute;left:26%;right:26%;bottom:8%;height:16%;
+  border-radius:50%;background:linear-gradient(0deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+  filter:blur(1px);pointer-events:none}
 
 /* 标语：主人手写的图，不是文字。透明底彩铅质感，不加滤镜/阴影/背景块。
    图本身已按屏幕透视旋转约 5.9°（286×150），页面不再做任何 rotate/skew。
@@ -277,7 +356,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) drop-shadow(0 1px 1.5px rgba(86,60,30,.18))}
 .desk-av{width:42px;height:42px;right:16px;top:calc(14px + env(safe-area-inset-top));bottom:auto}
 /* 竖图里的两个小入口：坐标按 desk-mobile.png 1248×1664 给初值，实测后再校 */
-.hs-mouse-dot,.hs-ph-play{display:none}
+.hs-mouse-dot,.hs-ph-play,.hs-cup{display:none}
 /* 面板：全宽底部抽屉，88% 高，可下滑关闭 */
 .desk-chatpn{left:0;right:0;bottom:0;width:auto;max-width:none;height:88dvh;max-height:88dvh;opacity:1;transform:translateY(100%);transform-origin:50% 100%;transition:transform .3s var(--ease);z-index:60;will-change:transform}
 .desk-chatpn.on{transform:translateY(0)}
@@ -395,7 +474,11 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
     return "<p class='pn-d'>"+MINI[id]+'</p>'+(e?"<a class='pn-go pn-enter' href='"+e[0]+"'>"+e[1]+'</a>':'');
   }
   function panels(){
-    return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0]))}).join('');
+    // 绿点专用的个人介绍面板（兜底版只给一句 + 入口，完整内容由 SSR 直出）
+    var about=shell('about','刘涛 Todd',
+      "<p class='pn-d'>做 AI 落地、写代码、也写书。把想法做成能跑的东西，是我一直没变的事。</p>"
+      +"<a class='pn-go' href='/chat'>去和我的 AI 分身聊聊 →</a>");
+    return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0]))}).join('')+about;
   }
   function heroHtml(d){
     return "<div class='desk'><div class='desk-stage'><div class='desk-scene'>"
@@ -537,7 +620,7 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
     var scene=document.querySelector('.desk-scene');if(!scene)return;
     if(!scene.querySelector('.hs-mouse-dot')){
       var dot=document.createElement('button');
-      dot.type='button';dot.className='hs-mouse-dot';dot.setAttribute('aria-label','跟我聊聊');
+      dot.type='button';dot.className='hs-mouse-dot';dot.setAttribute('aria-label','我的个人介绍');
       dot.setAttribute('aria-haspopup','dialog');dot.setAttribute('aria-controls','desk-chatpn');dot.setAttribute('aria-expanded','false');
       scene.appendChild(dot);
     }
@@ -545,8 +628,19 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
       var pb=document.createElement('button');
       pb.type='button';pb.className='hs-ph-play';
       pb.setAttribute('aria-label','播放《一公里的晚风》');
-      pb.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.5v15l13-7.5z'/></svg>";
+      pb.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.5v15l13-7.5z'/></svg><span class='pause'><i></i><i></i></span>";
       scene.appendChild(pb);
+    }
+    // 茶杯：点一下冒小头像说话，说完自己收
+    if(!scene.querySelector('.hs-cup')){
+      var cup=document.createElement('button');
+      cup.type='button';cup.className='hs-cup';cup.setAttribute('aria-label','请我喝杯咖啡');
+      scene.appendChild(cup);
+      var tip=document.createElement('div');
+      tip.className='cup-tip';tip.id='cup-tip';
+      tip.setAttribute('role','status');tip.setAttribute('aria-live','polite');
+      tip.innerHTML="<img src='/posts-img/uploads/avatar-square.jpg' alt='' width='34' height='34' decoding='async'><span>要请我喝杯咖啡吗？</span>";
+      scene.appendChild(tip);
     }
   }
 
@@ -596,12 +690,46 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
       }else{audio.pause();sync(false)}
     });
   }
+  // 绿点：打开个人介绍面板（面板本身不占热区，没有独立的 data-panel 按钮）
+  function openAbout(){
+    var pn=document.getElementById('pn-about');
+    if(!pn)return;
+    if(cur===pn){close(true);return}
+    close(false);
+    pn.hidden=false;
+    // 贴着绿点定位
+    var dot=document.querySelector('.hs-mouse-dot'), scene=document.querySelector('.desk-scene');
+    if(dot&&scene){
+      place(pn, dot);
+    }
+    void pn.offsetWidth;
+    pn.classList.add('on');
+    var desk=pn.closest('.desk');if(desk)desk.classList.add('pn-open');
+    cur=pn;trig=dot||null;
+    try{pn.focus({preventScroll:true})}catch(e){pn.focus()}
+  }
+
+  var cupTimer=null;
+  function showCupTip(){
+    var tip=document.getElementById('cup-tip'), cup=document.querySelector('.hs-cup');
+    if(!tip||!cup)return;
+    var scene=document.querySelector('.desk-scene');
+    var cb=cup.getBoundingClientRect(), sb=scene.getBoundingClientRect();
+    tip.style.left=(cb.right-sb.left-6)+'px';
+    tip.style.top=(cb.top-sb.top+4)+'px';
+    tip.classList.add('on');
+    if(cupTimer)clearTimeout(cupTimer);
+    cupTimer=setTimeout(function(){tip.classList.remove('on')},3200);
+  }
+
   function wireScene(){mountScene();wirePlay()}
 
   document.addEventListener('click',function(e){
     if(Date.now()<suppress)return;
     var t=e.target;if(!t||!t.closest)return;
-    if(t.closest('.desk-av')||t.closest('.hs-mouse-dot')){e.preventDefault();toggleChat();return}
+    if(t.closest('.hs-mouse-dot')){e.preventDefault();closeChat(false);openAbout();return}
+    if(t.closest('.hs-cup')){e.preventDefault();showCupTip();return}
+    if(t.closest('.desk-av')){e.preventDefault();toggleChat();return}
     if(t.closest('.dcp-x')){e.preventDefault();closeChat(true);return}
     var b=t.closest('[data-panel]');
     if(b){e.preventDefault();closeChat(false);open(b);return}
