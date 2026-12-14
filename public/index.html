@@ -54,6 +54,26 @@ section#about{padding:0;margin:0}
 .hs-work{left:43.389%;top:14.316%;width:17.789%;height:13.675%}
 .hs-services{left:77.224%;top:47.756%;width:4.748%;height:6.944%}
 
+/* 场景里的两个小入口：鼠标左键上的绿色心跳点（开分身面板）、耳机上的透明播放按钮。
+   坐标系与热区一致（宽屏 1664×936 百分比），层级在热区(z3)与标语(z4)之上、藏宝图(z20)之下。 */
+.hs-mouse-dot{position:absolute;z-index:5;left:66%;top:78%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border:0;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #6BE58A, #17A94F);cursor:pointer;padding:0;
+  box-shadow:0 0 0 0 rgba(23,169,79,.75);animation:mouse-beat 1.5s ease-in-out infinite}
+@keyframes mouse-beat{
+  0%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,.7)}
+  30%{transform:scale(1.15);box-shadow:0 0 0 7px rgba(23,169,79,0)}
+  60%{transform:scale(.95)}
+  100%{transform:scale(.85);box-shadow:0 0 0 0 rgba(23,169,79,0)}}
+.hs-ph-play{position:absolute;z-index:5;left:46.2%;top:48.3%;width:44px;height:44px;transform:translate(-50%,-50%);
+  border:1.5px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.14);
+  backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .2s,transform .2s;padding:0}
+.hs-ph-play:hover{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.08)}
+.hs-ph-play svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.hs-ph-play.playing svg{display:none}
+.hs-ph-play.playing::after{content:'';display:block;width:11px;height:13px;
+  border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
+
 /* 标语：主人手写的图，不是文字。透明底彩铅质感，不加滤镜/阴影/背景块。
    图本身已按屏幕透视旋转约 5.9°（286×150），页面不再做任何 rotate/skew。
    宽屏整幅放进显示器的白色屏幕里：坐标按 desk-wide.png 1664×936 用 PIL 量得，
@@ -65,14 +85,16 @@ picture.desk-slogan{position:absolute;left:43.36%;top:10.84%;width:17.74%;height
 picture.desk-slogan img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none;color:transparent}
 picture.desk-slogan.is-m{display:none}
 
-/* 右下角头像按钮：47×47 圆形，白色描边 + 极淡投影 + 一道错位的赭石铅笔弧线 */
+/* 右下角头像按钮：47×47 圆形，柔和投影，无描边；内层 .av-bob 做轻微上下跳动，外层 transform 专注缩放/淡出 */
 .desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:#a9622a;cursor:pointer;
-  box-shadow:0 0 0 2.5px #FEFEFE,0 5px 12px -4px rgba(74,48,20,.34),0 1px 3px rgba(74,48,20,.16);
+  box-shadow:0 5px 14px -4px rgba(74,48,20,.30);
   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),opacity 180ms var(--ease)}
+.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 2.4s ease-in-out infinite}
+@keyframes av-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .desk-av img{display:block;width:100%;height:100%;border-radius:999px;object-fit:cover;object-position:50% 45%;pointer-events:none}
-.desk-av::after{content:'';position:absolute;inset:-6px -5px -7px -7px;border:1px solid rgba(169,98,42,.4);border-radius:999px;transform:rotate(-8deg);pointer-events:none}
-.desk-av:hover{transform:scale(1.06);box-shadow:0 0 0 2.5px #FEFEFE,0 10px 20px -6px rgba(74,48,20,.42),0 2px 6px rgba(74,48,20,.2)}
+.desk-av:hover{transform:scale(1.06);box-shadow:0 8px 18px -5px rgba(74,48,20,.38),0 2px 6px rgba(74,48,20,.18)}
 .desk-av[aria-expanded='true']{transform:scale(1.03)}
+.desk-av:hover .av-bob,.desk-av[aria-expanded='true'] .av-bob{animation-play-state:paused}
 /* 藏宝图展开时头像让位，不要浮在纸面上 */
 body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)}
 
@@ -156,7 +178,6 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .pn-grab{display:none}
 .pn-x{position:absolute;top:7px;right:9px;z-index:4;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer;font-size:15px;line-height:26px;text-align:center;color:rgba(122,86,38,.62)}
 .pn-x:hover{color:#3a2a16}
-.pn-k{margin:0 26px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7a5c33}
 .pn-t{margin:2px 26px 0 0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:#3a2a16}
 .pn-d{margin:9px 0 0;font-size:13.5px;line-height:1.75;color:#4a3720}
 .pn-p{margin:9px 0 0;font-size:13px;line-height:1.8;color:#4a3720}
@@ -209,16 +230,10 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .pn-soc-row{display:flex;flex-wrap:wrap;gap:6px}
 .pn-soc-row a,.pn-soc-row>span{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid rgba(122,86,38,.30);border-radius:2px 8px 3px 6px;font-size:11.5px;line-height:1.2;text-decoration:none;color:#5c4a33}
 .pn-soc-row img{width:13px;height:13px;opacity:.7}
-/* 藏宝图底部的原站导航 + 主题切换 */
+/* 藏宝图底部的原站导航 */
 .pn-nav{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:16px;padding-top:10px;border-top:1px dashed rgba(122,86,38,.28);font-size:12px}
 .pn-nav a,.pn-nav button{padding:2px 0;border:0;background:none;cursor:pointer;color:#5c4a33;text-decoration:none;border-bottom:1px solid transparent}
 .pn-nav a:hover,.pn-nav button:hover{color:#7a4a1c;border-bottom-color:rgba(122,74,28,.45)}
-.pn-theme{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(122,86,38,.28)}
-.pn-theme .pn-sub{margin:0 0 4px}
-.pn-theme .theme-fab{position:static;z-index:auto;align-items:flex-start;gap:6px;flex-direction:column}
-.pn-theme .tf-btn{color:#4a3620;background:none;border:1px solid rgba(122,86,38,.38);border-radius:2px 7px 3px 5px;padding:3px 12px;font-size:12px}
-.pn-theme .tf-panel{background:#f7ecd4;border:1px solid rgba(122,86,38,.30);border-radius:3px 8px 4px 6px;box-shadow:none;padding:6px;min-width:0;gap:2px;margin-top:2px}
-.pn-theme .tf-opt{font-size:12px;color:#4a3620}
 .pn-fine{margin:12px 0 0;display:flex;gap:10px;font-family:var(--mono);font-size:10px;color:#8a6a3e}
 .pn-fine a{text-decoration:none;border-bottom:1px dotted rgba(122,86,38,.44)}
 /* 纸片里的分身对话框 */
@@ -236,7 +251,8 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .dc-in button{font:inherit;font-size:12.5px;cursor:pointer;color:#fbf6ec;background:#6f4a22;border:1px solid #6f4a22;border-radius:2px 7px 3px 6px;padding:7px 14px}
 .dc-in button:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
-.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.desk-dim,.hs::before,.hs::after,.desk-av,.desk-chatpn{transition:none !important;animation:none !important}
+.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.desk-dim,.hs::before,.hs::after,.desk-av,.desk-chatpn,.hs-ph-play{transition:none !important;animation:none !important}
+.av-bob,.hs-mouse-dot{animation:none !important}
 .pn-map .pn-in{clip-path:none;transform:none}
 .pn-roll,.pn-roll2{display:none}
 }
@@ -250,7 +266,9 @@ picture.desk-slogan{display:none}
 /* 竖屏图中间没有干净的横带，标语放在图下方居中，不贴底边；fit() 会把它算进可用高度 */
 picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transform:none;width:78%;max-width:none;margin:0 auto;padding:14px 0 calc(22px + env(safe-area-inset-bottom));pointer-events:none}
 .desk-av{width:42px;height:42px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
-.desk-av::after{inset:-5px -4px -6px -6px}
+/* 竖图里的两个小入口：坐标按 desk-mobile.png 1248×1664 给初值，实测后再校 */
+.hs-mouse-dot{left:64.3%;top:74%}
+.hs-ph-play{left:67.6%;top:46.5%}
 /* 面板：全宽底部抽屉，88% 高，可下滑关闭 */
 .desk-chatpn{left:0;right:0;bottom:0;width:auto;max-width:none;height:88dvh;max-height:88dvh;opacity:1;transform:translateY(100%);transform-origin:50% 100%;transition:transform .3s var(--ease);z-index:60;will-change:transform}
 .desk-chatpn.on{transform:translateY(0)}
@@ -263,14 +281,14 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 .dcp-form input{font-size:16px;min-height:44px}
 .dcp-send{width:40px;height:40px}
 /* 竖屏热区坐标：desk-mobile.png 1248×1664（竖图不贴素材，热区直接对应物件本体） */
-.hs-life{left:2.000%;top:17.000%;width:36.000%;height:35.000%}
-.hs-courses{left:67.000%;top:17.000%;width:25.000%;height:18.000%}
-.hs-zone3{left:6.970%;top:64.380%;width:14.690%;height:18.630%}
-.hs-k12{left:21.660%;top:64.380%;width:14.690%;height:18.630%}
-.hs-works{left:76.000%;top:33.000%;width:20.000%;height:17.000%}
-.hs-blog{left:41.000%;top:66.000%;width:30.000%;height:8.000%}
-.hs-work{left:39.000%;top:11.000%;width:26.000%;height:22.000%}
-.hs-services{left:74.000%;top:66.000%;width:12.000%;height:12.000%}
+.hs-work{left:38.400%;top:11.060%;width:28.160%;height:23.130%}
+.hs-life{left:4.590%;top:26.560%;width:34.490%;height:38.520%}
+.hs-courses{left:66.130%;top:19.170%;width:25.520%;height:16.280%}
+.hs-works{left:64.450%;top:34.800%;width:31.850%;height:19.590%}
+.hs-blog{left:29.560%;top:58.540%;width:38.440%;height:15.100%}
+.hs-services{left:72.380%;top:53.970%;width:19.910%;height:15.920%}
+.hs-zone3{left:4.750%;top:51.000%;width:24.900%;height:32.000%}
+.hs-k12{left:26.600%;top:51.000%;width:26.900%;height:32.000%}
 /* 手机藏宝图：贴底、宽 calc(100vw - 24px)、最高 60dvh；动画简化为从下往上卷开
    （clip-path inset(100% 0 0 0)→0，480ms）。下拉关闭逻辑不变（拖拽时临时写 translateY 内联 transform）。 */
 .pn-map{position:fixed;left:12px;right:auto;bottom:0;top:auto !important;width:calc(100vw - 24px);max-height:60dvh;transform:none;opacity:1;z-index:60;will-change:transform}
@@ -286,7 +304,6 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 .pn-x{width:40px;height:40px;line-height:40px;top:2px;right:4px}
 .pn-t{font-size:20px}
 .pn-list a{padding:3px 0}
-.pn-theme .tf-btn{min-height:36px}
 }
 /* 横屏手机：高度不够，场景水平居中。标语仍在显示器屏幕里（宽屏规则已把它定位进屏幕） */
 @media (max-height:560px) and (min-aspect-ratio:1/1){
@@ -303,7 +320,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 <section class='sec' id='about'><div id='hero'></div></section>
 </main>
 <button type='button' class='desk-av' id='desk-av' aria-haspopup='dialog' aria-expanded='false' aria-controls='desk-chatpn' aria-label='跟 AI 分身聊聊'>
-  <img src='/posts-img/uploads/avatar-square.jpg' alt='' width='47' height='47' decoding='async'>
+  <i class='av-bob'><img src='/posts-img/uploads/avatar-square.jpg' alt='' width='47' height='47' decoding='async'></i>
 </button>
 <section class='desk-chatpn' id='desk-chatpn' role='dialog' aria-labelledby='dcp-t' hidden>
   <div class='dcp-in'>
@@ -333,115 +350,43 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
   'use strict';
   var $=function(id){return document.getElementById(id)};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function safeUrl(u){return /^https?:\/\//.test(u||'')?u:''}
-  function isLocal(u){return /^\/[^\/\\]/.test(u||'')}
-  function filled(v){var s=String(v==null?'':v).trim();return s&&!/待填|待补|待定|暂无|未填|^(无|TBD|TODO|N\/?A|[-—–_.·…]+)$/i.test(s)?s:''}
-  function pad2(n){n=parseInt(n,10)||0;return (n<10?'0':'')+n}
-  var DESK=[['work','显示器','工作','Work'],['life','架子鼓','生活','Life'],['services','木盒','合作','Work with me'],
-    ['courses','键盘','课程','Courses'],['inference','鼠标','推理优化','Inference'],['fde','小玩偶','FDE 专区','Forward deployed'],
-    ['about','名字','关于我','About'],['contact','跟我聊聊','跟我聊聊','Contact']];
+  // 首屏由服务端 lib/render_home.js 直出；下面这段只在 #hero 为空（SSR 没出来）时兜底。
+  // 兜底不重建整套面板内容，只保证 8 个热区按钮存在、每张纸片能开出最小可用的一页。
+  var DESK=[['life','艺术人生','Life'],['courses','课程','Courses'],
+    ['zone3','三大专区','Zones'],['k12','给小朋友','For kids'],
+    ['works','做过的事','Works'],['blog','博客','Blog'],
+    ['work','工作','Work'],['services','合作','Work with me']];
+  // 与服务端 lib/render_home.js 的 ENTER 表对齐；zone3 自己放三个专区入口
+  var ENTER={life:['/music','进入生活专题 →'],courses:['/courses','进入课程专题 →'],
+    k12:['/k12','进入小朋友课程 →'],works:['/blog','看看作品 →'],blog:['/blog','进入博客 →'],
+    work:['/blog','进入工作专题 →'],services:['/chat','进入合作专题 →']};
+  var MINI={life:'音乐、手作，还有别的兴趣。',courses:'FDE 前线部署工程师等系列课程。',
+    zone3:'AI 开发者的三个专区。',k12:'给小朋友的 AI 课。',
+    works:'把想法做成能跑的东西。',blog:'技术、工程和一点生活。',
+    work:'把 AI 从概念推到能上线、能算账的那一层。',services:'接的不多，但每一个都自己下场。'};
 
   function spots(){
-    return DESK.slice(0,6).map(function(s){
-      return "<button type='button' class='hs hs-"+s[0]+"' data-panel='"+s[0]+"' aria-label='"+esc(s[1]+'：'+s[2])+"' aria-haspopup='dialog' aria-expanded='false' aria-controls='pn-"+s[0]+"'></button>';
+    return DESK.map(function(s){
+      return "<button type='button' class='hs hs-"+s[0]+"' data-panel='"+s[0]+"' aria-label='"+esc(s[1])+"' aria-haspopup='dialog' aria-expanded='false' aria-controls='pn-"+s[0]+"'></button>";
     }).join('');
   }
-  // 每张纸片末尾统一的「进入专题页」入口（与服务端 lib/render_home.js 的 ENTER 表一致）
-  var ENTER={work:['/blog','进入工作专题 →'],life:['/music','进入生活专题 →'],services:['/chat','进入合作专题 →'],courses:['/courses','进入课程专题 →'],
-    inference:['/inference','进入推理优化专题 →'],fde:['/fde','进入 FDE 专题 →'],about:['/blog','进入关于专题 →'],contact:['/chat','进入聊聊专题 →']};
-  function enterLink(id,body){
-    var e=ENTER[id];if(!e)return '';
-    var a="<a class='pn-go pn-enter' href='"+e[0]+"'>"+e[1]+'</a>';
-    return String(body||'').trim().slice(-a.length)===a?'':a;
-  }
-  function shell(id,obj,title,kicker,body){
+  function shell(id,title,body){
     return "<div class='pn-map' id='pn-"+id+"' role='dialog' aria-labelledby='pn-"+id+"-t' tabindex='-1' hidden>"
       +"<i class='pn-roll' aria-hidden='true'></i><i class='pn-roll2' aria-hidden='true'></i>"
       +"<div class='pn-in'><i class='pn-grab' aria-hidden='true'></i><i class='pn-top-rule' aria-hidden='true'></i><button type='button' class='pn-x' aria-label='关闭'>✕</button>"
-      +"<div class='pn-map-in'><p class='pn-k'>"+esc(obj)+' / '+esc(kicker)+"</p><h2 class='pn-t' id='pn-"+id+"-t'>"+esc(title)+'</h2>'
-      +body+enterLink(id,body)+'</div></div></div>';
+      +"<div class='pn-map-in'><h2 class='pn-t' id='pn-"+id+"-t'>"+esc(title)+'</h2>'
+      +body+'</div></div></div>';
   }
-  function pnWork(d){
-    var dirs=(d.workAreas||[]).map(function(a,i){
-      var its=(a.items||[]).map(function(it){
-        var ext=safeUrl(it.url),loc=!ext&&isLocal(it.url),u=ext||(loc?it.url:'');
-        var nm=esc(it.name)+(ext?' ↗':(u?' →':''));
-        var label=u?"<a href='"+esc(u)+"'"+(ext?" target='_blank' rel='noopener noreferrer'":'')+'>'+nm+'</a>':'<span>'+nm+'</span>';
-        return '<li>'+label+(it.desc?'<em>'+esc(it.desc)+'</em>':'')+'</li>';
-      }).join('');
-      var pts=(a.points||[]).map(function(x){return '<i>'+esc(x)+'</i>'}).join('');
-      return "<section class='pn-dir'><p class='pn-tag'>"+pad2(i+1)+' / '+esc(a.key||'')+'</p><h3>'+esc(a.title)+'</h3><p>'+esc(a.desc)+'</p>'
-        +(pts?"<div class='pn-chips'>"+pts+'</div>':'')+(its?"<ul class='pn-mini'>"+its+'</ul>':'')+'</section>';
-    }).join('');
-    return "<p class='pn-d'>六个方向，一条主线：把 AI 从概念推到能上线、能算账的那一层。</p>"+dirs+"<a class='pn-go' href='/blog'>博客全部文章 →</a>";
+  function panelBody(id){
+    if(id==='zone3'){
+      return "<p class='pn-d'>"+MINI.zone3+"</p><ul class='pn-links'>"
+        +"<li><a href='/fde'>FDE 专区 →</a></li><li><a href='/compute'>算力专区 →</a></li><li><a href='/inference'>推理优化专区 →</a></li></ul>";
+    }
+    var e=ENTER[id];
+    return "<p class='pn-d'>"+MINI[id]+'</p>'+(e?"<a class='pn-go pn-enter' href='"+e[0]+"'>"+e[1]+'</a>':'');
   }
-  function pnLife(d){
-    var cards=(d.life||[]).map(function(x){
-      return '<li><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p>'+(x.title==='音乐创作'?"<a class='pn-go' href='/music'>去音乐专区 →</a>":'')+'</li>';
-    }).join('');
-    return "<p class='pn-d'>这些也是我的一部分，不少想法反而是从这里来的。</p><ul class='pn-cards'>"+cards+"</ul><a class='pn-go' href='/music'>听《一公里的晚风》 →</a>";
-  }
-  function pnServices(d){
-    var tiles=(d.offers||[]).map(function(o,i){
-      return "<li><p class='pn-tag'>"+pad2(i+1)+" / 合作</p><h3>"+esc(o.title)+'</h3><p>'+esc(o.desc)+'</p>'
-        +"<p class='pn-meta'><span>"+esc(o.price||'')+"</span><a href='/chat'>咨询 →</a></p></li>";
-    }).join('');
-    return "<p class='pn-d'>接的不多，但每一个都自己下场。</p><ul class='pn-cards'>"+tiles+'</ul>';
-  }
-  function pnCourses(d){
-    var gs=((d.courses||{}).groups||[]);
-    var cards=gs.map(function(g){
-      var n=(g.lessons||[]).length,st=g.status==='wip'?'筹备中':(n?n+' 讲':'整理中');
-      var href=g.id==='k12-ai'?'/k12':'/courses';
-      return '<li><h3>'+esc(g.title)+'</h3><p>'+esc(g.subtitle||'')+"</p><p class='pn-meta'><span>"+esc(st)+"</span><a href='"+href+"'>进入 →</a></p></li>";
-    }).join('');
-    var k12=gs.filter(function(g){return g.id==='k12-ai'})[0];
-    return "<p class='pn-d'>FDE 前线部署工程师等系列课程：从需求翻译到项目交付，讲 AI 落地真正难的部分。</p><ul class='pn-cards'>"+cards+'</ul>'
-      +(k12?"<a class='pn-link' href='/k12'>中小学 AI 课专区 · "+esc(k12.subtitle||'筹备中')+" →</a>":'')
-      +"<a class='pn-go' href='/courses'>全部课程 →</a>";
-  }
-  function pnInference(d){
-    return "<p class='pn-d'>每天自动抓取 arXiv 新论文、推理框架版本与工程实践，按 KV cache / 投机解码、量化蒸馏、长上下文、服务调度归档。</p><a class='pn-go' href='/inference'>去推理优化专区 →</a>";
-  }
-  function pnFde(){
-    return "<p class='pn-d'>进到客户现场做 AI 改造：国内外真实落地案例与方法论，每条都标了出处。</p><a class='pn-go' href='/fde'>全部案例 →</a>";
-  }
-  function pnAbout(d,facts){
-    var p=d.profile||{};
-    var now=(d.workAreas||[]).map(function(a){return '<i>'+esc(a.key||a.title)+'</i>'}).join('');
-    return "<p class='pn-d'>"+esc(p.headline||'')+"</p><p class='pn-p'>"+esc(p.intro||'')+'</p>'
-      +(facts?"<ul class='pn-facts'>"+facts+'</ul>':'')
-      +(now?"<p class='pn-sub'>现在在做</p><div class='pn-chips'>"+now+'</div>':'')
-      +"<a class='pn-go' href='/chat'>去和我的 AI 分身聊聊 →</a>";
-  }
-  function pnContact(d){
-    var c=d.contact||{},so=d.socials||[],rows=[];
-    if(filled(c.email))rows.push(['邮箱',esc(filled(c.email))]);
-    if(filled(c.wechat))rows.push(['微信',esc(filled(c.wechat))]);
-    (c.github||[]).forEach(function(u){if(safeUrl(u))rows.push(['GitHub',"<a href='"+esc(u)+"' target='_blank' rel='noopener noreferrer'>"+esc(u.slice(u.indexOf('//')+2))+'</a>'])});
-    var socIcon={'小红书':'xiaohongshu','抖音':'douyin','B 站':'bilibili','B站':'bilibili','视频号':'channels'};
-    var soc=so.map(function(s){
-      var nm=String(s.name||'').trim(),ic=socIcon[nm]||'';
-      var img=ic?"<img src='/soc/"+ic+".svg' alt='' width='16' height='16' aria-hidden='true'>":'';
-      var ink=img+'<span>'+esc(nm)+'</span>';
-      return safeUrl(s.url)
-        ?"<a href='"+esc(s.url)+"' target='_blank' rel='noopener noreferrer' title='"+esc(nm)+"'>"+ink+'</a>'
-        :"<span title='"+esc(nm)+"'>"+ink+'</span>';
-    }).join('');
-    return "<p class='pn-d'>"+esc(c.note||'')+"</p><a class='pn-cta' href='/chat'>去和我的 AI 分身聊聊 →</a>"
-      +(rows.length?"<ul class='pn-list pn-contact'>"+rows.map(function(r){return "<li><span class='k'>"+r[0]+"</span><span class='v'>"+r[1]+'</span></li>'}).join('')+'</ul>':'')
-      +(soc?"<div class='pn-soc'><div class='pn-soc-row'>"+soc+'</div></div>':'')
-      +"<div class='desk-chat'><div class='dc-log' id='dc-log' aria-live='polite' hidden></div>"
-      +"<form class='dc-in' id='dc-form' autocomplete='off'><input id='dc-input' maxlength='300' placeholder='问点什么，比如：你们做 GEO 是怎么回事？' aria-label='给分身发消息'><button id='dc-send' type='submit'>发送</button></form></div>"
-      +"<nav class='pn-nav' aria-label='站点导航'><button type='button' data-panel='about'>介绍</button><button type='button' data-panel='work'>工作</button><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><button type='button' data-panel='life'>生活</button><a href='/chat'>聊聊</a></nav>"
-      +"<div class='pn-theme'><p class='pn-sub'>主题</p><div class='pn-theme-slot' data-theme-slot></div></div>"
-      +"<p class='pn-fine'><a href='/support' data-tip>请我喝杯咖啡</a><span>·</span><a href='/admin'>登录管理</a></p>";
-  }
-  function panels(d){
-    var facts=(d.facts||[]).map(function(f){return "<li><span class='k'>"+esc(f.k)+"</span><span class='v'>"+esc(f.v)+'</span></li>'}).join('');
-    var b={work:[pnWork(d),'Work'],life:[pnLife(d),'Life'],services:[pnServices(d),'Work with me'],courses:[pnCourses(d),'Courses'],
-      inference:[pnInference(d),'Inference'],fde:[pnFde(),'Forward deployed'],about:[pnAbout(d,facts),'About'],contact:[pnContact(d),'Contact']};
-    return DESK.map(function(s){return shell(s[0],s[1],s[2],b[s[0]][1],b[s[0]][0])}).join('');
+  function panels(){
+    return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0]))}).join('');
   }
   function heroHtml(d){
     return "<div class='desk'><div class='desk-stage'><div class='desk-scene'>"
@@ -449,7 +394,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
       +"<div class='desk-dim' aria-hidden='true'></div>"+spots()
       +"<picture class='desk-slogan'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture></div></div>"
       +"<picture class='desk-slogan is-m'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture>"
-      +panels(d)+'</div>';
+      +panels()+'</div>';
   }
   window.__deskHero=heroHtml;
 
@@ -462,7 +407,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 })();
 </script>
 <script>
-// 首屏交互：场景等比适配、纸片开关与定位、移动端抽屉下滑关闭、主题按钮搬家、纸片里的分身对话。
+// 首屏交互：场景等比适配、纸片开关与定位、移动端抽屉下滑关闭、场景小入口、纸片里的分身对话。
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id)};
@@ -560,6 +505,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
     void chatPn.offsetWidth;
     chatPn.classList.add('on');
     if(avBtn)avBtn.setAttribute('aria-expanded','true');
+    syncDot(true);
     var d=document.querySelector('.desk');if(d)d.classList.add('pn-open');
     var i=$('dcp-input');if(i){try{i.focus({preventScroll:true})}catch(e){}}
   }
@@ -567,6 +513,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
     if(!chatPn||chatPn.hidden)return;
     chatPn.classList.remove('on');
     if(avBtn)avBtn.setAttribute('aria-expanded','false');
+    syncDot(false);
     var d=document.querySelector('.desk');if(d&&!cur)d.classList.remove('pn-open');
     clearTimeout(chatHideT);
     var hide=function(){chatPn.hidden=true;chatPn.style.transform=''};
@@ -575,10 +522,59 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
   }
   function toggleChat(){if(!chatPn)return;if(chatPn.hidden)openChat();else closeChat(true)}
 
+  // 场景小入口：SSR 直出与前端兜底都只输出 8 个热区，两个小按钮在这里挂到 .desk-scene 上。
+  // 鼠标左键的绿点开分身面板；耳机上的透明播放按钮切歌。
+  function mountScene(){
+    var scene=document.querySelector('.desk-scene');if(!scene)return;
+    if(!scene.querySelector('.hs-mouse-dot')){
+      var dot=document.createElement('button');
+      dot.type='button';dot.className='hs-mouse-dot';dot.setAttribute('aria-label','跟我聊聊');
+      dot.setAttribute('aria-haspopup','dialog');dot.setAttribute('aria-controls','desk-chatpn');dot.setAttribute('aria-expanded','false');
+      scene.appendChild(dot);
+    }
+    if(!scene.querySelector('.hs-ph-play')){
+      var pb=document.createElement('button');
+      pb.type='button';pb.className='hs-ph-play';
+      pb.setAttribute('aria-label','播放《一公里的晚风》');
+      pb.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.5v15l13-7.5z'/></svg>";
+      scene.appendChild(pb);
+    }
+  }
+
+  // 绿点和头像共用一套开关：面板打开时同步两个按钮的 aria-expanded。
+  function syncDot(on){
+    var d=document.querySelector('.hs-mouse-dot');
+    if(d)d.setAttribute('aria-expanded',on?'true':'false');
+  }
+
+  // 耳机：全局只用一个 Audio 实例，三角 ↔ 暂停条，播完自动还原
+  function wirePlay(){
+    var btn=document.querySelector('.hs-ph-play');if(!btn||btn.dataset.wired)return;
+    btn.dataset.wired='1';
+    var audio=null;
+    function sync(on){
+      btn.classList.toggle('playing',!!on);
+      btn.setAttribute('aria-label',on?'暂停《一公里的晚风》':'播放《一公里的晚风》');
+    }
+    btn.addEventListener('click',function(){
+      if(!audio){
+        audio=new Audio('/music/yigongli.mp3');
+        audio.preload='none';
+        audio.addEventListener('ended',function(){sync(false)});
+      }
+      if(audio.paused){
+        var p=audio.play();
+        if(p&&p.catch)p.catch(function(){sync(false)});
+        sync(true);
+      }else{audio.pause();sync(false)}
+    });
+  }
+  function wireScene(){mountScene();wirePlay()}
+
   document.addEventListener('click',function(e){
     if(Date.now()<suppress)return;
     var t=e.target;if(!t||!t.closest)return;
-    if(t.closest('.desk-av')){e.preventDefault();toggleChat();return}
+    if(t.closest('.desk-av')||t.closest('.hs-mouse-dot')){e.preventDefault();toggleChat();return}
     if(t.closest('.dcp-x')){e.preventDefault();closeChat(true);return}
     var b=t.closest('[data-panel]');
     if(b){e.preventDefault();closeChat(false);open(b);return}
@@ -656,12 +652,6 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
   window.addEventListener('resize',onResize);
   window.addEventListener('orientationchange',onResize);
   if(MQ.addEventListener)MQ.addEventListener('change',onResize);
-
-  // 右下角主题按钮由 /theme.js 挂到 body，这里把它搬进「跟我聊聊」纸片底部
-  function adoptTheme(){
-    var slot=document.querySelector('[data-theme-slot]'),fab=document.querySelector('.theme-fab');
-    if(slot&&fab&&fab.parentNode!==slot)slot.appendChild(fab);
-  }
 
   // 纸片里的分身对话：POST /api/chat，SSE 逐字吐字（与 /chat 页同一套）
   (function(){
@@ -804,18 +794,15 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
     if(location.hash==='#chat'||location.hash==='#desk-chat')openChat();
   })();
 
-  window.__deskInit=function(){fit();adoptTheme();};
+  window.__deskInit=function(){fit();wireScene();};
   function boot(){
-    fit();
-    if(!$('hero').children.length){/* 兜底渲染还没回来 */}else{adoptTheme()}
-    setTimeout(adoptTheme,400);
+    fit();wireScene();
     setTimeout(fit,60);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-  window.addEventListener('load',function(){fit();adoptTheme();});
+  window.addEventListener('load',fit);
 })();
 </script>
-<script src='/theme.js'></script>
 <script src='/tip.js' defer></script>
 <script src='/track.js' defer></script>
 <script src='/pv.js' defer></script>
