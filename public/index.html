@@ -139,10 +139,16 @@ section#about{padding:0;margin:0}
   opacity:0;transform:translateY(6px) scale(.9);
   transform-origin:0 100%;
   transition:opacity .26s var(--ease),transform .34s cubic-bezier(.2,1.5,.4,1)}
-.cup-tip.on{opacity:1;transform:translateY(0) scale(1)}
-.cup-tip img{display:block;width:34px;height:34px;border-radius:999px;object-fit:cover;
+.cup-tip.on{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.cup-tip{cursor:pointer}
+.cup-tip:hover{background:#fff;border-color:rgba(96,72,40,.34);
+  box-shadow:0 8px 24px -6px rgba(74,48,20,.38),0 2px 6px rgba(74,48,20,.14)}
+.cup-tip:active{transform:scale(.98)}
+.cup-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cup-sub{font-size:11.5px;line-height:1.3;color:#8a7357;letter-spacing:.005em;font-weight:400}
+.cup-tip img{display:block;flex:0 0 auto;width:34px;height:34px;border-radius:999px;object-fit:cover;
   box-shadow:0 0 0 2px #FEFEFE,0 2px 6px rgba(74,48,20,.22)}
-.cup-tip span{font-size:14px;line-height:1.35;color:#4a3418;letter-spacing:-.01em;font-weight:500}
+.cup-tip .cup-q{font-size:14px;line-height:1.35;color:#4a3418;letter-spacing:-.01em;font-weight:500;white-space:nowrap}
 /* 气泡尖角指向杯子 */
 .cup-tip::after{content:'';position:absolute;left:22px;bottom:-5px;width:10px;height:10px;
   background:inherit;border-right:1px solid rgba(96,72,40,.20);border-bottom:1px solid rgba(96,72,40,.20);
@@ -636,10 +642,14 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
       var cup=document.createElement('button');
       cup.type='button';cup.className='hs-cup';cup.setAttribute('aria-label','请我喝杯咖啡');
       scene.appendChild(cup);
-      var tip=document.createElement('div');
-      tip.className='cup-tip';tip.id='cup-tip';
-      tip.setAttribute('role','status');tip.setAttribute('aria-live','polite');
-      tip.innerHTML="<img src='/posts-img/uploads/avatar-square.jpg' alt='' width='34' height='34' decoding='async'><span>要请我喝杯咖啡吗？</span>";
+      var tip=document.createElement('button');
+      tip.type='button';tip.className='cup-tip';tip.id='cup-tip';
+      tip.setAttribute('data-tip','');
+      tip.setAttribute('aria-label','要请我喝杯咖啡吗？点这里扫码打赏');
+      tip.setAttribute('type','button');
+      tip.innerHTML="<img src='/posts-img/uploads/avatar-square.jpg' alt='' width='34' height='34' decoding='async'>"
+        +"<span class='cup-txt'><span class='cup-q'>要请我喝杯咖啡吗？</span>"
+        +"<span class='cup-sub'>一杯咖啡的钱，够这个站再跑一阵子。</span></span>";
       scene.appendChild(tip);
     }
   }
@@ -719,7 +729,10 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
     tip.style.top=(cb.top-sb.top+4)+'px';
     tip.classList.add('on');
     if(cupTimer)clearTimeout(cupTimer);
-    cupTimer=setTimeout(function(){tip.classList.remove('on')},3200);
+    cupTimer=setTimeout(function(){
+      if(tip.matches(':hover'))return;
+      tip.classList.remove('on');
+    },4200);
   }
 
   function wireScene(){mountScene();wirePlay()}
@@ -729,6 +742,12 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
     var t=e.target;if(!t||!t.closest)return;
     if(t.closest('.hs-mouse-dot')){e.preventDefault();closeChat(false);openAbout();return}
     if(t.closest('.hs-cup')){e.preventDefault();showCupTip();return}
+    if(t.closest('#cup-tip')){
+      // 气泡自己带 data-tip，交给 tip.js 弹打赏框；这里只负责把气泡收起来
+      var _t=document.getElementById('cup-tip');
+      if(_t)setTimeout(function(){_t.classList.remove('on')},60);
+      return;
+    }
     if(t.closest('.desk-av')){e.preventDefault();toggleChat();return}
     if(t.closest('.dcp-x')){e.preventDefault();closeChat(true);return}
     var b=t.closest('[data-panel]');
