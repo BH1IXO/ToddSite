@@ -44,10 +44,6 @@ section#about{padding:0;margin:0}
 .hs:hover::before,.hs:hover::after,.hs:focus-visible::before,.hs:focus-visible::after{animation:lum .9s ease-out forwards}
 @keyframes lum{0%{opacity:0}38%{opacity:1}100%{opacity:.86}}
 .hs:focus-visible{outline:none}
-.hs-t{position:absolute;left:50%;bottom:8px;transform:translateX(-50%) rotate(-1deg);z-index:1;padding:2px 9px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#5c4326;background:rgba(250,243,229,.92);border:1px solid rgba(96,72,40,.28);border-radius:2px 7px 3px 5px;white-space:nowrap;opacity:0;transition:opacity .18s ease;pointer-events:none}
-.hs:hover .hs-t,.hs:focus-visible .hs-t,.hs[aria-expanded='true'] .hs-t{opacity:1}
-@media (hover:hover){.hs:hover .hs-t{opacity:1}}
-
 /* 热区坐标：宽屏 desk-wide.png 1664×936（PIL 逐物件量，见交付清单） */
 .hs-life{left:24.94%;top:44.231%;width:4.868%;height:5.449%}
 .hs-courses{left:65.204%;top:18.056%;width:10.577%;height:23.825%}
@@ -240,7 +236,7 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .dc-in button{font:inherit;font-size:12.5px;cursor:pointer;color:#fbf6ec;background:#6f4a22;border:1px solid #6f4a22;border-radius:2px 7px 3px 6px;padding:7px 14px}
 .dc-in button:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
-.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.desk-dim,.hs::before,.hs::after,.hs-t,.desk-av,.desk-chatpn{transition:none !important;animation:none !important}
+.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.desk-dim,.hs::before,.hs::after,.desk-av,.desk-chatpn{transition:none !important;animation:none !important}
 .pn-map .pn-in{clip-path:none;transform:none}
 .pn-roll,.pn-roll2{display:none}
 }
@@ -348,7 +344,7 @@ picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transf
 
   function spots(){
     return DESK.slice(0,6).map(function(s){
-      return "<button type='button' class='hs hs-"+s[0]+"' data-panel='"+s[0]+"' aria-label='"+esc(s[1]+'：'+s[2])+"' aria-haspopup='dialog' aria-expanded='false' aria-controls='pn-"+s[0]+"'><span class='hs-t'>"+esc(s[2])+'</span></button>';
+      return "<button type='button' class='hs hs-"+s[0]+"' data-panel='"+s[0]+"' aria-label='"+esc(s[1]+'：'+s[2])+"' aria-haspopup='dialog' aria-expanded='false' aria-controls='pn-"+s[0]+"'></button>';
     }).join('');
   }
   // 每张纸片末尾统一的「进入专题页」入口（与服务端 lib/render_home.js 的 ENTER 表一致）
