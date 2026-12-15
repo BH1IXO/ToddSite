@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/theme.css">
 <style>
   /* 本页不挂 theme.js，按推理专区的做法自带一套基础色板，保证 --line / --muted / --soft 可用 */
-  :root{--bg:#FFFFFF;--fg:#111111;--muted:#6B6B72;--line:#E4E4E7;--card:#FFFFFF;--soft:#F7F7F8;--accent:#111111;color-scheme:light}
+  :root{--muted:var(--mute)}
   body{background:var(--bg);color:var(--fg)}
   [hidden]{display:none!important}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
@@ -117,6 +117,7 @@
     <h1>算力专区</h1>
     <p>主流模型 API 报价、Token 工厂与推理引擎。每天自动采集一次，模型价来自 OpenRouter 全量接口，Token 工厂价来自各家官方定价页，不做估算。</p>
     <div class="stamp"><span class="dot"></span><span id="stamp">加载中…</span></div>
+    <div class="hrule" aria-hidden="true"></div>
   </div>
 </div>
 
