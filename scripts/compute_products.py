@@ -43,7 +43,15 @@ SKIP_WORDS = ('embed', 'rerank', 'guard')
 # 定价页只取主流模型
 MAINSTREAM = re.compile(r'llama|qwen|deepseek|mistral|gemma|mixtral|glm|kimi|minimax|gpt-oss|nemotron|mixtral', re.I)
 # 「$输入 [$缓存 (cached)] $输出」——有的行只有输入/输出两个价
-PAIR = re.compile(r'\$\s*([0-9]+(?:\.[0-9]+)?)\s+(?:(?:\$\s*([0-9]+(?:\.[0-9]+)?))\s*\(cached\)\s+)?\$\s*([0-9]+(?:\.[0-9]+)?)', re.I)
+# 注意：Fireworks 定价页会在标准价后面再跟一段 Priority 价「$a / $b / $c」，
+# 旧正则会把它当成「缓存/输出」两列，导致输入列被污染、输出列错位。这里的规则：
+#   输入、缓存、输出必须是三个**空格分隔**的独立 $ 值；
+#   中间那段 Slash 形式（含 / ）不参与匹配，由调用方整体剔除。
+PAIR = re.compile(r'\$\s*([0-9]+(?:\.[0-9]+)?)\s+(?:\$\s*([0-9]+(?:\.[0-9]+)?)\s*\(cached\)\s+)?\$\s*([0-9]+(?:\.[0-9]+)?)(?!\s*/\s*\$)', re.I)
+# 三连价（Fireworks 表头为「cached / input / output」）：$a $b $c，其后若紧跟 / $d / $e 是 Priority 组，不算进本行
+TRIPLE = re.compile(r'\$\s*([0-9]+(?:\.[0-9]+)?)\s+\$\s*([0-9]+(?:\.[0-9]+)?)\s+\$\s*([0-9]+(?:\.[0-9]+)?)(?!\s*/\s*\$)', re.I)
+# Priority 价通用形态：$3.75 / $0.375 / $18.75
+SLASH_TRIO = re.compile(r'\$\s*[0-9]+(?:\.[0-9]+)?\s*/\s*\$\s*[0-9]+(?:\.[0-9]+)?\s*/\s*\$\s*[0-9]+(?:\.[0-9]+)?')
 HEADER_WORDS = {'model', 'input', 'output', 'price', 'per', '1m', 'tokens', 'batch', 'api'}
 
 
@@ -84,30 +92,78 @@ def parse_row_prices(fragment):
     return {'in_usd': nums[0], 'cached_usd': None, 'out_usd': nums[1]}
 
 
+def fix_cached_first(row):
+    """Fireworks 的完整账单表列序是「cached / input / output」，标准价表是「input / cached / output」。
+    若解析出的输入价 > 输出价（推理服务不可能如此），且中位数低于首列，说明首列其实是缓存价，
+    按 cached / input / output 重新排一次。只看相对大小做自愈，不写死任何数字。"""
+    i, c, o = row.get('in_usd'), row.get('cached_usd'), row.get('out_usd')
+    if i is not None and o is not None and i > o and c is not None and c <= i:
+        row = dict(row, cached_usd=i, in_usd=c, out_usd=o)
+    return row
+
+
 def _row_name(chunk):
-    """价格组前面那一小段文字里取模型名：去掉表头词，取末尾 5 个词。"""
-    s = ' '.join(chunk.split())
+    """价格组前面那一小段文字里取模型名：去掉表头词和价格残留，取末尾 5 个词。"""
+    s = ' '.join(SLASH_TRIO.sub(' ', chunk).split())
+    s = re.sub(r'\$\s*[0-9]+(?:\.[0-9]+)?', ' ', s)
     if re.search(r'\boutput\b', s, re.I):
         s = re.split(r'\boutput\b', s, flags=re.I)[-1]
-    words = [w for w in s.split() if w.lower() not in HEADER_WORDS]
-    return ' '.join(words[-5:])
+    words = [w for w in s.split()
+             if w.lower() not in HEADER_WORDS and w.strip('/·|-–—')]
+    return ' '.join(words[-6:])
 
 
 def parse_page_rows(text, limit=8):
-    """从定价页纯文本里按「模型名 $输入 [$缓存 (cached)] $输出」顺序取主流模型。"""
+    """从定价页纯文本里按「模型名 $输入 [$缓存 (cached)] $输出」顺序取主流模型。
+    先剔除 Priority 价的 slash 三元组，避免它被误读成缓存/输出两列。
+    三连价按页面表头语义处理：Fireworks 是 cached / input / output，Together 是 input / cached / output；
+    用表头文字判定，判不出来就按「输入>输出则视为 cached 在前」的常识自愈，绝不臆造数值。"""
+    header_cached_first = bool(re.search(r'cached\s*/\s*input\s*/\s*output', text, re.I))
+    text = SLASH_TRIO.sub(' ', text)
     out, seen, prev = [], set(), 0
-    for m in PAIR.finditer(text):
-        name = _row_name(text[prev:m.start()])
-        prev = m.end()
+    # 页面里若出现带 (cached) 标记的标准三列（Together 就是），优先用 PAIR，别让 TRIPLE 抢走；
+    # Fireworks 的三连价没有 (cached) 标记，靠 TRIPLE + 表头列序还原。
+    matches = []
+    if re.search(r'\(cached\)', text, re.I):
+        for m in PAIR.finditer(text):
+            matches.append(('pair', m))
+    else:
+        for m in TRIPLE.finditer(text):
+            matches.append(('triple', m))
+        if not matches:
+            for m in PAIR.finditer(text):
+                matches.append(('pair', m))
+    matches.sort(key=lambda x: x[1].start())
+    for kind, m in matches:
+        start, end = m.start(), m.end()
+        if start < prev:
+            continue
+        name = _row_name(text[prev:start])
+        prev = end
         if not name or not MAINSTREAM.search(name):
             continue
         k = name.lower()
         if k in seen:
             continue
         seen.add(k)
-        out.append({'name': name, 'in_usd': float(m.group(1)),
-                    'cached_usd': float(m.group(2)) if m.group(2) else None,
-                    'out_usd': float(m.group(3))})
+        if kind == 'pair':
+            row = {'name': name, 'in_usd': float(m.group(1)),
+                   'cached_usd': float(m.group(2)) if m.group(2) else None,
+                   'out_usd': float(m.group(3))}
+            if header_cached_first and row['cached_usd'] is None:
+                row = {'name': name, 'cached_usd': row['in_usd'],
+                       'in_usd': row['out_usd'], 'out_usd': None}
+            row = fix_cached_first(row)
+        else:
+            a, b, c = (float(m.group(i)) for i in (1, 2, 3))
+            if header_cached_first:
+                row = {'name': name, 'cached_usd': a, 'in_usd': b, 'out_usd': c}
+            else:
+                row = {'name': name, 'in_usd': a, 'cached_usd': b, 'out_usd': c}
+                row = fix_cached_first(row)
+        if row.get('in_usd') is None or row.get('out_usd') is None:
+            continue
+        out.append(row)
         if len(out) >= limit:
             break
     return out
@@ -137,7 +193,8 @@ def fetch_deepinfra():
 
 
 def fetch_page(label, url):
-    rows = parse_page_rows(plain_text(get(url, 30)))
+    # Fireworks 页面偶发 30s+ 才响应（实测 36~45s），超时放宽到 60s、重试 1 次
+    rows = parse_page_rows(plain_text(get(url, 60, 1)))
     return [{'name': label + ' · ' + r['name'], 'kind': 'Serverless 推理',
              'pitch': label + ' 托管，按每百万 token 计费',
              'price': {'in_usd': r['in_usd'], 'out_usd': r['out_usd']},
