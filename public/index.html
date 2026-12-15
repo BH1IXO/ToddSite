@@ -19,6 +19,8 @@ button{font:inherit;color:inherit}
 .page,section#about,#hero{height:100%}
 section#about{padding:0;margin:0}
 .desk{position:fixed;inset:0;overflow:hidden;background:var(--edge);--sw:100vw;--sh:56.25vw}
+/* 手机竖屏首页（方案 B「2+8」）：插画 + 8 项一行一个的导航。桌面端整块不显示，规则在后面手机媒体查询里。 */
+.mp{display:none}
 
 /* 场景：舞台铺满，图片盒严格等于图片比例（contain），边缘用图片边缘色填。
    热区百分比因此永远与像素一一对应，任何屏幕都不裁图。 */
@@ -215,8 +217,23 @@ picture.desk-slogan.is-m{display:none}
 .desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:none;cursor:pointer;
   box-shadow:none;
   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),opacity 180ms var(--ease)}
-.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 2.4s cubic-bezier(.45,0,.55,1) infinite}
-@keyframes av-bob{0%,60%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}}
+.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 1.8s cubic-bezier(.34,1.56,.64,1) infinite}
+@keyframes av-bob{
+  0%{transform:translateY(0)}
+  18%{transform:translateY(-9px)}
+  36%{transform:translateY(-3px)}
+  50%{transform:translateY(-9px)}
+  72%{transform:translateY(0)}
+  84%{transform:translateY(-2.5px)}
+  100%{transform:translateY(0)}}
+/* 落地阴影跟随：腾空时缩小变淡，落地时放大变实，制造离地感 */
+.desk-av::after{content:'';position:absolute;left:12%;right:12%;bottom:-7px;height:6px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(90,66,38,.26), rgba(90,66,38,0) 72%);
+  animation:av-shadow 1.8s cubic-bezier(.34,1.56,.64,1) infinite;pointer-events:none;z-index:-1}
+@keyframes av-shadow{
+  0%,72%,100%{transform:scale(1);opacity:.5}
+  18%,50%{transform:scale(.72);opacity:.22}
+  84%{transform:scale(.94);opacity:.42}}
 .desk-av img{display:block;width:100%;height:100%;border-radius:999px;object-fit:cover;object-position:50% 45%;pointer-events:none}
 .desk-av:hover{transform:scale(1.06)}
 .desk-av[aria-expanded='true']{transform:scale(1.03)}
@@ -380,24 +397,50 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .dc-in button:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
 .pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.hs::before,.hs::after,.desk-av,.desk-chatpn,.hs-ph-play{transition:none !important;animation:none !important}
-.av-bob,.hs-mouse-dot{animation:none !important}
+.av-bob,.av-shadow,.desk-av::after,.hs-mouse-dot{animation:none !important}
 .pn-map .pn-in{clip-path:none;transform:none}
 .pn-roll,.pn-roll2{display:none}
 }
 
-/* ===== 手机：竖屏书桌图（desk-mobile.png, 3:4）+ 图下标语 + 图上热区；纸片是从底部升起的抽屉（88% 高，可下滑关闭） ===== */
+/* ===== 手机竖屏首页（方案 B「2+8」）：纯 CSS 极简插画 + 8 项一行一个的文字导航。
+   不加载任何书桌位图（桌面那张 wide 图在 <source media> 里，竖屏永不匹配），
+   不出热区 / 粉点 / 播放按钮（.desk-scene 整棵 display:none）。
+   整页只有这一块，短屏可上下滚；抽屉 / 藏宝图 / 头像沿用下面的规则。 ===== */
 @media (max-aspect-ratio:1/1) and (max-width:1100px){
-html,body{background:#F7F0E8}
-.desk{display:flex;flex-direction:column;justify-content:center;--edge:#F7F0E8;background:#F7F0E8}
-.desk-stage{position:relative;inset:auto;flex:0 0 auto;height:0;min-height:0;background:#F7F0E8}
-picture.desk-slogan{display:none}
-/* 标语放在竖图下方居中，不贴底边；fit() 会把它算进可用高度 */
-picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transform:none;width:78%;max-width:none;margin:0 auto;padding:12px 0 calc(22px + env(safe-area-inset-bottom));pointer-events:none}
-picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) drop-shadow(0 1px 1.5px rgba(86,60,30,.18))}
-/* 头像放右上角空白处，不压住竖图里的物件 */
-.desk-av{width:42px;height:42px;right:16px;top:calc(14px + env(safe-area-inset-top));bottom:auto}
-/* 茶杯气泡在竖屏没有位置，藏掉；粉点和耳机播放按钮保留（坐标见下） */
-.hs-cup{display:none}
+html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:#F7F0E8}
+.desk{position:relative;inset:auto;min-height:100dvh;display:block;overflow:visible;--edge:#F7F0E8;background:#F7F0E8;
+  padding:calc(26px + env(safe-area-inset-top)) 0 calc(104px + env(safe-area-inset-bottom))}
+/* 桌面场景（位图 + 8 个热区 + 粉点 + 播放按钮 + 茶杯）在竖屏整棵不渲染 */
+.desk-stage,.desk-scene,picture.desk-slogan{display:none}
+/* 右下角头像：保留跳动与落地投影，挪到右下（导航底部留了 104px 空间） */
+.desk-av{width:42px;height:42px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));top:auto}
+/* ---- 导航块 ---- */
+.mp{display:block;max-width:520px;margin:0 auto}
+/* 插画：书桌一角（内联 SVG，全宽出血，左右无边距） */
+.mp-art{position:relative;display:block;width:100%;height:238px;margin:0;overflow:hidden}
+.mp-art svg{display:block;width:100%;height:100%}
+/* 品牌：AIUCC · AI Ultra Cross Connects（左内边距 22px，与导航左边缘同一条竖线） */
+.mp-brand{margin:18px 0 16px;padding:0 22px;font-size:13px;line-height:1.4;letter-spacing:.02em;color:#5A4226}
+.mp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B7355;opacity:.7}
+/* ---- 5 项顶层，一行一个；整块左右各留 22px ---- */
+.mp-nav{margin:0 22px;border-bottom:1px solid rgba(139,115,85,.24)}
+.mp-row{position:relative;display:flex;align-items:baseline;gap:11px;width:100%;margin:0;padding:15px 22px 15px 0;
+  border:0;border-top:1px solid rgba(139,115,85,.2);background:none;font:inherit;text-align:left;
+  text-decoration:none;color:#5A4226;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mp-nav>.mp-row:first-child{border-top:0}
+.mp-row b{font-size:17px;font-weight:500;letter-spacing:.005em}
+.mp-row i{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8B7355;opacity:.7}
+.mp-row::after{content:'›';position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:17px;line-height:1;color:#C9B79A}
+.mp-row:active{background:rgba(139,115,85,.07)}
+@media (hover:hover){.mp-row:hover::after{color:#8B7355;transform:translate(3px,-50%)}}
+/* 可展开项（课程 / 专区）：点开原地露出二级真链接，再点收起；两项各自独立 */
+.mp-more::after{content:'+';font-family:var(--sans);font-size:17px;right:8px}
+.mp-more[aria-expanded='true']::after{content:'−'}
+.mp-sub{margin:0;padding:0 0 6px 13px;border-left:1px solid rgba(139,115,85,.28)}
+.mp-sub[hidden]{display:none}
+.mp-sub a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 2px;font-size:14px;color:#5A4226;text-decoration:none;border-top:1px dotted rgba(139,115,85,.24)}
+.mp-sub a span{color:#C9B79A}
+.mp-sub a:active{background:rgba(139,115,85,.07)}
 /* 面板：全宽底部抽屉，88% 高，可下滑关闭 */
 .desk-chatpn{left:0;right:0;bottom:0;width:auto;max-width:none;height:88dvh;max-height:88dvh;opacity:1;transform:translateY(100%);transform-origin:50% 100%;transition:transform .3s var(--ease);z-index:60;will-change:transform}
 .desk-chatpn.on{transform:translateY(0)}
@@ -409,18 +452,7 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
 .dcp-qs button{font-size:12px;padding:8px 10px;min-height:36px}
 .dcp-form input{font-size:16px;min-height:44px}
 .dcp-send{width:40px;height:40px}
-/* 竖屏热区坐标：desk-mobile.png 1248×1664，按图上物件本体逐个量的 bbox（互不重叠，点哪开哪） */
-.hs-work{left:39.0%;top:11.6%;width:26.0%;height:20.0%}      /* 显示器 */
-.hs-courses{left:65.6%;top:18.2%;width:26.4%;height:17.6%}   /* 右上书堆 */
-.hs-life{left:2.2%;top:21.5%;width:34.5%;height:30.0%}       /* 架子鼓 */
-.hs-k12{left:37.4%;top:33.6%;width:14.2%;height:18.8%}       /* 绿植 */
-.hs-works{left:52.4%;top:34.4%;width:20.0%;height:18.2%}     /* 耳机 + 收纳包 */
-.hs-services{left:72.8%;top:49.2%;width:16.4%;height:29.6%}  /* 木人偶 */
-.hs-blog{left:26.5%;top:54.5%;width:45.0%;height:15.5%}      /* 键盘 */
-.hs-zone3{left:5.5%;top:51.5%;width:26.0%;height:30.5%}      /* 茶杯 + 摊开的笔记本 */
-/* 竖图里的两个小入口：粉点在鼠标上，播放按钮在小耳机上（都不与热区重叠）；竖屏常显 */
-.hs-mouse-dot{left:64.5%;top:77.6%}
-.hs-ph-play{left:60.4%;top:58.2%;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+/* 竖屏没有位图，也就没有热区 / 粉点 / 播放按钮的坐标——.desk-scene 已整棵 display:none，这里不再给竖屏坐标 */
 /* 手机藏宝图：贴底、宽 calc(100vw - 24px)、最高 60dvh；动画简化为从下往上卷开
    （clip-path inset(100% 0 0 0)→0，480ms）。下拉关闭逻辑不变（拖拽时临时写 translateY 内联 transform）。 */
 .pn-map{position:fixed;left:12px;right:auto;bottom:0;top:auto !important;width:calc(100vw - 24px);max-height:60dvh;transform:none;opacity:1;z-index:60;will-change:transform}
@@ -536,12 +568,53 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
       +"<a class='pn-go' href='/chat'>去和我的 AI 分身聊聊 →</a>");
     return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0],d))}).join('')+about;
   }
+  // 手机竖屏首页：书桌一角插画 + 5 项顶层导航（课程 / 专区各自原地可展开）。
+  function mobileHome(){
+    return "<div class='mp'>"
+      +"<div class='mp-art' aria-hidden='true'>"
+      +"<svg viewBox='0 0 320 238' fill='none' preserveAspectRatio='xMidYMid slice'>"
+      +"<rect width='320' height='238' fill='#EFE4D2'/>"
+      +"<rect width='320' height='174' fill='#E9DCC7'/>"
+      +"<path d='M0 174 L320 165 L320 238 L0 238 Z' fill='#DCC9AC'/>"
+      +"<rect x='196' y='24' width='96' height='100' rx='2' fill='#F7F0E8' opacity='.9'/>"
+      +"<line x1='244' y1='24' x2='244' y2='124' stroke='#D9C9AE' stroke-width='2'/>"
+      +"<line x1='196' y1='74' x2='292' y2='74' stroke='#D9C9AE' stroke-width='2'/>"
+      +"<path d='M52 174 L52 116' stroke='#8B7355' stroke-width='3' stroke-linecap='round'/>"
+      +"<path d='M34 116 L70 116 L60 94 L44 94 Z' fill='#C9A882' stroke='#8B7355' stroke-width='1.6' stroke-linejoin='round'/>"
+      +"<ellipse cx='52' cy='174' rx='20' ry='5' fill='#C9B79A' opacity='.6'/>"
+      +"<path d='M86 174 L172 168 L174 182 L88 188 Z' fill='#E7D9C3' stroke='#8B7355' stroke-width='1.3'/>"
+      +"<path d='M92 162 L178 156 L180 170 L94 176 Z' fill='#F0E6D6' stroke='#8B7355' stroke-width='1.3'/>"
+      +"<path d='M98 150 L184 144 L186 158 L100 164 Z' fill='#DCC9AC' stroke='#8B7355' stroke-width='1.3'/>"
+      +"<path d='M240 174 L240 148 Q240 142 246 142 L262 142 Q268 142 268 148 L268 174 Z' fill='#F7F0E8' stroke='#8B7355' stroke-width='1.4'/>"
+      +"<path d='M268 152 Q278 152 278 160 Q278 168 268 168' stroke='#8B7355' stroke-width='1.4' fill='none'/>"
+      +"</svg></div>"
+      +"<p class='mp-brand'>AIUCC <span>· AI Ultra Cross Connects</span></p>"
+      +"<nav class='mp-nav' aria-label='首页导航'>"
+      +"<a class='mp-row' href='/blog'><b>博客</b><i>Blog</i></a>"
+      +"<a class='mp-row' href='/blog'><b>做过的事</b><i>Works</i></a>"
+      +"<button type='button' class='mp-row mp-more' aria-expanded='false' aria-controls='mp-courses'><b>课程</b><i>Courses</i></button>"
+      +"<div class='mp-sub' id='mp-courses' hidden>"
+      +"<a href='/courses#c-fde'>FDE 前线部署工程师<span aria-hidden='true'>→</span></a>"
+      +"<a href='/courses#c-vibe-coding'>Vibe Coding<span aria-hidden='true'>→</span></a>"
+      +"<a href='/courses#c-web3-pm'>Web3 产品经理<span aria-hidden='true'>→</span></a>"
+      +"<a href='/k12'>给小朋友的 AI 课<span aria-hidden='true'>→</span></a>"
+      +"</div>"
+      +"<button type='button' class='mp-row mp-more' aria-expanded='false' aria-controls='mp-zone3'><b>专区</b><i>Zones</i></button>"
+      +"<div class='mp-sub' id='mp-zone3' hidden>"
+      +"<a href='/fde'>FDE 专区<span aria-hidden='true'>→</span></a>"
+      +"<a href='/compute'>算力专区<span aria-hidden='true'>→</span></a>"
+      +"<a href='/inference'>推理优化专区<span aria-hidden='true'>→</span></a>"
+      +"</div>"
+      +"<a class='mp-row' href='/music'><b>生活</b><i>Life</i></a>"
+      +"</nav></div>";
+  }
   function heroHtml(d){
     return "<div class='desk'><div class='desk-stage'><div class='desk-scene'>"
-      +"<picture><source media='(max-aspect-ratio:1/1) and (max-width:1100px)' srcset='/home/desk-mobile.png'><img src='/home/desk-wide.png' alt='书桌上的架子鼓、显示器、键盘、鼠标、小玩偶和木盒' fetchpriority='high'></picture>"
+      +"<picture><source media='not all and (max-aspect-ratio:1/1) and (max-width:1100px)' srcset='/home/desk-wide.png'><img alt='书桌上的架子鼓、显示器、键盘、鼠标、小玩偶和木盒' width='1664' height='936' fetchpriority='high'></picture>"
       +spots()
       +"<picture class='desk-slogan'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture></div></div>"
       +"<picture class='desk-slogan is-m'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture>"
+      +mobileHome()
       +panels()+'</div>';
   }
   window.__deskHero=heroHtml;
@@ -562,19 +635,17 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
   var MQ=window.matchMedia('(max-aspect-ratio:1/1) and (max-width:1100px)');
   var cur=null,trig=null,drag=null,suppress=0;
 
-  // 场景盒严格按图片比例放进舞台：宽屏 16:9，竖屏 3:4。不裁图，多出来的地方由舞台背景色（取图片边缘色）补。
+  // 场景盒严格按图片比例放进舞台：宽屏 16:9；竖屏不再用位图，舞台高度交给 CSS（自然高度、可滚动）。
   function fit(){
     var stage=document.querySelector('.desk-stage'),scene=document.querySelector('.desk-scene'),desk=document.querySelector('.desk');
     if(!stage||!scene||!desk)return;
     var W=stage.clientWidth,H=stage.clientHeight,w,h;
     if(MQ.matches){
-      // 竖屏：图片盒宽度拉满，高度由 3:4 决定；舞台高度就等于图片高度，文字块紧贴在图下面
-      var copy=desk.querySelector('.desk-slogan.is-m');
-      var avail=desk.clientHeight-(copy?copy.offsetHeight:0)-8;
-      var ar=3/4;
-      w=Math.min(W,Math.max(0,avail)*ar);
-      h=w/ar;
-      stage.style.height=h+'px';
+      // 竖屏：整棵 .desk-scene（位图 + 热区）被 CSS 藏掉，这里只清掉桌面留下的内联尺寸，不依赖任何图片比例
+      stage.style.height='';
+      scene.style.width='';scene.style.height='';
+      desk.style.removeProperty('--sw');desk.style.removeProperty('--sh');
+      return;
     }else{
       stage.style.height='';
       if(!W||!H)return;
@@ -815,7 +886,21 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
     },4200);
   }
 
-  function wireScene(){mountScene();wirePlay()}
+  // 竖屏首页没有场景（位图 / 热区 / 粉点 / 播放按钮全都不出），这几次挂载都跳过；
+  // 桌面端或从竖屏转回宽屏时照常挂上。mountScene / wirePlay 都是幂等的。
+  function wireScene(){if(MQ.matches)return;mountScene();wirePlay()}
+
+  // 竖屏导航的可展开项（课程 / 专区）：原地展开二级真链接，再点收起；两项各自独立
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    var m=t.closest('.mp-more');
+    if(!m)return;
+    e.preventDefault();
+    var sub=document.getElementById(m.getAttribute('aria-controls')||'');
+    var on=m.getAttribute('aria-expanded')!=='true';
+    m.setAttribute('aria-expanded',on?'true':'false');
+    if(sub)sub.hidden=!on;
+  });
 
   document.addEventListener('click',function(e){
     if(Date.now()<suppress)return;
@@ -901,7 +986,7 @@ picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) dro
   var raf=0;
   function onResize(){
     if(raf)return;
-    raf=requestAnimationFrame(function(){raf=0;fit();if(cur&&trig)place(cur,trig)});
+    raf=requestAnimationFrame(function(){raf=0;fit();wireScene();if(cur&&trig)place(cur,trig)});
   }
   window.addEventListener('resize',onResize);
   window.addEventListener('orientationchange',onResize);
