@@ -7,10 +7,10 @@
 <title>站点后台</title>
 <style>
 /* 布局：登录卡片 → 登录后顶部固定操作栏 + 单栏表单（个人介绍 / 事实 / 合作项 / 项目 / 联系） */
-:root{--bg:#FAF8F5;--fg:#1B1B1F;--mute:#6B6B73;--line:#E6E2DB;--card:#FFFFFF;--accent:#E4572E;--accent-ink:#FFFFFF;--ok:#2E7D32;--err:#C62828;
+:root{--accent-ink:#FFFFFF;--ok:#2E7D32;--err:#C62828;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--accent-ink:#1B1B1F;--ok:#66BB6A;--err:#EF5350;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']:not([data-theme='light']){--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--accent-ink:#1B1B1F;--ok:#66BB6A;--err:#EF5350;color-scheme:dark}}
 :root[data-theme='dark']{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--accent-ink:#1B1B1F;--ok:#66BB6A;--err:#EF5350;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7}
@@ -80,6 +80,7 @@ select{min-height:44px}
 .row .acts,.pitem{min-width:0}
 }
 </style>
+<link rel='stylesheet' href='/theme.css'>
 </head>
 <body>
 <div id='login-view' class='login'>

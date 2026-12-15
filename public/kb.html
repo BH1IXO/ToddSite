@@ -6,8 +6,8 @@
 <meta name='robots' content='noindex,nofollow'>
 <title>知识库 · 只读</title>
 <style>
-:root{--bg:#FAF8F5;--fg:#1B1B1F;--mute:#6B6B73;--line:#E6E2DB;--card:#FFF;--accent:#E4572E;--err:#C62828;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--err:#EF5350}}
+:root{--err:#C62828;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--err:#EF5350}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7}
 .wrap{max-width:900px;margin:0 auto;padding:24px 20px}
@@ -30,6 +30,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 pre{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;font-family:var(--sans)}
 .err{color:var(--err)}
 </style>
+<link rel='stylesheet' href='/theme.css'>
 </head>
 <body>
 <div class='topbar'><div class='wrap'>

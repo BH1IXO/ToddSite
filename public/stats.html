@@ -6,8 +6,8 @@
 <meta name='robots' content='noindex,nofollow'>
 <title>数据看板</title>
 <style>
-:root{--bg:#FAF8F5;--fg:#1B1B1F;--mute:#6B6B73;--line:#E6E2DB;--card:#FFF;--accent:#E4572E;--err:#C62828;--s1:#257de0;--s2:#f47230;--grid:#e7e7e7;--axis:#c2c2c2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--err:#EF5350;--s1:#338ced;--s2:#e76624;--grid:#303030;--axis:#474747;color-scheme:dark}}
+:root{--err:#C62828;--s1:#257de0;--s2:#f47230;--grid:#e7e7e7;--axis:#c2c2c2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']{--bg:#131316;--fg:#EDEAE4;--mute:#9A9AA3;--line:#2A2A30;--card:#1B1B20;--accent:#FF7A52;--err:#EF5350;--s1:#338ced;--s2:#e76624;--grid:#303030;--axis:#474747;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7}
 .wrap{max-width:900px;margin:0 auto;padding:24px 20px}
@@ -26,7 +26,7 @@ button.primary,button.on{background:var(--accent);border-color:var(--accent);col
 .err{color:var(--err)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
 :root{--s3:#00b894;--s4:#f2a600}
-@media (prefers-color-scheme:dark){:root{--s3:#00a888;--s4:#d28e05}}
+@media (prefers-color-scheme:dark){:root[data-mode='dark']{--s3:#00a888;--s4:#d28e05}}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;min-width:0}
@@ -82,6 +82,7 @@ th{color:var(--mute);font-weight:500}
 .dt-pager .pg-info{color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
 @media (max-width:640px){button{min-height:40px}.tile .val{font-size:1.5rem}}
 </style>
+<link rel='stylesheet' href='/theme.css'>
 </head>
 <body>
 <div class='topbar'><div class='wrap'>
