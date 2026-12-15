@@ -19,6 +19,8 @@ function apply(){
 apply();
 if(mq.addEventListener)mq.addEventListener('change',function(){if(md==='system')apply()});
 function build(){
+// 1215 主人要求隐藏主题入口，代码保留备用：把 if(false) 改成 if(true) 即恢复
+if (false) {
 var box=document.createElement('div');box.className='theme-fab';
 var b=document.createElement('button');b.type='button';b.className='tf-btn';b.textContent='主题';b.setAttribute('aria-expanded','false');
 var pn=document.createElement('div');pn.className='tf-panel';pn.hidden=true;
@@ -29,6 +31,8 @@ var row=document.createElement('div');row.className='tf-row';
 pn.appendChild(row)}
 draw();
 b.onclick=function(){pn.hidden=!pn.hidden;b.setAttribute('aria-expanded',String(!pn.hidden))};
-box.appendChild(pn);box.appendChild(b);document.body.appendChild(box)}
+box.appendChild(pn);box.appendChild(b);document.body.appendChild(box)
+}
+}
 if(document.body)build();else document.addEventListener('DOMContentLoaded',build);
 })();

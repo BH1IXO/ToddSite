@@ -1,5 +1,5 @@
-/* 全站基础层：首页暖色铅笔手稿风，作为默认主题。
-   放在所有 data-palette 规则之前；data-palette 选择器优先级更高，用户显式选皮肤时覆盖这里。 */
+/* 全站基础层：首页暖色铅笔手稿风，作为默认底色。
+   2026-12-15：主题入口按主人要求隐藏（theme.js 里 if(false)），皮肤与面板样式全部保留备用。 */
 :root{
   --bg:#F7F0E8;
   --card:#FDFAF4;
@@ -10,6 +10,14 @@
   --soft:#F1E7D6;
   color-scheme:light;
 }
+:root[data-theme='dark']{
+  --bg:#14110C;--fg:#F2EBDD;--mute:#A2957D;--line:rgba(236,222,198,.16);--card:#1B1710;--soft:#211C14;--accent:#D8A063;color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme='light']){--bg:#14110C;--fg:#F2EBDD;--mute:#A2957D;--line:rgba(236,222,198,.16);--card:#1B1710;--soft:#211C14;--accent:#D8A063;color-scheme:dark}
+}
+
+/* 换肤皮肤的 CSS 变体：入口已在 theme.js 里用 if(false) 隐藏，规则原样保留，恢复入口即同时生效。选择器要求 data-mode，所以未选过皮肤时不会命中。 */
 :root[data-palette='ocean'][data-mode='light']{--bg:#F5F9FC;--fg:#0B2540;--mute:#5B7189;--line:#D5E3EF;--card:#FFFFFF;--soft:#E9F1F8;--accent:#0A6CBF}
 :root[data-palette='ocean'][data-mode='dark']{--bg:#07131F;--fg:#E6F1FB;--mute:#8FA7BD;--line:#183247;--card:#0B1B2B;--soft:#0F2338;--accent:#4DA3E8}
 :root[data-palette='forest'][data-mode='light']{--bg:#F6F8F3;--fg:#1B2A1E;--mute:#66756A;--line:#DCE5D8;--card:#FFFFFF;--soft:#EAF0E5;--accent:#2F7D4F}
@@ -32,9 +40,77 @@
 .tf-row{display:flex;gap:4px;margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
 .tf-row .tf-opt{flex:1;justify-content:center;padding:4px 6px}
 
+/* ===== 纸面质感：极淡噪点 + 顶部暖色径向渐变。
+   噪点用内联 SVG feTurbulence，透明度压到 .05 以下，只让底色不那么平，不抢文字对比度。
+   深色模式下换成极淡的白色噪点。 ===== */
+body{
+  background-color:var(--bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .29 0 0 0 0 .17 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(1200px 600px at 50% -10%, rgba(169,98,42,.07), transparent 70%);
+  background-attachment:fixed,fixed;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme='light']) body{
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+      radial-gradient(1200px 600px at 50% -10%, rgba(216,160,99,.10), transparent 70%)}
+}
+:root[data-theme='dark'] body{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(1200px 600px at 50% -10%, rgba(216,160,99,.10), transparent 70%)}
+
+/* ===== 线框：左右描边改成纸面/线稿质感（仍是一条 1px 线，加极淡内阴影） ===== */
+.frame{
+  border-left-color:var(--line);
+  border-right-color:var(--line);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35),inset 0 0 40px rgba(120,88,44,.035);
+}
+:root[data-theme='dark'] .frame{box-shadow:inset 1px 0 0 rgba(255,255,255,.03),inset -1px 0 0 rgba(255,255,255,.03),inset 0 0 40px rgba(0,0,0,.18)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme='light']) .frame{box-shadow:inset 1px 0 0 rgba(255,255,255,.03),inset -1px 0 0 rgba(255,255,255,.03),inset 0 0 40px rgba(0,0,0,.18)}
+}
+
+/* ===== 寻宝分隔线：1px 主线 + 中间小菱形 + 两端渐隐。各页 header 后插一个空的 <div class='hrule'> 即可 ===== */
+.hrule{
+  position:relative;height:1px;margin:26px 0 30px;border:0;
+  background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 44%,transparent 44%,transparent 56%,var(--line) 56%,var(--line) 88%,transparent);
+}
+.hrule::before{
+  content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--bg);border:1px solid var(--accent);box-shadow:0 0 0 3px var(--bg);
+}
+.hrule::after{
+  content:'';position:absolute;left:50%;top:50%;width:22px;height:1px;transform:translate(-50%,-50%);
+  background:var(--accent);opacity:.55;
+}
+@media (max-width:760px){.hrule{margin:20px 0 22px}}
+
+/* ===== 卡片 / 列表项的「纸被掀起」：位移 + 主色描边 + 极淡投影 ===== */
+.card,.mini li,.grid3 .card{
+  transition:transform 160ms ease,border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease;
+}
+.card:hover,.mini li:hover{
+  transform:translateY(-2px);
+  border-color:var(--accent,var(--fg))!important;
+  box-shadow:0 6px 14px -10px rgba(84,62,32,.45),0 2px 4px rgba(84,62,32,.06);
+}
+/* 列表项只做描边与底色微变，不做位移（避免列表抖动） */
+.posts li{transition:background-color 160ms ease,box-shadow 160ms ease}
+.posts li:hover{background-color:rgba(169,98,42,.035);box-shadow:inset 3px 0 0 var(--accent)}
+
+/* ===== 板块小标题：主色 + 字距 + 前面的 6px 小方块 ===== */
+.kicker,.gk,.idx,.card .idx,.life .idx,.dir .tag,.facts .k,.contact-list .k,.pn-gk{
+  color:var(--accent,var(--mute))!important;letter-spacing:.14em;
+}
+.kicker::before,.gk::before,.idx::before,.card .idx::before,.life .idx::before,.dir .tag::before,.contact-list .k::before{
+  content:'';display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:baseline;
+  background:var(--accent,var(--mute));
+}
+
 /* 主题强调色 */
 a:hover{color:var(--accent,inherit)}
-.kicker,.dir .tag,.card .idx,.life .idx,.idx,.facts .k,.contact-list .k{color:var(--accent,var(--mute))!important}
 .card:hover,.mini li:hover,.proj:hover .vis,.dir:hover{border-color:var(--accent,var(--fg))!important}
 .chips li,.tags span{border-color:var(--accent,var(--line))!important}
 .btn:hover,.chat-in button,.m.me,.quick button:hover{background:var(--accent,var(--fg));color:var(--bg);border-color:var(--accent,var(--fg))}
@@ -46,7 +122,13 @@ a:hover{color:var(--accent,inherit)}
 .bar nav .on{color:var(--accent,var(--fg))!important}
 .tf-btn{background:var(--accent,var(--fg))!important;border-color:var(--accent,var(--fg))!important}
 
-/* 手机：悬浮主题按钮避开安全区，点击区域不低于44px */
+/* 减少动态：关掉悬停位移 */
+@media (prefers-reduced-motion:reduce){
+  .card,.mini li,.grid3 .card{transition:none}
+  .card:hover,.mini li:hover{transform:none}
+}
+
+/* 手机：悬浮主题按钮避开安全区，点击区域不低于44px（入口已隐藏，规则保留备用） */
 @media (max-width:768px){
 .theme-fab{right:12px;bottom:12px;padding-bottom:env(safe-area-inset-bottom,0px)}
 .tf-btn{min-height:44px;min-width:44px;padding:0 16px;font-size:13px}
