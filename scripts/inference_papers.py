@@ -53,7 +53,7 @@ CATS = [
 # 标题必须明确指向语言模型推理（硬门槛，先过这一关）
 TITLE_GUARD = re.compile(
     r'\bLLM|LLMs\b|large language|language model|MoE\b|mixture-of-experts|'
-    r'speculative|KV cache|quantiz|distill|\btoken|inferen|serving|decod|prefill|'
+    r'speculative|KV cache|quantiz|distill|tokenizer|\btokens?\b|inferen|serving|decod|prefill|'
     r'transformer|attention|context window|long[- ]context|batch', re.I)
 # 摘要里必须有推理/系统类实词，避免只有「attention」一个泛词
 SYS_GUARD = re.compile(
@@ -77,7 +77,17 @@ BAD_GUARD = re.compile(
     # 边界：注意力容量理论、多模态视觉 token 剪枝不属于纯 LLM 推理加速
     r'superlinear capacity|visual token|multimodal|'
     # 边界：经典小模型（BiLSTM/CNN/情感分类）压到 CPU 不算 LLM 推理
-    r'bilstm|sentiment classifier|sentiment classification', re.I)
+    r'bilstm|sentiment classifier|sentiment classification|'
+    # 边界：模型窃取 / 蒸馏版权与安全评估，不是推理加速
+    r'model extraction|cryptanalytic|unauthori[sz]ed|watermark|backdoor|jailbreak|'
+    # 边界：训练侧稀疏复用 / RL rollout / 量化训练（QAT、INT8 训练）都是训练加速，不是推理
+    r'reinforcement learning|\bRL\b|rollout|training|backward pass|fine-?tun|'
+    # 边界：量化对齐行为/谄媚倾向研究，属于模型行为评测而非推理加速
+    r'sycophan|alignment-relat|safety alignment|behavio(u)?ral impact|'
+    # 边界：蒸馏/量化用在非 LLM 领域（医疗时序、生物信号等）不算推理工程
+    r'healthcare|time series|\beeg\b|\becg\b|wearable|sensor signal|financial|'
+    # 边界：纯学习理论（VC 维、表达力/容量上界）不涉及推理加速工程
+    r'vc-?dimension|expressiv|approximation (bound|rate)|sample complexity|generalization bound', re.I)
 
 # 每个方向的核心证据词：命中越多排越前，避免「先到先得」把好论文挤掉
 SIGNAL = {

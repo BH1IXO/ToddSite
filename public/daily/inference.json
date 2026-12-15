@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-15 07:01",
- "updated_iso": "2026-12-15T07:01:30.927965+08:00",
+ "updated": "2026-12-16 07:02",
+ "updated_iso": "2026-12-16T07:02:46.086685+08:00",
  "papers": [
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Coda: Efficient Long-Context LLM Serving via Lossless KV Cache Offloading",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.22688v1",
+   "summary": "Long-context LLM inference rapidly exhausts GPU memory capacity as the KV cache grows with sequence length. While KV cache offloading can expand GPU memory capacity using host memory (i.e.,…"
+  },
   {
    "group": "KV cache / 投机解码",
    "title": "ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum",
@@ -27,15 +34,8 @@
    "group": "KV cache / 投机解码",
    "title": "KVCC: Compiling KV Cache Optimizations into Production Inference Engines",
    "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16243v1",
+   "url": "https://arxiv.org/abs/2612.16243v2",
    "summary": "KV cache optimizations, i.e., methods that modify the shape, data type, or content of the KV cache of LLMs, show large throughput gains and latency reductions in their research prototypes, yet they…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "TraCT: Disaggregated LLM Serving with CXL Shared Memory KV Cache at Rack Scale",
-   "date": "2026-12-08",
-   "url": "https://arxiv.org/abs/2612.13607v1",
-   "summary": "Disaggregated LLM serving improves resource efficiency by separating prefill and decode, but requires transferring key/value (KV) cache tensors between workers, typically through the network stack…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -67,38 +67,38 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "Stand Alone, Improve Together: Distributed Error-Aware Collaborative Inference for Edge Large Language Models",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16026v1",
-   "summary": "Large language models are increasingly expected to run on edge and personal devices, where low-bit quantization enables local inference under constrained resource budgets…"
+   "title": "Fisher-Hessian Based Mixed-Format Quantization",
+   "date": "2026-12-13",
+   "url": "https://arxiv.org/abs/2612.20546v1",
+   "summary": "Large Language Models (LLMs) achieve remarkable performance but remain challenging to deploy due to their massive parameter scale…"
   },
   {
    "group": "长上下文加速",
-   "title": "SparseHBF: Efficient KV Management for Native Sparse Attention on High-Bandwidth Flash",
-   "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.15728v1",
-   "summary": "Native sparse attention has emerged as a mainstream approach to reduce computation and memory traffic in long-context large language model (LLM) inference, yet it creates substantial key-value (KV)…"
+   "title": "Can Sparse Attention Prove What It Keeps? Coarse-to-Fine Mass Bounds for Memory-Constrained Long-Context Inference",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21620v1",
+   "summary": "Dynamic hierarchical sparse attention makes long-context prefill affordable on memory-constrained hardware by routing each query chunk to the key chunks whose pooled representations score highest,…"
   },
   {
    "group": "长上下文加速",
-   "title": "Jumpin' Jack Flash: Enabling Long-context Decoding at Scale with ASU",
-   "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.14543v1",
-   "summary": "Long-context LLM serving requires substantial KV-cache capacity, making SSDs an attractive storage tier beyond HBM and DRAM…"
+   "title": "Lease: Certified Reuse of Sparse Attention Routes for Long-Context Decoding",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21489v1",
+   "summary": "Chunk-level sparse attention lets each head attend to a few key chunks, but during decoding the router still scores every chunk at every step…"
   },
   {
    "group": "长上下文加速",
-   "title": "AtFree: Evidence Selection Before Prefill for Long-Context LLM Inference",
-   "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.14279v1",
-   "summary": "Long-context large language models (LLMs) are increasingly used to interact with large document collections, including reports, research papers, and retrieved documents…"
+   "title": "DSparse: A Block Diffusion Drafter with Block-Shared Sparse Attention",
+   "date": "2026-12-12",
+   "url": "https://arxiv.org/abs/2612.19852v1",
+   "summary": "Block diffusion drafters propose several tokens in parallel, but reading the full history on every draft pass becomes expensive as the context grows…"
   },
   {
    "group": "长上下文加速",
-   "title": "Quantum Memory beyond Classical Bounds for Long-Context Language Models",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16703v1",
-   "summary": "How language models retain an ever growing context within limited memory is a major challenge in long-context tasks…"
+   "title": "Reusing Sparse Attention Routes Across Depth and Position with Hashed Challengers",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21712v1",
+   "summary": "Dynamic sparse attention routes each query block to a few key chunks, and the router recomputes a full query--chunk score matrix at every layer even though routes change little across layers and…"
   },
   {
    "group": "服务框架 / 调度",
@@ -109,17 +109,24 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "UnifiedKV: Cross-Phase KV Pooling for Disaggregated Sparse LLM Serving",
+   "title": "ConServe: Decoupled Prefill-Decode Power Management as Load-Adaptive Orchestrator for High Throughput LLM Serving",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21567v1",
+   "summary": "Prefill--decode (PD) disaggregation has emerged as the dominant architecture for large language model (LLM) serving, separating the compute-bound prefill and memory-bound decode phases onto dedicated…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "UnifiedSparse: Cross-Phase KV Pooling for Disaggregated Sparse LLM Serving",
    "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.15197v1",
+   "url": "https://arxiv.org/abs/2612.15197v2",
    "summary": "Conventional prefill-decode disaggregation separates phase computation but confines all key-value (KV) caches to decode-side high-bandwidth memory (HBM)…"
   },
   {
    "group": "服务框架 / 调度",
-   "title": "Throughput optimal batching of tokens for LLM Inference",
-   "date": "2026-12-05",
-   "url": "https://arxiv.org/abs/2612.08824v1",
-   "summary": "Efficient large language model (LLM) inference is crucial to meeting the growing demand for generative AI applications…"
+   "title": "ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21600v1",
+   "summary": "Block-diffusion large language models (dLLMs) generate text in fixed-size blocks whose denoising steps vary dynamically with token predictability…"
   },
   {
    "group": "服务框架 / 调度",
@@ -127,13 +134,6 @@
    "date": "2026-12-10",
    "url": "https://arxiv.org/abs/2612.16214v1",
    "summary": "Recursive self-improvement (RSI) enables LLM agents to automatically optimize LLM serving engines across kernels, schedulers, and parallel topologies, unlocking substantial throughput and latency…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "RedRSI-Serve: A Trustworthy, High-Efficiency, and Self-Evolving Multi-Agent RSI System for Production LLM Serving",
-   "date": "2026-12-11",
-   "url": "https://arxiv.org/abs/2612.18163v1",
-   "summary": "Deploying large language models (LLMs) across heterogeneous accelerators and diverse serving workloads demands coordinated optimization across operator kernels, computation graphs, request…"
   }
  ],
  "frameworks": [
