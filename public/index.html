@@ -3,8 +3,8 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
-<title>刘涛 Todd</title>
-<meta name='description' content='刘涛（Todd），世纪互联副总裁兼产品总经理，Zen7 Labs 联合创始人。做 AI 产品、企业改造、Web3 与算力。'>
+<title>AIUCC · AI Ultra Cross Connects</title>
+<meta name='description' content='AIUCC（AI Ultra Cross Connects）：做 AI 产品、企业改造、Web3 与算力。'>
 <style>
 /* ===== 首页：单屏书桌场景。整页不滚动，一屏就是全部。 ===== */
 :root{--ink:#2a2015;--ink2:#4b3d2c;--mute:#8b7861;--paper:#f6ecd9;--paper-hi:#fbf6ec;--paper-lo:#efe2c9;--edge:#FBF6EC;--ochre:#a9622a;--rule:rgba(96,72,40,.2);--ease:cubic-bezier(.22,1,.36,1);
@@ -26,8 +26,6 @@ section#about{padding:0;margin:0}
 .desk-scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:var(--edge)}
 .desk-scene picture{display:block;width:100%;height:100%}
 .desk-scene img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;color:transparent}
-.desk-dim{position:absolute;inset:0;z-index:2;background:rgba(94,68,38,0);pointer-events:none;transition:background .24s ease}
-.desk.pn-open .desk-dim{background:rgba(94,68,38,.14)}
 
 /* 热区：不是描框，而是物件本身被一盏暖灯照亮。
    ::before 是一轮圆形暖光：中心 rgba .60 最亮，向外逐段降到 82% 归零，
@@ -54,32 +52,51 @@ section#about{padding:0;margin:0}
 .hs-work{left:43.389%;top:14.316%;width:17.789%;height:13.675%}
 .hs-services{left:77.224%;top:47.756%;width:4.748%;height:6.944%}
 
-/* 场景里的两个小入口：鼠标左键上的绿色心跳点（开分身面板）、耳机上的透明播放按钮。
+/* 场景里的两个小入口：鼠标左键上的玫瑰粉心跳点（开分身面板）、耳机上的透明播放按钮。
    坐标系与热区一致（宽屏 1664×936 百分比），层级在热区(z3)与标语(z4)之上、藏宝图(z20)之下。 */
-/* 鼠标左键上的玻璃点：通透 + 细亮边 + 顶高光，底下透出插画本身 */
+/* 鼠标左键上的玻璃点：通透 + 细亮边 + 顶高光，底下透出插画本身。
+   颜色跟插画里鼠标本体的灰粉/玫瑰粉（约 RGB 190,140,140，最深 178,117,106）走，
+   所以外圈亮线、内壁厚度、落地投影都是暖调，只有高光层是白。 */
 .hs-mouse-dot{position:absolute;z-index:6;left:calc(66% + 5px);top:78%;width:14px;height:14px;margin:-7px 0 0 -7px;
   border:0;border-radius:50%;cursor:pointer;padding:0;
   background:
+    /* 白色高光层：通透感全靠它，不动 */
     radial-gradient(52% 26% at 50% 1%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.55) 42%, rgba(255,255,255,0) 78%),
     radial-gradient(34% 34% at 28% 24%, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 74%),
     radial-gradient(60% 40% at 62% 98%, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 72%),
-    linear-gradient(172deg, rgba(238,250,244,.06) 0%, rgba(255,255,255,0) 52%, rgba(226,242,233,.09) 100%);
+    /* 底色改成鼠标的灰粉玫瑰，原来偏冷的绿调去掉 */
+    linear-gradient(172deg, rgba(232,204,199,.10) 0%, rgba(255,255,255,0) 52%, rgba(226,188,180,.13) 100%);
   -webkit-backdrop-filter:blur(1px) saturate(1.9) brightness(1.12) contrast(1.08);
   backdrop-filter:blur(1px) saturate(1.9) brightness(1.12) contrast(1.08);
+  /* 8 个身份层原样保留：外圈亮线 ×2、内壁厚度、内壁高光 ×3、落地投影 */
   box-shadow:
     0 0 0 .8px rgba(255,255,255,.82),
     0 0 0 1.5px rgba(255,255,255,.26),
-    0 0 0 1.9px rgba(52,84,64,.10),
+    0 0 0 1.9px rgba(150,86,80,.14),
     inset 0 1px 1.2px rgba(255,255,255,.95),
     inset 0 -1.5px 3px rgba(255,255,255,.30),
     inset 1px 0 1.5px rgba(255,255,255,.24),
-    0 2px 7px -1px rgba(46,30,12,.26);
-  animation:mouse-beat 1.9s ease-in-out infinite}
-/* 呼吸：只做极轻的缩放与光晕外扩，保持玻璃形状不糊 */
+    0 2px 7px -1px rgba(46,30,12,.22);
+  animation:mouse-beat 1.6s ease-in-out infinite}
+/* 两圈扩散环用伪元素画，本体玻璃质感的 box-shadow 不被动画覆盖。
+   第二圈延迟 0.28s 出发，配合本体的「咚-哒」两段心跳。 */
+.hs-mouse-dot::before,.hs-mouse-dot::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hs-mouse-dot::before{--ring:rgba(196,124,116,.55);--ring0:rgba(196,124,116,0);animation:mouse-ring 1.6s ease-out infinite}
+.hs-mouse-dot::after{--ring:rgba(214,150,140,.45);--ring0:rgba(214,150,140,0);animation:mouse-ring-sm 1.6s ease-out .28s infinite}
+/* 心跳：1.6s 一轮，两段式——40% 大跳（咚）、70% 小跳（哒） */
 @keyframes mouse-beat{
-  0%{transform:scale(1);box-shadow:0 0 0 .8px rgba(255,255,255,.82),0 0 0 1.5px rgba(255,255,255,.26),0 0 0 1.9px rgba(52,84,64,.10),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1.5px 3px rgba(255,255,255,.34),inset 1px 0 1.5px rgba(255,255,255,.28),0 2px 6px -1px rgba(46,30,12,.30),0 0 0 0 rgba(255,255,255,.55)}
-  45%{transform:scale(1.1);box-shadow:0 0 0 .9px rgba(255,255,255,.92),0 0 0 1.7px rgba(255,255,255,.34),0 0 0 2.1px rgba(52,84,64,.09),inset 0 1px 1.5px rgba(255,255,255,1),inset 0 -1.5px 3px rgba(255,255,255,.4),inset 1px 0 1.5px rgba(255,255,255,.34),0 2px 8px -1px rgba(46,30,12,.26),0 0 0 6px rgba(255,255,255,0)}
-  100%{transform:scale(1);box-shadow:0 0 0 .8px rgba(255,255,255,.82),0 0 0 1.5px rgba(255,255,255,.26),0 0 0 1.9px rgba(52,84,64,.10),inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1.5px 3px rgba(255,255,255,.34),inset 1px 0 1.5px rgba(255,255,255,.28),0 2px 6px -1px rgba(46,30,12,.30),0 0 0 0 rgba(255,255,255,0)}}
+  0%{transform:scale(1)}
+  40%{transform:scale(1.22)}
+  56%{transform:scale(1.02)}
+  70%{transform:scale(1.12)}
+  84%,100%{transform:scale(1)}}
+/* 扩散环：起点不是透明的（--ring 带 alpha），末端扩到 14/12px 并归零，所以看得见 */
+@keyframes mouse-ring{
+  0%{box-shadow:0 0 0 0 var(--ring, rgba(196,124,116,.55));opacity:.9}
+  100%{box-shadow:0 0 0 14px var(--ring0, rgba(196,124,116,0));opacity:0}}
+@keyframes mouse-ring-sm{
+  0%{box-shadow:0 0 0 0 var(--ring, rgba(214,150,140,.45));opacity:.85}
+  100%{box-shadow:0 0 0 12px var(--ring0, rgba(214,150,140,0));opacity:0}}
 .hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:52px;height:52px;transform:translate(-50%,-50%) scale(.8);
   border:0;border-radius:50%;padding:0;
   /* 真玻璃三要素：中间通透(不填白) + 边缘细锐亮线 + 顶部弧形镜面反光 */
@@ -198,12 +215,12 @@ picture.desk-slogan.is-m{display:none}
 .desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:none;cursor:pointer;
   box-shadow:none;
   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),opacity 180ms var(--ease)}
-.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 1s ease-out 1 both}
-@keyframes av-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 2.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes av-bob{0%,60%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}}
 .desk-av img{display:block;width:100%;height:100%;border-radius:999px;object-fit:cover;object-position:50% 45%;pointer-events:none}
 .desk-av:hover{transform:scale(1.06)}
 .desk-av[aria-expanded='true']{transform:scale(1.03)}
-.desk-av:hover .av-bob,.desk-av[aria-expanded='true'] .av-bob{animation-play-state:paused}
+.desk-av:hover .av-bob,.desk-av[aria-expanded='true'] .av-bob{animation-play-state:running}
 /* 藏宝图展开时头像让位，不要浮在纸面上 */
 body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)}
 
@@ -362,40 +379,25 @@ body:has(.pn-map.on) .desk-av{opacity:0;pointer-events:none;transform:scale(.92)
 .dc-in button{font:inherit;font-size:12.5px;cursor:pointer;color:#fbf6ec;background:#6f4a22;border:1px solid #6f4a22;border-radius:2px 7px 3px 6px;padding:7px 14px}
 .dc-in button:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
-.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.desk-dim,.hs::before,.hs::after,.desk-av,.desk-chatpn,.hs-ph-play{transition:none !important;animation:none !important}
+.pn-map,.pn-map::before,.pn-map::after,.pn-in,.pn-map-in,.pn-roll,.pn-roll2,.hs::before,.hs::after,.desk-av,.desk-chatpn,.hs-ph-play{transition:none !important;animation:none !important}
 .av-bob,.hs-mouse-dot{animation:none !important}
 .pn-map .pn-in{clip-path:none;transform:none}
 .pn-roll,.pn-roll2{display:none}
 }
 
-/* ===== 手机文字入口列表：默认不出现，只在下面窄屏竖屏的媒体查询里打开；PC 永远是 display:none ===== */
-.m-list{display:none}
-
-/* ===== 手机：纯白底 + 文字入口列表；书桌插图整块退场；纸片是从底部升起的抽屉（88% 高，可下滑关闭） ===== */
+/* ===== 手机：竖屏书桌图（desk-mobile.png, 3:4）+ 图下标语 + 图上热区；纸片是从底部升起的抽屉（88% 高，可下滑关闭） ===== */
 @media (max-aspect-ratio:1/1) and (max-width:1100px){
-html,body{background:#fff}
-/* 书桌场景退场：.desk 用 display:contents 让自己不再生成盒子（图片、标语、小入口随舞台一起消失），
-   里面的 8 张纸片是 position:fixed 的底部抽屉，父级没有盒子也照常能开，开关逻辑一行不用改。 */
-.desk{display:contents;background:none}
-.desk-stage{display:none}
-picture.desk-slogan,picture.desk-slogan.is-m{display:none}
-.desk-av{display:none}
-/* 首页 = 纯白文字列表：8 个入口各一行，中英左右排开，整行可点，点开就是原有的那张纸片 */
-.m-list{display:block;position:relative;z-index:3;margin:0;padding:calc(10px + env(safe-area-inset-top)) 0 0;background:#fff}
-.m-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 20px;
-  background:#fff;color:#2a2015;text-decoration:none;border-bottom:1px solid #F0F0F0;-webkit-tap-highlight-color:transparent}
-.m-list a:last-child{border-bottom:0}
-.m-list a:active{background:#F7F7F7}
-.m-head{padding:26px 20px 22px;border-bottom:1px solid #EFEAE2}
-.m-name{font-size:19px;line-height:1.3;letter-spacing:.01em;color:#2a2015;font-weight:600}
-.m-tag{margin-top:6px;font-size:13px;line-height:1.5;color:#8b7861}
-.m-foot{padding:30px 20px 26px;text-align:left}
-.m-foot .f1{font-size:12.5px;line-height:1.7;color:#a39781}
-.m-foot .f2{margin-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#c3b8a6}
-.m-list .m-t{font-size:16px;line-height:1.4;letter-spacing:.01em;color:#2a2015}
-.m-list .m-s{flex:none;font-family:var(--mono);font-size:11px;line-height:1.4;letter-spacing:.06em;color:#8b7861;white-space:nowrap}
-/* 手机不显示书桌场景里的小入口：绿点、播放按钮、茶杯统统藏掉 */
-.hs-mouse-dot,.hs-ph-play,.hs-cup{display:none}
+html,body{background:#F7F0E8}
+.desk{display:flex;flex-direction:column;justify-content:center;--edge:#F7F0E8;background:#F7F0E8}
+.desk-stage{position:relative;inset:auto;flex:0 0 auto;height:0;min-height:0;background:#F7F0E8}
+picture.desk-slogan{display:none}
+/* 标语放在竖图下方居中，不贴底边；fit() 会把它算进可用高度 */
+picture.desk-slogan.is-m{display:block;position:static;left:auto;top:auto;transform:none;width:78%;max-width:none;margin:0 auto;padding:12px 0 calc(22px + env(safe-area-inset-bottom));pointer-events:none}
+picture.desk-slogan.is-m img{filter:drop-shadow(0 .5px 0 rgba(86,60,30,.30)) drop-shadow(0 1px 1.5px rgba(86,60,30,.18))}
+/* 头像放右上角空白处，不压住竖图里的物件 */
+.desk-av{width:42px;height:42px;right:16px;top:calc(14px + env(safe-area-inset-top));bottom:auto}
+/* 茶杯气泡在竖屏没有位置，藏掉；粉点和耳机播放按钮保留（坐标见下） */
+.hs-cup{display:none}
 /* 面板：全宽底部抽屉，88% 高，可下滑关闭 */
 .desk-chatpn{left:0;right:0;bottom:0;width:auto;max-width:none;height:88dvh;max-height:88dvh;opacity:1;transform:translateY(100%);transform-origin:50% 100%;transition:transform .3s var(--ease);z-index:60;will-change:transform}
 .desk-chatpn.on{transform:translateY(0)}
@@ -407,6 +409,18 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
 .dcp-qs button{font-size:12px;padding:8px 10px;min-height:36px}
 .dcp-form input{font-size:16px;min-height:44px}
 .dcp-send{width:40px;height:40px}
+/* 竖屏热区坐标：desk-mobile.png 1248×1664，按图上物件本体逐个量的 bbox（互不重叠，点哪开哪） */
+.hs-work{left:39.0%;top:11.6%;width:26.0%;height:20.0%}      /* 显示器 */
+.hs-courses{left:65.6%;top:18.2%;width:26.4%;height:17.6%}   /* 右上书堆 */
+.hs-life{left:2.2%;top:21.5%;width:34.5%;height:30.0%}       /* 架子鼓 */
+.hs-k12{left:37.4%;top:33.6%;width:14.2%;height:18.8%}       /* 绿植 */
+.hs-works{left:52.4%;top:34.4%;width:20.0%;height:18.2%}     /* 耳机 + 收纳包 */
+.hs-services{left:72.8%;top:49.2%;width:16.4%;height:29.6%}  /* 木人偶 */
+.hs-blog{left:26.5%;top:54.5%;width:45.0%;height:15.5%}      /* 键盘 */
+.hs-zone3{left:5.5%;top:51.5%;width:26.0%;height:30.5%}      /* 茶杯 + 摊开的笔记本 */
+/* 竖图里的两个小入口：粉点在鼠标上，播放按钮在小耳机上（都不与热区重叠）；竖屏常显 */
+.hs-mouse-dot{left:64.5%;top:77.6%}
+.hs-ph-play{left:60.4%;top:58.2%;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 /* 手机藏宝图：贴底、宽 calc(100vw - 24px)、最高 60dvh；动画简化为从下往上卷开
    （clip-path inset(100% 0 0 0)→0，480ms）。下拉关闭逻辑不变（拖拽时临时写 translateY 内联 transform）。 */
 .pn-map{position:fixed;left:12px;right:auto;bottom:0;top:auto !important;width:calc(100vw - 24px);max-height:60dvh;transform:none;opacity:1;z-index:60;will-change:transform}
@@ -480,17 +494,8 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
     work:['/blog','进入工作专题 →'],services:['/chat','进入合作专题 →']};
   var MINI={life:'音乐、手作，还有别的兴趣。',courses:'FDE 前线部署工程师等系列课程。',
     zone3:'AI 开发者的三个专区。',k12:'给小朋友的 AI 课。',
-    works:'把想法做成能跑的东西。',blog:'技术、工程和一点生活。',
+    works:'把想法做成能跑的东西。',blog:'技术、论文、工程和一点点生活，看到什么写什么，想到哪里写哪里。随心，随性。',
     work:'把 AI 从概念推到能上线、能算账的那一层。',services:'接的不多，但每一个都自己下场。'};
-  // 手机竖屏不显示书桌图，也就别下载它：<source> 指向 1×1 透明 GIF，窄屏连宽屏大图都不会请求
-  var BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  // 手机纯白文字入口：8 个纸片各一行，点击沿用下面同一个 [data-panel] 机制，不另写一套
-  function mList(){
-    var head = "<div class='m-head'><div class='m-name'>刘涛 Todd</div><div class='m-tag'>写代码，也写人。</div></div>";
-    return "<nav class='m-list' aria-label='首页入口'>"+head+DESK.map(function(s){
-      return "<a href='#' data-panel='"+s[0]+"' aria-haspopup='dialog' aria-expanded='false' aria-controls='pn-"+s[0]+"'><span class='m-t'>"+esc(s[1])+"</span><span class='m-s'>"+esc(s[2])+"</span></a>";
-    }).join('')+"<div class='m-foot'><div class='f1'>一个人维护的站。写代码，写文章，也写人。</div><div class='f2'>AIUCC · 2026</div></div></nav>";
-  }
 
   function spots(){
     return DESK.map(function(s){
@@ -504,26 +509,37 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
       +"<div class='pn-map-in'><h2 class='pn-t' id='pn-"+id+"-t'>"+esc(title)+'</h2>'
       +body+'</div></div></div>';
   }
-  function panelBody(id){
+  function panelBody(id,d){
     if(id==='zone3'){
       return "<p class='pn-d'>"+MINI.zone3+"</p><ul class='pn-links'>"
         +"<li><a href='/fde'>FDE 专区 →</a></li><li><a href='/compute'>算力专区 →</a></li><li><a href='/inference'>推理优化专区 →</a></li></ul>";
     }
+    // 课程纸片：每本书各自跳到 /courses#c-<id> 对应区块；k12 仍去 /k12
+    if(id==='courses'){
+      var gs=((d&&d.courses&&d.courses.groups)||[]).slice();
+      if(gs.length){
+        return "<p class='pn-d'>"+MINI.courses+"</p><ul class='pn-cards'>"+gs.map(function(g){
+          var n=(g.lessons||[]).length,st=g.status==='wip'?'筹备中':(n?n+' 讲':'整理中');
+          var href=String(g.id)==='k12-ai'?'/k12':'/courses#c-'+String(g.id||'').replace(/[^a-z0-9-]/gi,'');
+          return "<li><h3>"+esc(g.title)+"</h3>"+(g.subtitle?"<p>"+esc(g.subtitle)+"</p>":'')
+            +"<p class='pn-meta'><span>"+esc(st)+"</span><a href='"+href+"'>进入 →</a></p></li>";
+        }).join('')+"</ul><a class='pn-go' href='/courses'>全部课程 →</a>";
+      }
+    }
     var e=ENTER[id];
     return "<p class='pn-d'>"+MINI[id]+'</p>'+(e?"<a class='pn-go pn-enter' href='"+e[0]+"'>"+e[1]+'</a>':'');
   }
-  function panels(){
-    // 绿点专用的个人介绍面板（兜底版只给一句 + 入口，完整内容由 SSR 直出）
-    var about=shell('about','刘涛 Todd',
-      "<p class='pn-d'>做 AI 落地、写代码、也写书。把想法做成能跑的东西，是我一直没变的事。</p>"
+  function panels(d){
+    // 粉点专用的个人介绍面板（兜底版只给一句 + 入口，完整内容由 SSR 直出）
+    var about=shell('about','AIUCC',
+      "<p class='pn-d'>AIUCC · AI Ultra Cross Connects。做 AI 落地、写代码、也写书。把想法做成能跑的东西，是我一直没变的事。</p>"
       +"<a class='pn-go' href='/chat'>去和我的 AI 分身聊聊 →</a>");
-    return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0]))}).join('')+about;
+    return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0],d))}).join('')+about;
   }
   function heroHtml(d){
-    // 手机文字入口放在 .desk 外面：窄屏下 .desk 只剩一堆被藏起来的场景节点和抽屉，自己不生成盒子
-    return mList()+"<div class='desk'><div class='desk-stage'><div class='desk-scene'>"
-      +"<picture><source media='(max-aspect-ratio:1/1) and (max-width:1100px)' srcset='"+BLANK+"'><img src='/home/desk-wide.png' alt='书桌上的架子鼓、显示器、键盘、鼠标、小玩偶和木盒' fetchpriority='high'></picture>"
-      +"<div class='desk-dim' aria-hidden='true'></div>"+spots()
+    return "<div class='desk'><div class='desk-stage'><div class='desk-scene'>"
+      +"<picture><source media='(max-aspect-ratio:1/1) and (max-width:1100px)' srcset='/home/desk-mobile.png'><img src='/home/desk-wide.png' alt='书桌上的架子鼓、显示器、键盘、鼠标、小玩偶和木盒' fetchpriority='high'></picture>"
+      +spots()
       +"<picture class='desk-slogan'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture></div></div>"
       +"<picture class='desk-slogan is-m'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture>"
       +panels()+'</div>';
@@ -655,7 +671,7 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
   function toggleChat(){if(!chatPn)return;if(chatPn.hidden)openChat();else closeChat(true)}
 
   // 场景小入口：SSR 直出与前端兜底都只输出 8 个热区，两个小按钮在这里挂到 .desk-scene 上。
-  // 鼠标左键的绿点开分身面板；耳机上的透明播放按钮切歌。
+  // 鼠标左键的粉点开分身面板；耳机上的透明播放按钮切歌。
   function mountScene(){
     var scene=document.querySelector('.desk-scene');if(!scene)return;
     if(!scene.querySelector('.hs-mouse-dot')){
@@ -688,13 +704,15 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
     }
   }
 
-  // 绿点和头像共用一套开关：面板打开时同步两个按钮的 aria-expanded。
+  // 粉点和头像共用一套开关：面板打开时同步两个按钮的 aria-expanded。
   function syncDot(on){
     var d=document.querySelector('.hs-mouse-dot');
     if(d)d.setAttribute('aria-expanded',on?'true':'false');
   }
 
-  // 耳机：全局只用一个 Audio 实例，三角 ↔ 暂停条，播完自动还原
+  // 耳机：全局只用一个 Audio 实例，三角 ↔ 暂停条，播完自动还原。
+  // 打开页面就尝试 play()；被浏览器拦下就等第一次交互（capture 一次）再播。音量 0.55，失败静默。
+  // 播放开关记在 localStorage 的 lt-music-on：'1' 开（默认）、'0' 用户手动暂停过，本次会话不再自动恢复。
   function wirePlay(){
     var btn=document.querySelector('.hs-ph-play');if(!btn||btn.dataset.wired)return;
     btn.dataset.wired='1';
@@ -716,32 +734,60 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
         scene.addEventListener('pointerleave',function(){btn.classList.remove('near')});
       }
     }
-    var audio=null;
+    var audio=null,armed=false;
     function sync(on){
       btn.classList.toggle('playing',!!on);
       btn.setAttribute('aria-label',on?'暂停《一公里的晚风》':'播放《一公里的晚风》');
     }
+    function getAudio(){
+      if(audio)return audio;
+      audio=new Audio('/music/yigongli.mp3');
+      audio.preload='none';audio.volume=0.55;
+      audio.addEventListener('play',function(){sync(true)});
+      audio.addEventListener('pause',function(){sync(false)});
+      audio.addEventListener('ended',function(){sync(false)});
+      return audio;
+    }
+    function on(){
+      try{localStorage.setItem('lt-music-on','1')}catch(e){}
+      var a=getAudio(),p=a.play();
+      if(p&&p.catch)p.catch(function(){sync(false)});
+    }
+    function off(){
+      try{localStorage.setItem('lt-music-on','0')}catch(e){}
+      var a=getAudio();a.pause();
+    }
+    function wanted(){try{return localStorage.getItem('lt-music-on')!=='0'}catch(e){return true}}
+
+    // 进页面就想放：能自动播放就直接放，被拦下来就等第一次交互
+    if(wanted()){
+      getAudio().play().then(function(){sync(true)}).catch(function(){
+        if(armed)return;armed=true;
+        var NAMES=['pointerdown','keydown','scroll','touchstart'];
+        var kick=function(e){
+          NAMES.forEach(function(n){document.removeEventListener(n,kick,true)});
+          armed=false;
+          // 点在播放按钮上就交给按钮自己的 click 处理，避免「先自动播、紧接着被点成暂停」
+          if(e&&e.target&&e.target.closest&&e.target.closest('.hs-ph-play'))return;
+          if(wanted()&&audio&&audio.paused)on();
+        };
+        NAMES.forEach(function(n){document.addEventListener(n,kick,{capture:true,once:true,passive:true})});
+      });
+    }
+
     btn.addEventListener('click',function(){
-      if(!audio){
-        audio=new Audio('/music/yigongli.mp3');
-        audio.preload='none';
-        audio.addEventListener('ended',function(){sync(false)});
-      }
-      if(audio.paused){
-        var p=audio.play();
-        if(p&&p.catch)p.catch(function(){sync(false)});
-        sync(true);
-      }else{audio.pause();sync(false)}
+      var a=getAudio();
+      if(a.paused){on()}else{off();sync(false)}
     });
   }
-  // 绿点：打开个人介绍面板（面板本身不占热区，没有独立的 data-panel 按钮）
+  // 粉点：打开个人介绍面板（面板本身不占热区，没有独立的 data-panel 按钮）
   function openAbout(){
     var pn=document.getElementById('pn-about');
     if(!pn)return;
     if(cur===pn){close(true);return}
     close(false);
     pn.hidden=false;
-    // 贴着绿点定位
+    // 贴着粉点定位
     var dot=document.querySelector('.hs-mouse-dot'), scene=document.querySelector('.desk-scene');
     if(dot&&scene){
       place(pn, dot);
@@ -1012,6 +1058,7 @@ picture.desk-slogan,picture.desk-slogan.is-m{display:none}
 })();
 </script>
 <script src='/tip.js' defer></script>
+<script src='/theme.js'></script>
 <script src='/track.js' defer></script>
 <script src='/pv.js' defer></script>
 </body>
