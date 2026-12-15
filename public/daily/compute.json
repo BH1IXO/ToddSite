@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15 07:41",
- "updated_iso": "2026-12-15T07:41:59.642454+08:00",
+ "updated": "2026-12-16 07:44",
+ "updated_iso": "2026-12-16T07:44:37.575809+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-15 07:41",
+  "updated": "2026-12-16 07:44",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1017,7 +1017,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 3.0,
-     "out_usd": 0.3
+     "out_usd": 15.0
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1028,7 +1028,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 2.0,
-     "out_usd": 0.2
+     "out_usd": 10.0
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1039,7 +1039,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 2.0,
-     "out_usd": 0.25
+     "out_usd": 6.0
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1050,7 +1050,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 1.4,
-     "out_usd": 0.26
+     "out_usd": 4.4
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1061,7 +1061,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 0.6,
-     "out_usd": 0.12
+     "out_usd": 2.4
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1072,7 +1072,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 0.3,
-     "out_usd": 0.006
+     "out_usd": 1.2
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1083,7 +1083,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 0.3,
-     "out_usd": 0.006
+     "out_usd": 1.2
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1094,7 +1094,7 @@
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
      "in_usd": 0.3,
-     "out_usd": 0.06
+     "out_usd": 1.2
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
