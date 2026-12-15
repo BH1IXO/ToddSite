@@ -83,6 +83,7 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
 <p class='kicker'>Beyond work · Music</p>
 <h1 id='ttl'>一公里的晚风</h1>
 <p class='lead' id='sub'></p>
+<div class='hrule' aria-hidden='true'></div>
 
 <p class='credits' id='credits' style='margin:18px 0 8px'></p>
 <p class='lead' id='intro' style='margin:0 0 6px'></p>
@@ -172,8 +173,30 @@ h1,p{overflow-wrap:break-word;word-break:break-word}
     if(play){wrap.classList.add('playing')}else{wrap.classList.remove('playing')}
   }
   function toggle(){
-    if(au.paused){au.play();setIcon(true)}else{au.pause();setIcon(false)}
+    if(au.paused){play()}else{au.pause();setIcon(false);try{localStorage.setItem('lt-music-on','0')}catch(e){}}
   }
+  // 自动播放：进页面就试一次，被浏览器拦下就等第一次交互（capture 一次）再播；音量 0.55；
+  // 手动暂停写 lt-music-on=0，本次会话不再自动恢复。和首页耳机共用同一个偏好 key。
+  function play(){
+    try{localStorage.setItem('lt-music-on','1')}catch(e){}
+    var p=au.play();
+    if(p&&p.catch)p.catch(function(){setIcon(false)});
+  }
+  function wanted(){try{return localStorage.getItem('lt-music-on')!=='0'}catch(e){return true}}
+  window.__musicAutoplay=function(){
+    if(!wanted()||!au.src)return;
+    var p=au.play();
+    if(p&&p.catch)p.catch(function(){
+      var kick=function(){
+        ['pointerdown','keydown','scroll','touchstart'].forEach(function(n){document.removeEventListener(n,kick,true)});
+        if(wanted()&&au.paused)play();
+      };
+      ['pointerdown','keydown','scroll','touchstart'].forEach(function(n){document.addEventListener(n,kick,{capture:true,once:true,passive:true})});
+    });
+  };
+  au.volume=0.55;
+  au.addEventListener('loadedmetadata',function(){if(window.__musicAutoplay)window.__musicAutoplay()});
+  if(au.readyState>=1)setTimeout(function(){if(window.__musicAutoplay)window.__musicAutoplay()},0);
   btn.addEventListener('click',toggle);
   playBtn.addEventListener('click',toggle);
   playBtn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});

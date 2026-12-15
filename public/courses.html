@@ -39,7 +39,7 @@ a.card.go:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 a.card.go ul{padding-bottom:14px}
 .card .chars{display:block;margin-top:auto;padding:11px 20px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;color:var(--mute)}
 /* 多课程分组：每门课一个区块 */
-.group{margin-top:44px}
+.group{margin-top:44px;scroll-margin-top:60px}
 .ghead{margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .gk{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;color:var(--accent);margin:0}
 .group h2{font-size:clamp(1.5rem,3.4vw,2rem);letter-spacing:-.03em;margin:6px 0 0;font-weight:600;line-height:1.35}
@@ -89,6 +89,7 @@ a.card.go ul{padding-bottom:12px}
 <p class='kicker'>Course</p>
 <h1 id='ttl'>课程</h1>
 <p class='lead' id='intro'></p>
+<div class='hrule' aria-hidden='true'></div>
 <div id='groups'></div>
 </main>
 </div>
@@ -114,7 +115,25 @@ a.card.go ul{padding-bottom:12px}
       var body=ls.length?'<div class="grid3">'+cards+'</div>':'<p class="empty">'+(wip?'课程内容筹备中，开课后会第一时间更新在这里。':'讲次整理中。')+'</p>';
       return '<section class="group'+(wip?' wip':'')+'" id="c-'+String(g.id||gi).replace(/[^a-z0-9-]/gi,'')+'"><header class="ghead"><p class="gk">COURSE '+pad2(gi+1)+'</p><h2>'+esc(g.title)+(wip?' <span class="badge">筹备中</span>':'')+'</h2>'+(g.subtitle?'<p class="gsub">'+esc(g.subtitle)+'</p>':'')+(g.audience?'<p class="gaud">适合：'+esc(g.audience)+'</p>':'')+'</header>'+body+'</section>';
     }).join('');
-  }).catch(function(){document.getElementById('intro').textContent='加载失败，请刷新重试。'});
+  }).catch(function(){document.getElementById('intro').textContent='加载失败，请刷新重试。'}).
+    then(function(){if(window.__coursesHash)window.__coursesHash()});
+})();
+</script>
+<script>
+// 深链：/courses#c-fde 直接滚到那门课的区块。SSR 直出与前端兜底两条路径都生效：
+// 直出时 DOMContentLoaded 就能滚；兜底是异步 fetch 渲染，渲染完再由上面的脚本回调这里再滚一次。
+(function(){
+  function go(){
+    var h='';try{h=decodeURIComponent(location.hash||'')}catch(e){h=location.hash||''}
+    if(!h||h.charAt(0)!=='#')return;
+    var el=null;
+    try{el=document.querySelector(h)}catch(e){return}
+    if(!el)return;
+    el.scrollIntoView({block:'start'});
+  }
+  window.__coursesHash=go;
+  window.addEventListener('hashchange',go);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
 <script src='/theme.js'></script>
