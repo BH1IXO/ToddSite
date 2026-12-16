@@ -3,7 +3,7 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>中小学 AI 课 · 刘涛 Todd</title>
+<title>中小学 AI 课 · AIUCC</title>
 <style>
 :root{--w:72rem;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Geist','PingFang SC','Noto Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root[data-mode='dark']:not([data-theme='light']){--bg:#0B0B0D;--fg:#F2F2F3;--mute:#9A9AA2;--line:#26262B;--card:#101013;--soft:#16161A;--accent:#F2F2F3;color-scheme:dark}}
@@ -37,7 +37,7 @@ h1,h3,p{overflow-wrap:break-word;word-break:break-word}
 </head>
 <body>
 <div class='frame'>
-<div class='bar pad'><a href='/'>← 刘涛 Todd</a><nav><a href='/'>首页</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><a href='/chat'>聊聊</a></nav></div>
+<div class='bar pad'><a href='/'>← AIUCC</a><nav><a href='/'>首页</a><a href='/courses'>课程</a><a href='/blog'>博客</a><a href='/music'>音乐</a><a href='/chat'>聊聊</a></nav></div>
 <main class='pad'>
 <p class='kicker'>Beyond work · K12</p>
 <h1 id='ttl'>中小学 AI 课</h1>
@@ -56,7 +56,7 @@ h1,h3,p{overflow-wrap:break-word;word-break:break-word}
     var gs=((d.courses||{}).groups||[]).filter(function(g){return g.id==='k12-ai'}),g=gs[0];
     if(!g){$('lessons').innerHTML='<p class="empty">这个专区还在筹备中。</p>';return}
     var wip=g.status==='wip',ls=g.lessons||[];
-    document.title=g.title+' · 刘涛 Todd';
+    document.title=g.title+' · AIUCC';
     $('ttl').innerHTML=esc(g.title)+(wip?'<span class="badge">筹备中</span>':'');
     $('sub').textContent=g.subtitle||'';
     $('aud').textContent=g.audience?'适合：'+g.audience:'';

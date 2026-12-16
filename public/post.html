@@ -3,7 +3,7 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>文章 · 刘涛 Todd</title>
+<title>文章 · AIUCC</title>
 <style>
 /* 布局：与首页一致的线框，单栏阅读，正文宽度约 40em */
 :root{--w:72rem;
@@ -64,7 +64,7 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
 </head>
 <body>
 <div class='frame'>
-<div class='bar pad'><a class='back' href='/blog'>← 返回博客</a><a href='/'>刘涛 Todd</a></div>
+<div class='bar pad'><a class='back' href='/blog'>← 返回博客</a><a href='/'>AIUCC</a></div>
 <article class='pad' id='post'><p class='err'>加载中…</p></article>
 </div>
 <script>
@@ -146,7 +146,7 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
     }
     return out.join('');
   }
-  function shareBox(p){var u=(document.querySelector('link[rel=canonical]')||{}).href||(location.origin+'/post/'+encodeURIComponent(p.id)),t=p.title+' · 刘涛 Todd';return '<section class="share" id="share" data-url="'+esc(u)+'" data-title="'+esc(t)+'" aria-label="分享"><span class="share-k">分享</span><button type="button" class="share-b" id="share-copy">复制链接</button><a class="share-b" id="share-weibo" href="https://service.weibo.com/share/share.php?url='+encodeURIComponent(u)+'&amp;title='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">微博</a><a class="share-b" id="share-x" href="https://twitter.com/intent/tweet?url='+encodeURIComponent(u)+'&amp;text='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">X</a><span class="share-m" id="share-msg" role="status" aria-live="polite"></span></section>'}
+  function shareBox(p){var u=(document.querySelector('link[rel=canonical]')||{}).href||(location.origin+'/post/'+encodeURIComponent(p.id)),t=p.title+' · AIUCC';return '<section class="share" id="share" data-url="'+esc(u)+'" data-title="'+esc(t)+'" aria-label="分享"><span class="share-k">分享</span><button type="button" class="share-b" id="share-copy">复制链接</button><a class="share-b" id="share-weibo" href="https://service.weibo.com/share/share.php?url='+encodeURIComponent(u)+'&amp;title='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">微博</a><a class="share-b" id="share-x" href="https://twitter.com/intent/tweet?url='+encodeURIComponent(u)+'&amp;text='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">X</a><span class="share-m" id="share-msg" role="status" aria-live="polite"></span></section>'}
   function initShare(){var box=document.getElementById('share');if(!box)return;var url=box.getAttribute('data-url'),title=box.getAttribute('data-title'),msg=document.getElementById('share-msg'),timer;
     function say(t){msg.textContent=t;clearTimeout(timer);timer=setTimeout(function(){msg.textContent=''},2400)}
     function fallback(){var ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);return ok}
@@ -159,7 +159,7 @@ h1{font-size:clamp(1.5rem,7vw,1.8rem);line-height:1.35}
   initShare();
   function initComments(pid){var box=document.getElementById('cm');if(!box)return;box.innerHTML='<h2>留言</h2><p class=cm-tip>留言需要我审核通过后才会公开显示。</p><div id=cm-list></div><div class=cm-form><input id=cm-name maxlength=30 placeholder=昵称 aria-label=昵称><textarea id=cm-text maxlength=1000 placeholder=说点什么… aria-label=留言内容></textarea><input id=cm-web class=cm-hp tabindex=-1 autocomplete=off aria-hidden=true><div class=cm-act><span id=cm-msg role=status></span><button id=cm-send type=button>提交留言</button></div></div>';var api='/api/posts/'+encodeURIComponent(pid)+'/comments';function load(){fetch(api,{cache:'no-store'}).then(function(r){return r.json()}).then(function(l){document.getElementById('cm-list').innerHTML=(Array.isArray(l)&&l.length)?l.map(function(c){return '<div class=cm-item><b>'+esc(c.name)+'</b><small>'+esc(String(c.at||'').slice(0,10))+'</small><p>'+esc(c.content)+'</p></div>'}).join(''):'<p class=cm-tip>还没有公开的留言。</p>'}).catch(function(){})}document.getElementById('cm-send').addEventListener('click',function(){var n=document.getElementById('cm-name').value.trim(),t=document.getElementById('cm-text').value.trim(),m=document.getElementById('cm-msg'),b=this;if(!n||t.length<2){m.textContent='请填写昵称和留言内容';return}b.disabled=true;m.textContent='提交中…';fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,content:t,website:document.getElementById('cm-web').value})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'提交失败');return j})}).then(function(){m.textContent='已提交，审核通过后会显示。';document.getElementById('cm-text').value=''}).catch(function(e){m.textContent=e.message}).then(function(){b.disabled=false})});load()}
   fetch('/api/posts/'+encodeURIComponent(id),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('nf');return r.json()}).then(function(p){
-    document.title=p.title+' · 刘涛 Todd';
+    document.title=p.title+' · AIUCC';
     var paras=render(p);
     var d=String(p.date||'').trim();
     var sumKey=normTxt(p.summary), sumDup=sumKey && lastParas.some(function(x){return normTxt(x)===sumKey});

@@ -135,3 +135,77 @@ a:hover{color:var(--accent,inherit)}
 .tf-opt{min-height:44px;font-size:14px}
 .tf-panel{min-width:160px}
 }
+
+/* ============================================================
+   1216 寻宝感层次：主人说「各类页面只是纯色，没有寻宝感觉」。
+   思路不是加花，是加「纵深」——让平铺的一块色变成有光、有边、有藏处的纸。
+   四层，全部极轻，不抢文字、不动任何现有颜色变量：
+     ① 顶部来光 + 底部压暗，页面不再是一整块平色
+     ② 页边淡出，像一张摊在桌上的纸，四角收进去
+     ③ 主标题旁的手绘小标记（只有读到底才知道的小彩蛋）
+     ④ 滚动时内容轻微浮起（现代浏览器，不支持就静态，不影响阅读）
+   ============================================================ */
+
+/* ① 纵深：顶部暖光 + 底部沉下去的阴影。fixed 不随滚动，像真实光源 */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 420px at 50% -6%, rgba(169,98,42,.085), transparent 68%),
+    radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.05), transparent 72%),
+    linear-gradient(180deg, transparent 62%, rgba(120,88,44,.055) 100%);
+}
+:root[data-theme='dark'] body::before{
+  background:
+    radial-gradient(900px 420px at 50% -6%, rgba(216,160,99,.10), transparent 68%),
+    radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.055), transparent 72%),
+    linear-gradient(180deg, transparent 62%, rgba(0,0,0,.22) 100%);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme='light']) body::before{
+    background:
+      radial-gradient(900px 420px at 50% -6%, rgba(216,160,99,.10), transparent 68%),
+      radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.055), transparent 72%),
+      linear-gradient(180deg, transparent 62%, rgba(0,0,0,.22) 100%);
+  }
+}
+
+/* ② 页边淡出：四角收进去，像纸的边缘，不是一块刷到边的色板。
+      注意不能用 z-index:1，否则会盖住内容挡掉点击——这里靠 pointer-events:none + 不设层叠搞定 */
+.frame::before,.frame::after{
+  content:'';position:absolute;left:0;right:0;height:90px;pointer-events:none;
+}
+.frame::before{top:0;background:linear-gradient(180deg, rgba(120,88,44,.05), transparent)}
+.frame::after{bottom:0;background:linear-gradient(0deg, rgba(120,88,44,.055), transparent)}
+.frame{position:relative}
+:root[data-theme='dark'] .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.025), transparent)}
+:root[data-theme='dark'] .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.22), transparent)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme='light']) .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.025), transparent)}
+  :root:not([data-theme='light']) .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.22), transparent)}
+}
+
+/* ③ 主标题的手绘标记：h1 右侧一颗斜着的小菱形，像有人在页边做了记号。
+      只在 h1 有文字时出现，不影响布局（绝对定位在标题右后方） */
+main > h1,header.top h1{position:relative}
+main > h1::after,header.top h1::after{
+  content:'';position:absolute;left:-14px;top:.42em;width:6px;height:6px;
+  transform:rotate(45deg);border:1px solid var(--accent);opacity:.62;
+  box-shadow:0 0 0 2.5px var(--bg);
+}
+@media (max-width:760px){main > h1::after,header.top h1::after{left:-11px;width:5px;height:5px}}
+
+/* ④ 滚动浮起：内容块进入视口时轻轻抬一下。用 CSS scroll-driven 动画，
+      浏览器不支持就完全不生效，静态也照常读，不会白屏也不会跳 */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .card,.group,.pn-cards > li,section.group > .ghead{
+      animation:treasure-rise both;
+      animation-timeline:view();
+      animation-range:entry 8% cover 26%;
+    }
+  }
+}
+@keyframes treasure-rise{
+  from{opacity:.55;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}

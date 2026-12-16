@@ -85,20 +85,20 @@ section#about{padding:0;margin:0}
 .hs-mouse-dot::before,.hs-mouse-dot::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .hs-mouse-dot::before{--ring:rgba(196,124,116,.55);--ring0:rgba(196,124,116,0);animation:mouse-ring 1.6s ease-out infinite}
 .hs-mouse-dot::after{--ring:rgba(214,150,140,.45);--ring0:rgba(214,150,140,0);animation:mouse-ring-sm 1.6s ease-out .28s infinite}
-/* 心跳：1.6s 一轮，两段式——40% 大跳（咚）、70% 小跳（哒） */
+/* 心跳：1.6s 一轮，两段式——40% 大跳（咚）、70% 小跳（哒）。峰值再放大一档，远看也能看见 */
 @keyframes mouse-beat{
   0%{transform:scale(1)}
-  40%{transform:scale(1.22)}
+  40%{transform:scale(1.42)}
   56%{transform:scale(1.02)}
-  70%{transform:scale(1.12)}
+  70%{transform:scale(1.24)}
   84%,100%{transform:scale(1)}}
-/* 扩散环：起点不是透明的（--ring 带 alpha），末端扩到 14/12px 并归零，所以看得见 */
+/* 扩散环：起点不是透明的（--ring 带 alpha），末端扩到 21/18px 并归零，所以看得见 */
 @keyframes mouse-ring{
-  0%{box-shadow:0 0 0 0 var(--ring, rgba(196,124,116,.55));opacity:.9}
-  100%{box-shadow:0 0 0 14px var(--ring0, rgba(196,124,116,0));opacity:0}}
+  0%{box-shadow:0 0 0 0 var(--ring, rgba(196,124,116,.55));opacity:.95}
+  100%{box-shadow:0 0 0 21px var(--ring0, rgba(196,124,116,0));opacity:0}}
 @keyframes mouse-ring-sm{
-  0%{box-shadow:0 0 0 0 var(--ring, rgba(214,150,140,.45));opacity:.85}
-  100%{box-shadow:0 0 0 12px var(--ring0, rgba(214,150,140,0));opacity:0}}
+  0%{box-shadow:0 0 0 0 var(--ring, rgba(214,150,140,.45));opacity:.9}
+  100%{box-shadow:0 0 0 18px var(--ring0, rgba(214,150,140,0));opacity:0}}
 .hs-ph-play{position:absolute;z-index:5;left:calc(46.2% - 50px);top:calc(48.3% + 50px);width:52px;height:52px;transform:translate(-50%,-50%) scale(.8);
   border:0;border-radius:50%;padding:0;
   /* 真玻璃三要素：中间通透(不填白) + 边缘细锐亮线 + 顶部弧形镜面反光 */
@@ -217,23 +217,23 @@ picture.desk-slogan.is-m{display:none}
 .desk-av{position:fixed;z-index:40;right:33px;bottom:33px;width:47px;height:47px;margin:0;padding:0;border:0;border-radius:999px;background:none;cursor:pointer;
   box-shadow:none;
   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),opacity 180ms var(--ease)}
-.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 1.8s cubic-bezier(.34,1.56,.64,1) infinite}
+.desk-av .av-bob{display:block;width:100%;height:100%;border-radius:999px;animation:av-bob 1.15s cubic-bezier(.28,1.7,.5,1) infinite;will-change:transform}
 @keyframes av-bob{
-  0%{transform:translateY(0)}
-  18%{transform:translateY(-9px)}
-  36%{transform:translateY(-3px)}
-  50%{transform:translateY(-9px)}
-  72%{transform:translateY(0)}
-  84%{transform:translateY(-2.5px)}
-  100%{transform:translateY(0)}}
+  0%{transform:translateY(0) scale(1)}
+  16%{transform:translateY(-14px) scale(1.045)}
+  32%{transform:translateY(-3px) scale(.985)}
+  48%{transform:translateY(-13px) scale(1.04)}
+  68%{transform:translateY(0) scale(.99)}
+  80%{transform:translateY(-4px) scale(1.012)}
+  100%{transform:translateY(0) scale(1)}}
 /* 落地阴影跟随：腾空时缩小变淡，落地时放大变实，制造离地感 */
 .desk-av::after{content:'';position:absolute;left:12%;right:12%;bottom:-7px;height:6px;border-radius:50%;
   background:radial-gradient(ellipse at 50% 50%, rgba(90,66,38,.26), rgba(90,66,38,0) 72%);
-  animation:av-shadow 1.8s cubic-bezier(.34,1.56,.64,1) infinite;pointer-events:none;z-index:-1}
+  animation:av-shadow 1.15s cubic-bezier(.28,1.7,.5,1) infinite;pointer-events:none;z-index:-1}
 @keyframes av-shadow{
-  0%,72%,100%{transform:scale(1);opacity:.5}
-  18%,50%{transform:scale(.72);opacity:.22}
-  84%{transform:scale(.94);opacity:.42}}
+  0%,68%,100%{transform:scale(1);opacity:.55}
+  16%,48%{transform:scale(.58);opacity:.14}
+  80%{transform:scale(.9);opacity:.4}}
 .desk-av img{display:block;width:100%;height:100%;border-radius:999px;object-fit:cover;object-position:50% 45%;pointer-events:none}
 .desk-av:hover{transform:scale(1.06)}
 .desk-av[aria-expanded='true']{transform:scale(1.03)}
