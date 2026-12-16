@@ -146,53 +146,63 @@ a:hover{color:var(--accent,inherit)}
      ④ 滚动时内容轻微浮起（现代浏览器，不支持就静态，不影响阅读）
    ============================================================ */
 
-/* ① 纵深：顶部暖光 + 底部沉下去的阴影。fixed 不随滚动，像真实光源 */
+/* ① 纵深：顶部暖光 + 底部沉下去的阴影。fixed 不随滚动，像真实光源。
+   1216 二次加强：第一版 .085 透明度在米色底上肉眼看不出来（主人判"没有寻宝感"），
+   这里把光提到 .20 / 阴影到 .12，并加一层斜向暖光，让页面有明确的"上亮下暗"。 */
 body::before{
   content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(900px 420px at 50% -6%, rgba(169,98,42,.085), transparent 68%),
-    radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.05), transparent 72%),
-    linear-gradient(180deg, transparent 62%, rgba(120,88,44,.055) 100%);
+    radial-gradient(1100px 520px at 50% -8%, rgba(169,98,42,.20), transparent 66%),
+    radial-gradient(820px 420px at 88% 6%, rgba(196,124,116,.13), transparent 70%),
+    radial-gradient(700px 380px at 8% 14%, rgba(210,170,110,.11), transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgba(120,88,44,.13) 100%);
 }
 :root[data-theme='dark'] body::before{
   background:
-    radial-gradient(900px 420px at 50% -6%, rgba(216,160,99,.10), transparent 68%),
-    radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.055), transparent 72%),
-    linear-gradient(180deg, transparent 62%, rgba(0,0,0,.22) 100%);
+    radial-gradient(1100px 520px at 50% -8%, rgba(216,160,99,.22), transparent 66%),
+    radial-gradient(820px 420px at 88% 6%, rgba(196,124,116,.14), transparent 70%),
+    radial-gradient(700px 380px at 8% 14%, rgba(210,170,110,.10), transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgba(0,0,0,.38) 100%);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme='light']) body::before{
     background:
-      radial-gradient(900px 420px at 50% -6%, rgba(216,160,99,.10), transparent 68%),
-      radial-gradient(700px 340px at 82% 8%, rgba(196,124,116,.055), transparent 72%),
-      linear-gradient(180deg, transparent 62%, rgba(0,0,0,.22) 100%);
+      radial-gradient(1100px 520px at 50% -8%, rgba(216,160,99,.22), transparent 66%),
+      radial-gradient(820px 420px at 88% 6%, rgba(196,124,116,.14), transparent 70%),
+      radial-gradient(700px 380px at 8% 14%, rgba(210,170,110,.10), transparent 72%),
+      linear-gradient(180deg, transparent 55%, rgba(0,0,0,.38) 100%);
   }
 }
 
 /* ② 页边淡出：四角收进去，像纸的边缘，不是一块刷到边的色板。
-      注意不能用 z-index:1，否则会盖住内容挡掉点击——这里靠 pointer-events:none + 不设层叠搞定 */
+      注意不能用 z-index:1，否则会盖住内容挡掉点击——这里靠 pointer-events:none + 不设层叠搞定
+      1216 二次加强：.05 太轻看不见，提到 .13 / .15，并加左右两侧的收边 */
 .frame::before,.frame::after{
-  content:'';position:absolute;left:0;right:0;height:90px;pointer-events:none;
+  content:'';position:absolute;left:0;right:0;height:130px;pointer-events:none;
 }
-.frame::before{top:0;background:linear-gradient(180deg, rgba(120,88,44,.05), transparent)}
-.frame::after{bottom:0;background:linear-gradient(0deg, rgba(120,88,44,.055), transparent)}
+.frame::before{top:0;background:linear-gradient(180deg, rgba(120,88,44,.13), transparent)}
+.frame::after{bottom:0;background:linear-gradient(0deg, rgba(120,88,44,.15), transparent)}
 .frame{position:relative}
-:root[data-theme='dark'] .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.025), transparent)}
-:root[data-theme='dark'] .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.22), transparent)}
+/* 左右收边：贴近边框处一道极窄的暗边，纸被压住的感觉 */
+.frame{box-shadow:inset 22px 0 30px -26px rgba(120,88,44,.30),inset -22px 0 30px -26px rgba(120,88,44,.30),inset 0 0 40px rgba(120,88,44,.05)}
+:root[data-theme='dark'] .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.05), transparent)}
+:root[data-theme='dark'] .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.40), transparent)}
+:root[data-theme='dark'] .frame{box-shadow:inset 22px 0 30px -26px rgba(0,0,0,.55),inset -22px 0 30px -26px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.20)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme='light']) .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.025), transparent)}
-  :root:not([data-theme='light']) .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.22), transparent)}
+  :root:not([data-theme='light']) .frame::before{background:linear-gradient(180deg, rgba(255,255,255,.05), transparent)}
+  :root:not([data-theme='light']) .frame::after{background:linear-gradient(0deg, rgba(0,0,0,.40), transparent)}
+  :root:not([data-theme='light']) .frame{box-shadow:inset 22px 0 30px -26px rgba(0,0,0,.55),inset -22px 0 30px -26px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.20)}
 }
 
 /* ③ 主标题的手绘标记：h1 右侧一颗斜着的小菱形，像有人在页边做了记号。
-      只在 h1 有文字时出现，不影响布局（绝对定位在标题右后方） */
+      1216 二次加强：6px/.62 太小看不见，改成 9px 实心+外环，明确是一处「标记」 */
 main > h1,header.top h1{position:relative}
 main > h1::after,header.top h1::after{
-  content:'';position:absolute;left:-14px;top:.42em;width:6px;height:6px;
-  transform:rotate(45deg);border:1px solid var(--accent);opacity:.62;
-  box-shadow:0 0 0 2.5px var(--bg);
+  content:'';position:absolute;left:-19px;top:.36em;width:9px;height:9px;
+  transform:rotate(45deg);background:var(--accent);opacity:.85;
+  box-shadow:0 0 0 3px rgba(169,98,42,.14), 0 0 0 5px var(--bg);
 }
-@media (max-width:760px){main > h1::after,header.top h1::after{left:-11px;width:5px;height:5px}}
+@media (max-width:760px){main > h1::after,header.top h1::after{left:-15px;width:7px;height:7px}}
 
 /* ④ 滚动浮起：内容块进入视口时轻轻抬一下。用 CSS scroll-driven 动画，
       浏览器不支持就完全不生效，静态也照常读，不会白屏也不会跳 */
