@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-16 07:44",
- "updated_iso": "2026-12-16T07:44:37.575809+08:00",
+ "updated": "2026-12-17 07:41",
+ "updated_iso": "2026-12-17T07:41:09.721000+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-16 07:44",
+  "updated": "2026-12-17 07:41",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -946,6 +946,17 @@
     "url": "https://www.together.ai/pricing"
    },
    {
+    "name": "Together · DeepSeek V4.1 Flash 1214",
+    "kind": "Serverless 推理",
+    "pitch": "Together 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 0.24,
+     "out_usd": 0.96
+    },
+    "src": "auto",
+    "url": "https://www.together.ai/pricing"
+   },
+   {
     "name": "Together · Qwen3.8 Flash",
     "kind": "Serverless 推理",
     "pitch": "Together 托管，按每百万 token 计费",
@@ -991,17 +1002,6 @@
    },
    {
     "name": "Together · GLM-5.3-Flash",
-    "kind": "Serverless 推理",
-    "pitch": "Together 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 0.15,
-     "out_usd": 0.5
-    },
-    "src": "auto",
-    "url": "https://www.together.ai/pricing"
-   },
-   {
-    "name": "Together · NVIDIA Nemotron 3.5 Super VL",
     "kind": "Serverless 推理",
     "pitch": "Together 托管，按每百万 token 计费",
     "price": {
