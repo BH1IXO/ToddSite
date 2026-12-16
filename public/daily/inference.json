@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-16 07:02",
- "updated_iso": "2026-12-16T07:02:46.086685+08:00",
+ "updated": "2026-12-17 07:00",
+ "updated_iso": "2026-12-17T07:00:56.816153+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -95,10 +95,10 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Reusing Sparse Attention Routes Across Depth and Position with Hashed Challengers",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21712v1",
-   "summary": "Dynamic sparse attention routes each query block to a few key chunks, and the router recomputes a full query--chunk score matrix at every layer even though routes change little across layers and…"
+   "title": "Which Evicted Tokens Should a Constant-Memory Model Keep? Heavy-Hitter Guarantees for Streaming Attention",
+   "date": "2026-12-15",
+   "url": "https://arxiv.org/abs/2612.23871v1",
+   "summary": "A streaming language model with attention sinks and a recent window runs in constant memory but forgets every token that leaves the window…"
   },
   {
    "group": "服务框架 / 调度",
@@ -116,6 +116,13 @@
   },
   {
    "group": "服务框架 / 调度",
+   "title": "Asymmetric Optical Broadcast Memory: Slow Fiber for Fast Prefill",
+   "date": "2026-12-15",
+   "url": "https://arxiv.org/abs/2612.24686v1",
+   "summary": "An Optical Broadcast Memory (OBM) removes model weights from accelerator HBM by broadcasting them over fiber to activation-stationary accelerators, and it serves LLM decode at the throughput of an…"
+  },
+  {
+   "group": "服务框架 / 调度",
    "title": "UnifiedSparse: Cross-Phase KV Pooling for Disaggregated Sparse LLM Serving",
    "date": "2026-12-09",
    "url": "https://arxiv.org/abs/2612.15197v2",
@@ -127,13 +134,6 @@
    "date": "2026-12-14",
    "url": "https://arxiv.org/abs/2612.21600v1",
    "summary": "Block-diffusion large language models (dLLMs) generate text in fixed-size blocks whose denoising steps vary dynamically with token predictability…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "FleetRSI: Scaling Recursive Self-Improvement for LLM Serving via Agent-GPU Disaggregation",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16214v1",
-   "summary": "Recursive self-improvement (RSI) enables LLM agents to automatically optimize LLM serving engines across kernels, schedulers, and parallel topologies, unlocking substantial throughput and latency…"
   }
  ],
  "frameworks": [
