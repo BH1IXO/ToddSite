@@ -117,6 +117,22 @@ def clean(s):
     return ' '.join((s or '').split())
 
 
+def strip_authors(title, entry, ns):
+    """arXiv 偶尔在 <title> 里把作者名单直接粘在标题后面（中间无空白），
+    用第一位作者的姓名作为锚点把它切掉。"""
+    try:
+        name = clean(entry.find('a:author/a:name', ns).text)
+    except AttributeError:
+        return title
+    if not name or name not in title:
+        return title
+    i = title.index(name)
+    # 只在前 2/3 之后出现才认为是作者后缀，避免误伤标题本体
+    if i > len(title) * 0.4:
+        return title[:i].strip(' ,;:-')
+    return title
+
+
 def short_abs(s, limit=200):
     """摘要压到一句话以内：优先在句末断开，退而求其次在空格处断开，绝不切半个单词"""
     s = clean(s)
@@ -149,7 +165,7 @@ def fetch(cat, days, max_scan=200):
     cutoff = (datetime.now(CST) - timedelta(days=days)).date()
     out = []
     for e in root.findall('a:entry', NS):
-        title = clean(e.find('a:title', NS).text)
+        title = strip_authors(clean(e.find('a:title', NS).text), e, NS)
         summ = clean(e.find('a:summary', NS).text)
         pub = e.find('a:published', NS).text[:10]
         try:
