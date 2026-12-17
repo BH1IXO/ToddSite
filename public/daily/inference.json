@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17 07:00",
- "updated_iso": "2026-12-17T07:00:56.816153+08:00",
+ "updated": "2026-12-18 07:01",
+ "updated_iso": "2026-12-18T07:01:45.183845+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -18,13 +18,6 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
-   "date": "2026-12-07",
-   "url": "https://arxiv.org/abs/2612.11533v1",
-   "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "Outlier-Preserved Quantization for Speculative Decoding",
    "date": "2026-12-10",
    "url": "https://arxiv.org/abs/2612.16478v1",
@@ -36,6 +29,13 @@
    "date": "2026-12-10",
    "url": "https://arxiv.org/abs/2612.16243v2",
    "summary": "KV cache optimizations, i.e., methods that modify the shape, data type, or content of the KV cache of LLMs, show large throughput gains and latency reductions in their research prototypes, yet they…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "DraftBridge: Bridging Neural Drafts and Context Reuse for Speculative Decoding",
+   "date": "2026-12-15",
+   "url": "https://arxiv.org/abs/2612.23924v1",
+   "summary": "Speculative decoding reduces large language model (LLM) inference latency by drafting tokens that a target model verifies in parallel…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -55,7 +55,7 @@
    "group": "量化 / 蒸馏",
    "title": "FR-FP4: Designing a Fault-Resilient FP4 Quantization for LLMs",
    "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.15379v1",
+   "url": "https://arxiv.org/abs/2612.15379v2",
    "summary": "The rapid deployment of Large Language Models (LLMs) in safety-critical applications places stringent demands on memory efficiency, energy consumption, and reliability…"
   },
   {
@@ -81,24 +81,24 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Lease: Certified Reuse of Sparse Attention Routes for Long-Context Decoding",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21489v1",
-   "summary": "Chunk-level sparse attention lets each head attend to a few key chunks, but during decoding the router still scores every chunk at every step…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "DSparse: A Block Diffusion Drafter with Block-Shared Sparse Attention",
-   "date": "2026-12-12",
-   "url": "https://arxiv.org/abs/2612.19852v1",
-   "summary": "Block diffusion drafters propose several tokens in parallel, but reading the full history on every draft pass becomes expensive as the context grows…"
-  },
-  {
-   "group": "长上下文加速",
    "title": "Which Evicted Tokens Should a Constant-Memory Model Keep? Heavy-Hitter Guarantees for Streaming Attention",
    "date": "2026-12-15",
    "url": "https://arxiv.org/abs/2612.23871v1",
    "summary": "A streaming language model with attention sinks and a recent window runs in constant memory but forgets every token that leaves the window…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "SinkLoop: Aligned Shallow-Prefill KV Reuse for Long-Context Recurrent-Depth Language Models",
+   "date": "2026-12-16",
+   "url": "https://arxiv.org/abs/2612.26528v1",
+   "summary": "Recurrent-depth (looped) language models reuse one block for $R$ loops, so every prefix token stores $R$ copies of its key-value (KV) cache and pays $R$ times the prefill compute, a cost that…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Reusing Sparse Attention Routes Across Depth and Position with Hashed Challengers",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21712v1",
+   "summary": "Dynamic sparse attention routes each query block to a few key chunks, and the router recomputes a full query--chunk score matrix at every layer even though routes change little across layers and…"
   },
   {
    "group": "服务框架 / 调度",
