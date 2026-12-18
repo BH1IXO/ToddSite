@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-18 07:01",
- "updated_iso": "2026-12-18T07:01:45.183845+08:00",
+ "updated": "2026-12-19 07:01",
+ "updated_iso": "2026-12-19T07:01:31.079850+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -8,13 +8,6 @@
    "date": "2026-12-14",
    "url": "https://arxiv.org/abs/2612.22688v1",
    "summary": "Long-context LLM inference rapidly exhausts GPU memory capacity as the KV cache grows with sequence length. While KV cache offloading can expand GPU memory capacity using host memory (i.e.,…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum",
-   "date": "2026-12-08",
-   "url": "https://arxiv.org/abs/2612.13901v1",
-   "summary": "Nowadays, LLMs are transforming smart mobile applications but demand high-quality, efficient responses. Edge computing is a solution, yet existing methods (model compression, distributed partitioned…"
   },
   {
    "group": "KV cache / 投机解码",
@@ -38,18 +31,18 @@
    "summary": "Speculative decoding reduces large language model (LLM) inference latency by drafting tokens that a target model verifies in parallel…"
   },
   {
+   "group": "KV cache / 投机解码",
+   "title": "LEAP: Zone-Aware MCTS for LLM Self-Speculative Decoding",
+   "date": "2026-12-17",
+   "url": "https://arxiv.org/abs/2612.28261v1",
+   "summary": "Self-speculative decoding accelerates LLM inference by using a lightweight draft model for generation and a target model for verification, where the draft model is constructed by a subset of the…"
+  },
+  {
    "group": "量化 / 蒸馏",
    "title": "DartMoQP: A Unified Framework for Mixed-Precision Quantization and Pruning of Mixture-of-Experts Models",
    "date": "2026-12-11",
    "url": "https://arxiv.org/abs/2612.18252v1",
    "summary": "The massive parameter count of Mixture-of-Experts (MoE) models makes compression essential, yet existing methods either treat quantization and pruning as disjoint objectives or unify them through…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "Quantization Scientist: Agent-Driven Discovery of Optimized Quantization Recipes for LLM Serving",
-   "date": "2026-12-08",
-   "url": "https://arxiv.org/abs/2612.12957v1",
-   "summary": "Quantization reduces the memory, bandwidth, and compute requirements of LLM inference, but its end-to-end benefits are highly deployment-dependent…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -73,32 +66,39 @@
    "summary": "Large Language Models (LLMs) achieve remarkable performance but remain challenging to deploy due to their massive parameter scale…"
   },
   {
-   "group": "长上下文加速",
-   "title": "Can Sparse Attention Prove What It Keeps? Coarse-to-Fine Mass Bounds for Memory-Constrained Long-Context Inference",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21620v1",
-   "summary": "Dynamic hierarchical sparse attention makes long-context prefill affordable on memory-constrained hardware by routing each query chunk to the key chunks whose pooled representations score highest,…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "Which Evicted Tokens Should a Constant-Memory Model Keep? Heavy-Hitter Guarantees for Streaming Attention",
-   "date": "2026-12-15",
-   "url": "https://arxiv.org/abs/2612.23871v1",
-   "summary": "A streaming language model with attention sinks and a recent window runs in constant memory but forgets every token that leaves the window…"
+   "group": "量化 / 蒸馏",
+   "title": "Stand Alone, Improve Together: Distributed Error-Aware Collaborative Inference for Edge Large Language Models",
+   "date": "2026-12-10",
+   "url": "https://arxiv.org/abs/2612.16026v1",
+   "summary": "Large language models are increasingly expected to run on edge and personal devices, where low-bit quantization enables local inference under constrained resource budgets…"
   },
   {
    "group": "长上下文加速",
    "title": "SinkLoop: Aligned Shallow-Prefill KV Reuse for Long-Context Recurrent-Depth Language Models",
    "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26528v1",
+   "url": "https://arxiv.org/abs/2612.26528v2",
    "summary": "Recurrent-depth (looped) language models reuse one block for $R$ loops, so every prefix token stores $R$ copies of its key-value (KV) cache and pays $R$ times the prefill compute, a cost that…"
   },
   {
    "group": "长上下文加速",
-   "title": "Reusing Sparse Attention Routes Across Depth and Position with Hashed Challengers",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21712v1",
-   "summary": "Dynamic sparse attention routes each query block to a few key chunks, and the router recomputes a full query--chunk score matrix at every layer even though routes change little across layers and…"
+   "title": "On the Bias of Sparse Attention Prefilling: Where the Question Sits Decides the Score",
+   "date": "2026-12-17",
+   "url": "https://arxiv.org/abs/2612.28503v1",
+   "summary": "Sparse attention prefilling methods report accuracy close to full attention on long-context benchmarks, which always place the question at the end of the prompt…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Randomized Spot Checks Certify Sparse Attention on Any Prompt Stream",
+   "date": "2026-12-15",
+   "url": "https://arxiv.org/abs/2612.23953v1",
+   "summary": "A risk guarantee for sparse prefill attention usually rests on a calibration set, and it holds only for prompts exchangeable with that set…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Neighbors Share Challengers: Group Screening and Rent-or-Buy Anchors for Relayed Sparse Attention Routing",
+   "date": "2026-12-15",
+   "url": "https://arxiv.org/abs/2612.23940v1",
+   "summary": "Chunk-level sparse attention can relay each query block's route from the previous layer and block, score a few candidates exactly, and screen the other chunks with sign sketches for challengers that…"
   },
   {
    "group": "服务框架 / 调度",
@@ -123,17 +123,17 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "UnifiedSparse: Cross-Phase KV Pooling for Disaggregated Sparse LLM Serving",
-   "date": "2026-12-09",
-   "url": "https://arxiv.org/abs/2612.15197v2",
-   "summary": "Conventional prefill-decode disaggregation separates phase computation but confines all key-value (KV) caches to decode-side high-bandwidth memory (HBM)…"
-  },
-  {
-   "group": "服务框架 / 调度",
    "title": "ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models",
    "date": "2026-12-14",
    "url": "https://arxiv.org/abs/2612.21600v1",
    "summary": "Block-diffusion large language models (dLLMs) generate text in fixed-size blocks whose denoising steps vary dynamically with token predictability…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "FleetRSI: Scaling Recursive Self-Improvement for LLM Serving via Agent-GPU Disaggregation",
+   "date": "2026-12-10",
+   "url": "https://arxiv.org/abs/2612.16214v1",
+   "summary": "Recursive self-improvement (RSI) enables LLM agents to automatically optimize LLM serving engines across kernels, schedulers, and parallel topologies, unlocking substantial throughput and latency…"
   }
  ],
  "frameworks": [
