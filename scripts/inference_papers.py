@@ -87,7 +87,10 @@ BAD_GUARD = re.compile(
     # 边界：蒸馏/量化用在非 LLM 领域（医疗时序、生物信号等）不算推理工程
     r'healthcare|time series|\beeg\b|\becg\b|wearable|sensor signal|financial|'
     # 边界：纯学习理论（VC 维、表达力/容量上界）不涉及推理加速工程
-    r'vc-?dimension|expressiv|approximation (bound|rate)|sample complexity|generalization bound', re.I)
+    r'vc-?dimension|expressiv|approximation (bound|rate)|sample complexity|generalization bound|'
+    # 边界：稀疏注意力路由算法 / 认证统计理论 / 光学互连硬件设计，是算法与硬件研究，不是推理工程落地
+    r'rent-or-buy|relayed sparse|sign sketch|spot check|certif(y|icate|ication)|'
+    r'optical (broadcast|interconnect|memory|fiber)|\bfiber\b|photonic', re.I)
 
 # 每个方向的核心证据词：命中越多排越前，避免「先到先得」把好论文挤掉
 SIGNAL = {
