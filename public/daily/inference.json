@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20 07:01",
- "updated_iso": "2026-12-20T07:01:22.965213+08:00",
+ "updated": "2026-12-22 07:01",
+ "updated_iso": "2026-12-22T07:01:00.280741+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -11,24 +11,17 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "Outlier-Preserved Quantization for Speculative Decoding",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16478v1",
-   "summary": "Quantizing a draft model reduces its execution cost but can lower speculative acceptance, offsetting the benefit of faster drafting…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "KVCC: Compiling KV Cache Optimizations into Production Inference Engines",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16243v2",
-   "summary": "KV cache optimizations, i.e., methods that modify the shape, data type, or content of the KV cache of LLMs, show large throughput gains and latency reductions in their research prototypes, yet they…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "DraftBridge: Bridging Neural Drafts and Context Reuse for Speculative Decoding",
    "date": "2026-12-15",
    "url": "https://arxiv.org/abs/2612.23924v1",
    "summary": "Speculative decoding reduces large language model (LLM) inference latency by drafting tokens that a target model verifies in parallel…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "QuotaAccept: Exact and Optimal Sequential Verification for Multi-Candidate Speculative Decoding",
+   "date": "2026-12-18",
+   "url": "https://arxiv.org/abs/2612.31275v1",
+   "summary": "Autoregressive decoding generates one token at a time, limiting the speed of language model inference. In speculative decoding, a smaller model drafts tokens, and the target model verifies them in…"
   },
   {
    "group": "KV cache / 投机解码",
@@ -38,18 +31,11 @@
    "summary": "Self-speculative decoding accelerates LLM inference by using a lightweight draft model for generation and a target model for verification, where the draft model is constructed by a subset of the…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "DartMoQP: A Unified Framework for Mixed-Precision Quantization and Pruning of Mixture-of-Experts Models",
-   "date": "2026-12-11",
-   "url": "https://arxiv.org/abs/2612.18252v1",
-   "summary": "The massive parameter count of Mixture-of-Experts (MoE) models makes compression essential, yet existing methods either treat quantization and pruning as disjoint objectives or unify them through…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "Fix the Code, Tune the Gain: A Gain--Shape Family for Embedding Quantization",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.17676v1",
-   "summary": "Gain-shape quantizers compress an embedding into a discrete code for its direction and a scalar gain for its magnitude…"
+   "group": "KV cache / 投机解码",
+   "title": "Eidolon: Accelerating OS Agent Serving with Speculative Action Execution",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21689v1",
+   "summary": "OS agents, also known as computer-use agents, drive desktop applications through a sequential loop that waits for desktop execution at each step…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -60,17 +46,31 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "Stand Alone, Improve Together: Distributed Error-Aware Collaborative Inference for Edge Large Language Models",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16026v1",
-   "summary": "Large language models are increasingly expected to run on edge and personal devices, where low-bit quantization enables local inference under constrained resource budgets…"
+   "title": "QHub : A Cost-Efficient Model Hub for Quantized Models",
+   "date": "2026-12-18",
+   "url": "https://arxiv.org/abs/2612.29813v1",
+   "summary": "Quantized models dominate storage on model hubs: they occupy 61% of model bytes on the Hugging Face Hub, and GGUF accounts for 87% of quantized bytes…"
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "Energy-Efficient Inference of Multi-Model Workloads on Mixed-Precision Accelerator Systems",
-   "date": "2026-12-11",
-   "url": "https://arxiv.org/abs/2612.18162v1",
-   "summary": "Heterogeneous multi-accelerator systems are a promising hardware platform for the concurrent execution of DNNs. They improve system utilization through accelerator-level parallelism and offer…"
+   "title": "Precision Complexity of Algebraic Computation: From Border Rank to Quantization and Dropout",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.21447v1",
+   "summary": "How many bits must each product carry when the formula can change with the requested accuracy? For fixed-size programs with exact affine operations, we define the precision region of a nonaffine…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Predictable Output Harmonics When Key Quantization Breaks RoPE Shift Invariance",
+   "date": "2026-12-16",
+   "url": "https://arxiv.org/abs/2612.27635v1",
+   "summary": "Rotary position embeddings (RoPE) make attention invariant to global position shifts in exact arithmetic. We show that key quantization can break this invariance in a mathematically predictable…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "What to Measure When Allocating Precision in MoE Models",
+   "date": "2026-12-13",
+   "url": "https://arxiv.org/abs/2612.20436v1",
+   "summary": "Mixed-precision quantization reduces memory in mixture-of-experts (MoE) models, but directly evaluating every precision assignment is intractable…"
   },
   {
    "group": "长上下文加速",
@@ -88,24 +88,17 @@
   },
   {
    "group": "长上下文加速",
-   "title": "Facet: Query-Anchored Tangent Summaries of Skipped Chunks for Long-Context Attention",
-   "date": "2026-12-15",
-   "url": "https://arxiv.org/abs/2612.23927v1",
-   "summary": "Hybrid sparse attention keeps skipped chunks visible through summaries, but summaries built from key statistics are Taylor expansions of a chunk's log-partition around the zero query, far from real…"
+   "title": "FastRebase: Online Low-Rank State Compression for Linear-Attention Decoding",
+   "date": "2026-12-17",
+   "url": "https://arxiv.org/abs/2612.28739v1",
+   "summary": "Linear attention replaces the growing key-value cache of Transformers with a fixed-size recurrent state, but repeatedly accessing this state can still incur substantial memory traffic during batched…"
   },
   {
    "group": "长上下文加速",
-   "title": "Rebase, Don't Re-Anchor: Exact Route Reuse for Long-Context Decoding without Full Rescoring",
-   "date": "2026-12-15",
-   "url": "https://arxiv.org/abs/2612.23896v1",
-   "summary": "Sparse attention can reuse a decoding route across steps and prove it exact: chunk keys are frozen, so each omitted chunk's score is bounded by a line in the query's drift from an anchor…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "Unison: SLO-Driven Bandwidth Scheduling for Elastic LLM Serving",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16457v1",
-   "summary": "Model-as-a-Service (MaaS) platforms serve large language models (LLMs) on shared GPU clusters under two service-level objectives (SLOs): time to first token (TTFT) and time per output token (TPOT)…"
+   "title": "PD Next: Reconciling Prefill and Decode for High-Goodput Sparse-Attention MoE Serving",
+   "date": "2026-12-16",
+   "url": "https://arxiv.org/abs/2612.26609v1",
+   "summary": "Under long-context multi-turn agentic workloads, static Mixture-of-Experts (MoE) weights compete with persistent Key-Value (KV) caches for high-bandwidth memory (HBM), making effective KV capacity,…"
   },
   {
    "group": "服务框架 / 调度",
@@ -123,17 +116,24 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "FleetRSI: Scaling Recursive Self-Improvement for LLM Serving via Agent-GPU Disaggregation",
-   "date": "2026-12-10",
-   "url": "https://arxiv.org/abs/2612.16214v1",
-   "summary": "Recursive self-improvement (RSI) enables LLM agents to automatically optimize LLM serving engines across kernels, schedulers, and parallel topologies, unlocking substantial throughput and latency…"
-  },
-  {
-   "group": "服务框架 / 调度",
    "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
    "date": "2026-12-14",
    "url": "https://arxiv.org/abs/2612.22935v1",
    "summary": "Self-hosted mixture-of-experts (MoE) models on consumer GPUs increasingly serve concurrent users and parallel agents…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "Plan Before You Deploy: Simulating KV-Cache Management in LLM Serving",
+   "date": "2026-12-14",
+   "url": "https://arxiv.org/abs/2612.22271v1",
+   "summary": "Large language model (LLM) serving deployments jointly involve scheduling, parallelism, KV cache management, and speculation, with optimal settings sensitive to workload, hardware, and HBM KV…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "EvoDP: Capacity- and Prefix-Aware Decode Rank Scheduling for Disaggregated LLM Serving",
+   "date": "2026-12-16",
+   "url": "https://arxiv.org/abs/2612.26085v1",
+   "summary": "In prefill/decode (P/D) disaggregated LLM serving, data-parallel attention (DPA) partitions a decode instance into multiple ranks, each managing an independent, finite key-value (KV) cache…"
   }
  ],
  "frameworks": [
