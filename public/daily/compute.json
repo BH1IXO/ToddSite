@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20 07:43",
- "updated_iso": "2026-12-20T07:43:58.893855+08:00",
+ "updated": "2026-12-22 07:45",
+ "updated_iso": "2026-12-22T07:45:00.590296+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-20 07:43",
+  "updated": "2026-12-22 07:45",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
