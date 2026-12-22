@@ -2,6 +2,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const MEM = require('./lib/memory');
 const EXT = require('./lib/extract');
 const CHUNKER = require('./lib/chunker');
+const GUARD = require('./lib/guard-chat');
 const AUTH_LIB = require('./lib/auth');
 const KB = require('./lib/kb').open(process.env.KB_DIR || path.join(__dirname, 'data', 'kb'));
 const STATS = require('./lib/stats').create({
@@ -166,6 +167,8 @@ function clientIp(req) {
   }
   return sock;
 }
+// 每个 uid 的「探询痕迹」时间戳，用于识别同一访客反复试探（内存态，重启清空）
+const SNIFF_HITS = new Map();
 function chatLimit(ip) {
   const now = Date.now(), day = new Date().toISOString().slice(0, 10);
   if (siteDay.d !== day) siteDay = { d: day, n: 0 };
@@ -437,6 +440,32 @@ async function api(req, res, url) {
     userText = userText.slice(0, 600);
     if (!userText) return send(res, 400, { error: '消息不能为空' });
 
+    // ---- 输入防护：注入/套话/刷屏在进模型之前就短路 ----
+    // 2026-12-21 那波 25 条提示词注入全靠模型自己顶住，代码层是空的。这里补上。
+    if (!SNIFF_HITS.has(uid)) SNIFF_HITS.set(uid, []);
+    const g = GUARD.inspect(userText, SNIFF_HITS.get(uid));
+    if (g.sniff) {
+      try { STATS.record({ k: 'guard', v: uid, p: g.reason || 'sniff' }); } catch (e) {}
+    }
+    if (g.block) {
+      console.warn('[guard] 拦下 ' + g.reason + ' uid=' + uid.slice(0, 8) + ' ip=' + clientIp(req));
+      try { STATS.record({ k: 'guard', v: uid, p: 'blocked:' + g.reason }); } catch (e) {}
+      // 记一条流水，后台能看见谁在试探；但不写进模型上下文
+      try { MEM.appendTurn(USERS, uid, 'user', '[已被防护层拦下:' + g.reason + ']'); } catch (e) {}
+      if (SNIFF_HITS.size > 5000) SNIFF_HITS.clear();
+      const setCk0 = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax'] : [];
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff', 'X-UID': uid,
+        ...(setCk0.length ? { 'Set-Cookie': setCk0 } : {}),
+      });
+      res.write('data: ' + JSON.stringify({ uid, ...(issued ? { first: true } : {}) }) + '\n\n');
+      res.write('data: ' + JSON.stringify({ content: GUARD.REPLY }) + '\n\n');
+      res.write('data: [DONE]\n\n'); res.end();
+      try { MEM.touch(USERS, uid); } catch (e) {}
+      return;
+    }
+
     // ---- 知识库检索：只把相关的几段资料拼进提示词，不再整份倒给模型 ----
     let kbCtx = { block: '', hits: 0 };
     try { kbCtx = KB.context(userText, 6); } catch (e) { console.warn('[kb] 检索失败：' + e.message); }
@@ -532,11 +561,25 @@ async function api(req, res, url) {
     return;
   }
   // 拉回这个人的对话历史（刷新页面后前端用它恢复）
+  // 鉴权：uid 是随机串但会落进 localStorage / 日志 / 分享链接，绝不能只凭 uid 就给内容。
+  // 只认三种身份：(a) 请求自带的 tid cookie 与 uid 一致（浏览器自己）；
+  // (b) 同源页面发起的请求（老访客 localStorage 里有 uid 但 tid cookie 丢了，页面 fetch 必带 Sec-Fetch-Site/Referer）；
+  // (c) 管理 token。直接 GET（含拿别人 uid 拼链接/curl）既无 tid 也不带同源标记，一律 404。
   if (url === '/api/chat/history' && req.method === 'GET') {
     const q = new URL(req.url, 'http://x').searchParams;
     const uid = String(q.get('uid') || '');
     if (!MEM.uidOk(uid) || !fs.existsSync(MEM.paths(USERS, uid).profile)) {
       return send(res, 200, { uid: '', messages: [], visits: 0 });
+    }
+    const ck = cookies(req);
+    const host = String(req.headers.host || '');
+    const ref = String(req.headers.referer || '');
+    const fromPage = req.headers['sec-fetch-site'] === 'same-origin'
+      || (!!host && !!ref && (ref.startsWith('https://' + host + '/') || ref.startsWith('http://' + host + '/')));
+    const cookieOk = String(ck.tid || '') === uid;
+    const owner = cookieOk || fromPage;
+    if (!owner && !authed(req)) {
+      return send(res, 404, { error: '对话不存在' });
     }
     const n = Math.max(1, Math.min(40, parseInt(q.get('n'), 10) || 20));
     const ud = MEM.loadProfile(USERS, uid);
