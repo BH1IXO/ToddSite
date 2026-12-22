@@ -90,7 +90,9 @@ BAD_GUARD = re.compile(
     r'vc-?dimension|expressiv|approximation (bound|rate)|sample complexity|generalization bound|'
     # 边界：稀疏注意力路由算法 / 认证统计理论 / 光学互连硬件设计，是算法与硬件研究，不是推理工程落地
     r'rent-or-buy|relayed sparse|sign sketch|spot check|certif(y|icate|ication)|'
-    r'optical (broadcast|interconnect|memory|fiber)|\bfiber\b|photonic', re.I)
+    r'optical (broadcast|interconnect|memory|fiber)|\bfiber\b|photonic|'
+    # 边界：代数复杂度/精度理论（border rank、精度区域）属于计算理论，不是 LLM 推理工程
+    r'border rank|precision region|affine operation|algebraic complexity', re.I)
 
 # 每个方向的核心证据词：命中越多排越前，避免「先到先得」把好论文挤掉
 SIGNAL = {

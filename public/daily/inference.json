@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22 07:01",
- "updated_iso": "2026-12-22T07:01:00.280741+08:00",
+ "updated": "2026-12-23 07:02",
+ "updated_iso": "2026-12-23T07:02:10.853824+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -8,6 +8,13 @@
    "date": "2026-12-14",
    "url": "https://arxiv.org/abs/2612.22688v1",
    "summary": "Long-context LLM inference rapidly exhausts GPU memory capacity as the KV cache grows with sequence length. While KV cache offloading can expand GPU memory capacity using host memory (i.e.,…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Portix: Efficient LLM Inference Rescheduling via Progressive KV Cache Migration",
+   "date": "2026-12-19",
+   "url": "https://arxiv.org/abs/2612.31839v1",
+   "summary": "In multi-instance large language model (LLM) serving, dynamic request arrivals and unpredictable autoregressive decoding can create runtime resource inefficiencies such as GPU external memory…"
   },
   {
    "group": "KV cache / 投机解码",
@@ -31,18 +38,18 @@
    "summary": "Self-speculative decoding accelerates LLM inference by using a lightweight draft model for generation and a target model for verification, where the draft model is constructed by a subset of the…"
   },
   {
-   "group": "KV cache / 投机解码",
-   "title": "Eidolon: Accelerating OS Agent Serving with Speculative Action Execution",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21689v1",
-   "summary": "OS agents, also known as computer-use agents, drive desktop applications through a sequential loop that waits for desktop execution at each step…"
-  },
-  {
    "group": "量化 / 蒸馏",
    "title": "Fisher-Hessian Based Mixed-Format Quantization",
    "date": "2026-12-13",
    "url": "https://arxiv.org/abs/2612.20546v1",
    "summary": "Large Language Models (LLMs) achieve remarkable performance but remain challenging to deploy due to their massive parameter scale…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models",
+   "date": "2026-12-20",
+   "url": "https://arxiv.org/abs/2612.33476v1",
+   "summary": "When reasoning models are quantized to low bit-widths, long chains of thought can collapse even when overall weight error is small: tiny rounding errors on a handful of critical weights can redirect…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -53,10 +60,10 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "Precision Complexity of Algebraic Computation: From Border Rank to Quantization and Dropout",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21447v1",
-   "summary": "How many bits must each product carry when the formula can change with the requested accuracy? For fixed-size programs with exact affine operations, we define the precision region of a nonaffine…"
+   "title": "MirrorQuant: Learnable Householder Rotations for Low-Bit LLM Quantization",
+   "date": "2026-12-19",
+   "url": "https://arxiv.org/abs/2612.32221v1",
+   "summary": "Orthogonal rotations have become an effective technique for low-bit LLM quantization by expressing hidden representations in more quantization-friendly bases…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -66,39 +73,32 @@
    "summary": "Rotary position embeddings (RoPE) make attention invariant to global position shifts in exact arithmetic. We show that key quantization can break this invariance in a mathematically predictable…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "What to Measure When Allocating Precision in MoE Models",
-   "date": "2026-12-13",
-   "url": "https://arxiv.org/abs/2612.20436v1",
-   "summary": "Mixed-precision quantization reduces memory in mixture-of-experts (MoE) models, but directly evaluating every precision assignment is intractable…"
+   "group": "长上下文加速",
+   "title": "CertK: Distributed Certified Indexing for Sharded Sparse Attention in Long-Context Language Models",
+   "date": "2026-12-18",
+   "url": "https://arxiv.org/abs/2612.31652v1",
+   "summary": "In language models with dense attention, the cost per token grows with prompt length because each query reads the entire key-value cache…"
   },
   {
    "group": "长上下文加速",
-   "title": "SinkLoop: Aligned Shallow-Prefill KV Reuse for Long-Context Recurrent-Depth Language Models",
-   "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26528v2",
-   "summary": "Recurrent-depth (looped) language models reuse one block for $R$ loops, so every prefix token stores $R$ copies of its key-value (KV) cache and pays $R$ times the prefill compute, a cost that…"
+   "title": "REPRISE: Efficient Long-Context Diffusion Inference via Distillation through Reused KV Caches",
+   "date": "2026-12-21",
+   "url": "https://arxiv.org/abs/2612.34146v1",
+   "summary": "Bidirectional diffusion language models repeatedly recompute key-value (KV) states for long prompts during generation, incurring substantial inference cost…"
   },
   {
    "group": "长上下文加速",
-   "title": "On the Bias of Sparse Attention Prefilling: Where the Question Sits Decides the Score",
-   "date": "2026-12-17",
-   "url": "https://arxiv.org/abs/2612.28503v1",
-   "summary": "Sparse attention prefilling methods report accuracy close to full attention on long-context benchmarks, which always place the question at the end of the prompt…"
+   "title": "Cut Where Tokens Conflict, Keep What Will Be Read:Learned First-Stage KV Compression for Sparse Attention",
+   "date": "2026-12-20",
+   "url": "https://arxiv.org/abs/2612.33628v1",
+   "summary": "Compressed sparse attention first compresses the key-value cache into fewer entries and then reads only the entries a query needs…"
   },
   {
    "group": "长上下文加速",
-   "title": "FastRebase: Online Low-Rank State Compression for Linear-Attention Decoding",
-   "date": "2026-12-17",
-   "url": "https://arxiv.org/abs/2612.28739v1",
-   "summary": "Linear attention replaces the growing key-value cache of Transformers with a fixed-size recurrent state, but repeatedly accessing this state can still incur substantial memory traffic during batched…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "PD Next: Reconciling Prefill and Decode for High-Goodput Sparse-Attention MoE Serving",
-   "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26609v1",
-   "summary": "Under long-context multi-turn agentic workloads, static Mixture-of-Experts (MoE) weights compete with persistent Key-Value (KV) caches for high-bandwidth memory (HBM), making effective KV capacity,…"
+   "title": "NexKV: Cost-Efficient Long-Context LLM Serving with SmartNIC-Based Context Memory Storage",
+   "date": "2026-12-20",
+   "url": "https://arxiv.org/abs/2612.33383v1",
+   "summary": "As the large language model (LLM) inference has been increasing its context window to improve the service quality, it causes context memory explosion…"
   },
   {
    "group": "服务框架 / 调度",
@@ -118,7 +118,7 @@
    "group": "服务框架 / 调度",
    "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
    "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.22935v1",
+   "url": "https://arxiv.org/abs/2612.22935v2",
    "summary": "Self-hosted mixture-of-experts (MoE) models on consumer GPUs increasingly serve concurrent users and parallel agents…"
   },
   {
@@ -130,10 +130,10 @@
   },
   {
    "group": "服务框架 / 调度",
-   "title": "EvoDP: Capacity- and Prefix-Aware Decode Rank Scheduling for Disaggregated LLM Serving",
+   "title": "PD Next: Reconciling Prefill and Decode for High-Goodput Sparse-Attention MoE Serving",
    "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26085v1",
-   "summary": "In prefill/decode (P/D) disaggregated LLM serving, data-parallel attention (DPA) partitions a decode instance into multiple ranks, each managing an independent, finite key-value (KV) cache…"
+   "url": "https://arxiv.org/abs/2612.26609v1",
+   "summary": "Under long-context multi-turn agentic workloads, static Mixture-of-Experts (MoE) weights compete with persistent Key-Value (KV) caches for high-bandwidth memory (HBM), making effective KV capacity,…"
   }
  ],
  "frameworks": [
