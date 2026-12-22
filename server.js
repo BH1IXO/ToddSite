@@ -123,6 +123,32 @@ function cookies(req) {
 const vidCookie = vid => 'vid=' + vid + '; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
 const NT_COOKIE = 'nt=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
 
+// ---- 分身对话的所有权签名 ----
+// 光靠 Sec-Fetch-Site / Referer 挡不住伪造请求头的人（2026-12-22 实测：加一行头就能绕过）。
+// 所以给 uid 配一个只有服务器能算出来的签名，history 接口只认签名对得上的。
+// 密钥沿用 lib/course.js 那套：优先环境变量，否则在 data/ 下生成一份长期保留。
+function loadChatSecret() {
+  if (process.env.CHAT_SECRET) return process.env.CHAT_SECRET;
+  const f = process.env.CHAT_SECRET_FILE || path.join(ROOT, 'data', 'chat-secret');
+  try { const s = fs.readFileSync(f, 'utf-8').trim(); if (s.length >= 32) return s; } catch (e) {}
+  const s = crypto.randomBytes(32).toString('hex');
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s + '\n', { mode: 0o600 }); return s; } catch (e) {
+    console.warn('[chat] 写不了签名密钥文件，改用由后台密码派生的密钥：' + e.message);
+    return crypto.createHash('sha256').update('chat-secret:' + String(PASS)).digest('hex');
+  }
+}
+const CHAT_SECRET = loadChatSecret();
+// 取前 32 位十六进制，够用且短，塞 cookie 不占地方
+const chatSig = uid => crypto.createHmac('sha256', CHAT_SECRET).update('chat|' + String(uid)).digest('hex').slice(0, 32);
+const chatSigCookie = (uid, sig) => 'csig=' + sig + '; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly';
+function chatSigOk(req, uid) {
+  const got = String(cookies(req).csig || '');
+  if (got.length !== 32) return false;
+  const want = chatSig(uid);
+  // 定长比较，避免时序侧信道
+  try { return crypto.timingSafeEqual(Buffer.from(got, 'utf-8'), Buffer.from(want, 'utf-8')); } catch (e) { return false; }
+}
+
 
 const DS_KEY = process.env.DEEPSEEK_API_KEY || '';
 const DS_URL = process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/chat/completions';
@@ -453,7 +479,7 @@ async function api(req, res, url) {
       // 记一条流水，后台能看见谁在试探；但不写进模型上下文
       try { MEM.appendTurn(USERS, uid, 'user', '[已被防护层拦下:' + g.reason + ']'); } catch (e) {}
       if (SNIFF_HITS.size > 5000) SNIFF_HITS.clear();
-      const setCk0 = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax'] : [];
+      const setCk0 = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax', chatSigCookie(uid, chatSig(uid))] : [];
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff', 'X-UID': uid,
@@ -495,7 +521,7 @@ async function api(req, res, url) {
     if (!up.ok || !up.body) return send(res, 502, { error: '分身这会儿没响应，稍后再试。' });
     chatCount(clientIp(req));
     // 分身对话并进访问统计：和页面访问用同一个访客 id，页面路径取发起对话的页面
-    const setCk = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax'] : [];
+    const setCk = issued ? ['tid=' + uid + '; Path=/; Max-Age=31536000; SameSite=Lax', chatSigCookie(uid, chatSig(uid))] : [];
     const ck = cookies(req);
     if (ck.nt !== '1') {
       const sv = STATS.visitorId(ck.vid, clientIp(req), String(req.headers['user-agent'] || ''));
@@ -561,10 +587,11 @@ async function api(req, res, url) {
     return;
   }
   // 拉回这个人的对话历史（刷新页面后前端用它恢复）
-  // 鉴权：uid 是随机串但会落进 localStorage / 日志 / 分享链接，绝不能只凭 uid 就给内容。
-  // 只认三种身份：(a) 请求自带的 tid cookie 与 uid 一致（浏览器自己）；
-  // (b) 同源页面发起的请求（老访客 localStorage 里有 uid 但 tid cookie 丢了，页面 fetch 必带 Sec-Fetch-Site/Referer）；
-  // (c) 管理 token。直接 GET（含拿别人 uid 拼链接/curl）既无 tid 也不带同源标记，一律 404。
+  // 鉴权：uid 会落进 localStorage / 日志 / 分享链接，绝不能只凭 uid 就给内容。
+  // 只认两种身份：(a) csig cookie 的 HMAC 签名对得上（浏览器自己，伪造不了）；
+  //              (b) 管理 token。
+  // 老访客的 csig 可能还没有（这次上线之前来的），所以签名缺失时不直接拒，
+  // 而是补发一个——但前提是请求来自同源页面。这样老访客无缝过渡，脚本仍然拿不到。
   if (url === '/api/chat/history' && req.method === 'GET') {
     const q = new URL(req.url, 'http://x').searchParams;
     const uid = String(q.get('uid') || '');
@@ -576,18 +603,20 @@ async function api(req, res, url) {
     const ref = String(req.headers.referer || '');
     const fromPage = req.headers['sec-fetch-site'] === 'same-origin'
       || (!!host && !!ref && (ref.startsWith('https://' + host + '/') || ref.startsWith('http://' + host + '/')));
-    const cookieOk = String(ck.tid || '') === uid;
-    const owner = cookieOk || fromPage;
-    if (!owner && !authed(req)) {
-      return send(res, 404, { error: '对话不存在' });
-    }
+    const signed = chatSigOk(req, uid);
+    const tidOk = String(ck.tid || '') === uid;
+    // 已经签过名的老访客→直接放行；还没签名的→只有同源页面才补发签名（迁移期用）
+    const needIssue = !signed && !String(ck.csig || '').length;
+    const allow = signed || authed(req) || (needIssue && fromPage && tidOk);
+    if (!allow) return send(res, 404, { error: '对话不存在' });
+    const extra = needIssue && allow ? { 'Set-Cookie': chatSigCookie(uid, chatSig(uid)) } : undefined;
     const n = Math.max(1, Math.min(40, parseInt(q.get('n'), 10) || 20));
     const ud = MEM.loadProfile(USERS, uid);
     const msgs = MEM.recentTurns(USERS, uid, n).map(m => ({ role: m.role, content: m.content }));
     return send(res, 200, {
       uid, messages: msgs, visits: ud.visits || 0,
       lastSeen: ud.lastSeen || '', facts: (ud.facts || []).length,
-    });
+    }, 'application/json; charset=utf-8', extra);
   }
   // 忘掉我：清掉这个 uid 的全部记忆（给访客的退出权利，也方便自己测）
   if (url === '/api/chat/reset' && req.method === 'POST') {
