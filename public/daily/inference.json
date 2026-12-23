@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23 07:02",
- "updated_iso": "2026-12-23T07:02:10.853824+08:00",
+ "updated": "2026-12-24 07:01",
+ "updated_iso": "2026-12-24T07:01:31.108528+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -18,6 +18,13 @@
   },
   {
    "group": "KV cache / 投机解码",
+   "title": "H-OPT: Drafting Beyond Verification for Expert Caching in MoE Inference",
+   "date": "2026-12-21",
+   "url": "https://arxiv.org/abs/2612.35846v1",
+   "summary": "Mixture-of-experts (MoE) models can run with limited GPU memory by offloading expert weights to host memory, but transferring missing experts often stalls inference…"
+  },
+  {
+   "group": "KV cache / 投机解码",
    "title": "DraftBridge: Bridging Neural Drafts and Context Reuse for Speculative Decoding",
    "date": "2026-12-15",
    "url": "https://arxiv.org/abs/2612.23924v1",
@@ -29,20 +36,6 @@
    "date": "2026-12-18",
    "url": "https://arxiv.org/abs/2612.31275v1",
    "summary": "Autoregressive decoding generates one token at a time, limiting the speed of language model inference. In speculative decoding, a smaller model drafts tokens, and the target model verifies them in…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "LEAP: Zone-Aware MCTS for LLM Self-Speculative Decoding",
-   "date": "2026-12-17",
-   "url": "https://arxiv.org/abs/2612.28261v1",
-   "summary": "Self-speculative decoding accelerates LLM inference by using a lightweight draft model for generation and a target model for verification, where the draft model is constructed by a subset of the…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "Fisher-Hessian Based Mixed-Format Quantization",
-   "date": "2026-12-13",
-   "url": "https://arxiv.org/abs/2612.20546v1",
-   "summary": "Large Language Models (LLMs) achieve remarkable performance but remain challenging to deploy due to their massive parameter scale…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -73,11 +66,11 @@
    "summary": "Rotary position embeddings (RoPE) make attention invariant to global position shifts in exact arithmetic. We show that key quantization can break this invariance in a mathematically predictable…"
   },
   {
-   "group": "长上下文加速",
-   "title": "CertK: Distributed Certified Indexing for Sharded Sparse Attention in Long-Context Language Models",
-   "date": "2026-12-18",
-   "url": "https://arxiv.org/abs/2612.31652v1",
-   "summary": "In language models with dense attention, the cost per token grows with prompt length because each query reads the entire key-value cache…"
+   "group": "量化 / 蒸馏",
+   "title": "MxGemmini: Hardware-Software Co-design of Fused Multi-Format Microscaling for Mixed-Precision LLMs",
+   "date": "2026-12-20",
+   "url": "https://arxiv.org/abs/2612.33574v1",
+   "summary": "Microscaling floating-point (MXFP) quantization enables efficient LLM inference, but it remains challenging to (1) support multiple formats efficiently in hardware, and (2) evaluate their…"
   },
   {
    "group": "长上下文加速",
@@ -101,18 +94,11 @@
    "summary": "As the large language model (LLM) inference has been increasing its context window to improve the service quality, it causes context memory explosion…"
   },
   {
-   "group": "服务框架 / 调度",
-   "title": "ConServe: Decoupled Prefill-Decode Power Management as Load-Adaptive Orchestrator for High Throughput LLM Serving",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21567v1",
-   "summary": "Prefill--decode (PD) disaggregation has emerged as the dominant architecture for large language model (LLM) serving, separating the compute-bound prefill and memory-bound decode phases onto dedicated…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.21600v1",
-   "summary": "Block-diffusion large language models (dLLMs) generate text in fixed-size blocks whose denoising steps vary dynamically with token predictability…"
+   "group": "长上下文加速",
+   "title": "StrideKV: Accelerating Batched Long-Context Decoding via Periodic Reuse of Retrieved KV Cache",
+   "date": "2026-12-21",
+   "url": "https://arxiv.org/abs/2612.35527v1",
+   "summary": "Query-aware KV cache retrieval enables long-context inference by keeping the full KV cache in CPU memory and maintaining a small GPU-resident working set per query, yet repeated selection and loading…"
   },
   {
    "group": "服务框架 / 调度",
@@ -134,6 +120,20 @@
    "date": "2026-12-16",
    "url": "https://arxiv.org/abs/2612.26609v1",
    "summary": "Under long-context multi-turn agentic workloads, static Mixture-of-Experts (MoE) weights compete with persistent Key-Value (KV) caches for high-bandwidth memory (HBM), making effective KV capacity,…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "EvoDP: Capacity- and Prefix-Aware Decode Rank Scheduling for Disaggregated LLM Serving",
+   "date": "2026-12-16",
+   "url": "https://arxiv.org/abs/2612.26085v1",
+   "summary": "In prefill/decode (P/D) disaggregated LLM serving, data-parallel attention (DPA) partitions a decode instance into multiple ranks, each managing an independent, finite key-value (KV) cache…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "What Tokens per Second Hides: Load, Energy, and Goodput in LLM Serving on a Consumer GPU",
+   "date": "2026-12-17",
+   "url": "https://arxiv.org/abs/2612.28002v1",
+   "summary": "Benchmarks of self-hosted large language model (LLM) serving commonly report output throughput and energy per token, which do not show whether requests meet latency requirements or how client…"
   }
  ],
  "frameworks": [
