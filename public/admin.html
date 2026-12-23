@@ -79,6 +79,19 @@ input[type=file]{width:100%!important;max-width:100%;min-width:0;font-size:14px}
 select{min-height:44px}
 .row .acts,.pitem{min-width:0}
 }
+
+/* === admin tabs === */
+.adm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px;border-bottom:1px solid #e3e3e0;padding-bottom:0}
+.adm-tab{background:none;border:1px solid transparent;border-bottom:none;padding:9px 16px;cursor:pointer;font:inherit;
+  font-size:.92rem;color:#666;border-radius:8px 8px 0 0;margin-bottom:-1px;position:relative;top:1px}
+.adm-tab:hover{background:#f6f6f4;color:#222}
+.adm-tab.active{background:#fff;border-color:#e3e3e0;color:#111;font-weight:600;box-shadow:0 -2px 0 #111 inset}
+fieldset[data-tabpanel][hidden]{display:none}
+/* === pager === */
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;font-size:.9rem}
+.pager button{padding:5px 12px;cursor:pointer}
+.pager button[disabled]{opacity:.4;cursor:default}
+.pager .pinfo{color:#777;margin:0 6px}
 </style>
 <link rel='stylesheet' href='/theme.css'>
 </head>
@@ -104,31 +117,22 @@ select{min-height:44px}
   </div>
   <div class='wrap'><div id='save-msg' class='msg' role='status'></div></div>
 </div>
+<div class='wrap'>
+  <div id="admin-tabs" class="adm-tabs" role="tablist">
+    <button type="button" class="adm-tab active" data-tab="core" role="tab">核心 · 访客与申请</button>
+    <button type="button" class="adm-tab" data-tab="content" role="tab">内容 · 文章与课程</button>
+    <button type="button" class="adm-tab" data-tab="site" role="tab">站点 · 介绍与项目</button>
+    <button type="button" class="adm-tab" data-tab="more" role="tab">其它 · 生活与联系</button>
+  </div>
+</div>
 <div class='wrap pad-b'>
-  <fieldset><legend>PROFILE · 个人介绍</legend>
-    <label for='f-name'>NAME</label><input id='f-name'>
-    <label for='f-alias'>ALIAS</label><input id='f-alias'>
-    <label for='f-headline'>HEADLINE</label><input id='f-headline'>
-    <label for='f-intro'>INTRO</label><textarea id='f-intro'></textarea>
-    <label for='f-avatar'>AVATAR 头像（可上传，也可填图片链接，可留空）</label><input id='f-avatar'><div class='acts' style='justify-content:flex-start;margin-top:8px'><input type='file' id='av-file' accept='image/png,image/jpeg,image/gif,image/webp' style='width:auto'><button id='av-up' type='button'>上传头像并替换</button><span id='av-msg' class='msg' role='status'></span></div>
+  <fieldset data-tabpanel="core"><legend>VISITORS · 分身访客记录</legend>
+    <div class='acts' style='justify-content:flex-start'><button id='vs-refresh' type='button'>刷新</button><span id='vs-sum' class='mute'></span></div>
+    <div id='vs-list' class='plist'></div>
+    <div id='vs-pager' class='pager'></div>
+    <div id='vs-chat'></div>
   </fieldset>
-  <fieldset><legend>FACTS · 履历速览</legend>
-    <div id='facts-list'></div>
-    <button id='facts-add' class='add' type='button'>+ 添加一条</button>
-  </fieldset>
-  <fieldset><legend>OFFERS · 合作方式</legend>
-    <div id='offers-list'></div>
-    <button id='offers-add' class='add' type='button'>+ 添加一项</button>
-  </fieldset>
-  <fieldset><legend>PROJECTS · 做过的东西</legend>
-    <div id='projects-list'></div>
-    <button id='projects-add' class='add' type='button'>+ 添加项目</button>
-  </fieldset>
-  <fieldset><legend>COURSES · 课程（多门课）</legend>
-    <div id='groups-list'></div>
-    <button id='groups-add' class='add' type='button'>+ 添加一门课</button>
-  </fieldset>
-  <fieldset><legend>REQUESTS · 阅读申请（按讲开通，单独保存，不用顶部保存按钮）</legend>
+  <fieldset data-tabpanel="core"><legend>REQUESTS · 阅读申请（按讲开通，单独保存，不用顶部保存按钮）</legend>
     <p class="mute">课程讲次页对外只放每讲开头三成。读者登录后在锁住的那一讲底部点“申请”，就会在这里出现一条申请。点“同意”后，这位读者只能读这一讲的全文，其他讲仍然锁着；已同意的再点“拒绝”就收回。</p>
     <div class="acts" style="justify-content:flex-start;margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <select id="lr-filter" style="width:auto"><option value="pending">待处理</option><option value="approved">已同意</option><option value="rejected">已拒绝</option><option value="all">全部</option></select>
@@ -136,11 +140,34 @@ select{min-height:44px}
     </div>
     <div id="lr-list" class="plist"></div>
   </fieldset>
-  <fieldset><legend>WORK AREAS · 工作方向</legend>
+  <fieldset data-tabpanel="site"><legend>PROFILE · 个人介绍</legend>
+    <label for='f-name'>NAME</label><input id='f-name'>
+    <label for='f-alias'>ALIAS</label><input id='f-alias'>
+    <label for='f-headline'>HEADLINE</label><input id='f-headline'>
+    <label for='f-intro'>INTRO</label><textarea id='f-intro'></textarea>
+    <label for='f-avatar'>AVATAR 头像（可上传，也可填图片链接，可留空）</label><input id='f-avatar'><div class='acts' style='justify-content:flex-start;margin-top:8px'><input type='file' id='av-file' accept='image/png,image/jpeg,image/gif,image/webp' style='width:auto'><button id='av-up' type='button'>上传头像并替换</button><span id='av-msg' class='msg' role='status'></span></div>
+  </fieldset>
+  <fieldset data-tabpanel="site"><legend>FACTS · 履历速览</legend>
+    <div id='facts-list'></div>
+    <button id='facts-add' class='add' type='button'>+ 添加一条</button>
+  </fieldset>
+  <fieldset data-tabpanel="site"><legend>OFFERS · 合作方式</legend>
+    <div id='offers-list'></div>
+    <button id='offers-add' class='add' type='button'>+ 添加一项</button>
+  </fieldset>
+  <fieldset data-tabpanel="site"><legend>PROJECTS · 做过的东西</legend>
+    <div id='projects-list'></div>
+    <button id='projects-add' class='add' type='button'>+ 添加项目</button>
+  </fieldset>
+  <fieldset data-tabpanel="content"><legend>COURSES · 课程（多门课）</legend>
+    <div id='groups-list'></div>
+    <button id='groups-add' class='add' type='button'>+ 添加一门课</button>
+  </fieldset>
+  <fieldset data-tabpanel="site"><legend>WORK AREAS · 工作方向</legend>
     <div id='areas-list'></div>
     <button id='areas-add' class='add' type='button'>+ 添加方向</button>
   </fieldset>
-  <fieldset><legend>POSTS · 文章管理（单独保存，不用顶部保存按钮）</legend>
+  <fieldset data-tabpanel="content"><legend>POSTS · 文章管理（单独保存，不用顶部保存按钮）</legend>
     <div id='posts-list'></div>
     <div id='post-editor' class='row' hidden>
       <div class='two'><div><label for='p-id'>ID（小写字母、数字、短横线，决定文章网址 /post/ID）</label><input id='p-id'></div><div><label for='p-date'>DATE</label><input id='p-date' placeholder='2026-11-20'></div></div>
@@ -153,24 +180,19 @@ select{min-height:44px}
     </div>
     <button id='posts-add' class='add' type='button'>+ 新建文章</button>
   </fieldset>
-  <fieldset><legend>COMMENTS · 留言审核（通过后才对外显示）</legend>
+  <fieldset data-tabpanel="content"><legend>COMMENTS · 留言审核（通过后才对外显示）</legend>
     <div class='acts' style='justify-content:flex-start'><button id='cm-refresh' type='button'>刷新</button><span id='cm-sum' class='mute'></span></div>
     <div id='cm-admin' class='plist'></div>
   </fieldset>
-  <fieldset><legend>VISITORS · 分身访客记录</legend>
-    <div class='acts' style='justify-content:flex-start'><button id='vs-refresh' type='button'>刷新</button><span id='vs-sum' class='mute'></span></div>
-    <div id='vs-list' class='plist'></div>
-    <div id='vs-chat'></div>
-  </fieldset>
-  <fieldset><legend>LIFE · 生活</legend>
+  <fieldset data-tabpanel="more"><legend>LIFE · 生活</legend>
     <div id='life-list'></div>
     <button id='life-add' class='add' type='button'>+ 添加一项</button>
   </fieldset>
-  <fieldset><legend>SOCIALS · 社交平台</legend>
+  <fieldset data-tabpanel="more"><legend>SOCIALS · 社交平台</legend>
     <div id='socials-list'></div>
     <button id='socials-add' class='add' type='button'>+ 添加平台</button>
   </fieldset>
-  <fieldset><legend>CONTACT · 联系方式</legend>
+  <fieldset data-tabpanel="more"><legend>CONTACT · 联系方式</legend>
     <label for='f-email'>EMAIL</label><input id='f-email'>
     <label for='f-wechat'>WECHAT</label><input id='f-wechat'>
     <label for='f-github'>GITHUB（每行一个链接）</label><textarea id='f-github'></textarea>
@@ -195,6 +217,8 @@ select{min-height:44px}
   function say(id,text,cls){var el=$(id);el.textContent=text;el.className='msg '+(cls||'')}
   function showEditor(){
     $('login-view').hidden=true;$('editor-view').hidden=false;
+    var last='core';try{last=sessionStorage.getItem(TAB_KEY)||'core'}catch(e){}
+    showTab(last);
     api('GET','/api/site').then(function(d){data=d;fillForm(d);}).catch(function(e){say('save-msg',e.message,'err')});
   }
   var expTimer=0;
@@ -265,7 +289,10 @@ select{min-height:44px}
   $('av-up').addEventListener('click',function(){var f=$('av-file').files[0];if(!f){say('av-msg','请先选择一张图片','err');return}if(f.size>10*1024*1024){say('av-msg','图片不能超过 10MB','err');return}say('av-msg','上传中…');fileToB64(f).then(function(b){return api('POST','/api/upload',{name:f.name,data:b})}).then(function(j){$('f-avatar').value=j.url;$('av-file').value='';say('av-msg','已替换，请点顶部“保存”后生效','ok')}).catch(function(e){say('av-msg',e.message,'err')})});
   function fmt(t){return esc(String(t||'').slice(0,16).replace('T',' '))}
   function loadComments(){api('GET','/api/admin/comments?status=all').then(function(r){var N={pending:'待审',approved:'已通过',rejected:'已拒绝'};$('cm-sum').textContent='待审 '+r.pending+' 条，共 '+r.list.length+' 条';$('cm-admin').innerHTML=r.list.length?r.list.map(function(c){return '<div class="pitem"><div><b>'+esc(c.name)+'</b> <small>'+fmt(c.at)+' · '+(N[c.status]||esc(c.status))+' · 《'+esc(c.postTitle)+'》</small><div style="white-space:pre-wrap">'+esc(c.content)+'</div></div><div class="acts">'+(c.status!=='approved'?'<button type="button" class="primary" data-cmset="'+esc(c.id)+'" data-st="approved">通过</button>':'')+(c.status!=='rejected'?'<button type="button" data-cmset="'+esc(c.id)+'" data-st="rejected">拒绝</button>':'')+'<button type="button" class="danger" data-cmdel="'+esc(c.id)+'">删除</button></div></div>'}).join(''):'<p class="mute">还没有留言。</p>'}).catch(function(e){say('save-msg',e.message,'err')})}
-  function loadVisitors(){api('GET','/api/admin/chats').then(function(r){$('vs-sum').textContent='共 '+r.visitors+' 位访客聊过，'+r.messages+' 条提问，今天活跃 '+r.activeToday+' 位';$('vs-list').innerHTML=r.list.length?r.list.map(function(v){return '<div class="pitem"><div><b>访客 '+esc(v.uid.slice(0,6))+'</b> <small>首次 '+fmt(v.firstSeen)+' · 最近 '+fmt(v.lastSeen)+' · '+v.visits+' 次到访 · '+v.turns+' 问</small><div class="mute">'+esc(v.first)+'</div></div><div class="acts"><button type="button" data-vs="'+esc(v.uid)+'">查看对话</button></div></div>'}).join(''):'<p class="mute">还没有人聊过。</p>'}).catch(function(e){say('save-msg',e.message,'err')})}
+  function loadVisitors(){api('GET','/api/admin/chats').then(function(r){
+    $('vs-sum').textContent='共 '+r.visitors+' 位访客聊过，'+r.messages+' 条提问，今天活跃 '+r.activeToday+' 位';
+    VS_ALL=r.list||[];VS_PAGE=1;renderVisitors();
+  }).catch(function(e){say('save-msg',e.message,'err')})}
   // ---- 阅读申请（按讲）----
   var LR_ST={pending:'待处理',approved:'已同意',rejected:'已拒绝'};
   // 申请时间按本机时区显示（存的是 UTC）
@@ -305,6 +332,49 @@ select{min-height:44px}
     if(d){if(d.getAttribute('data-sure')!=='1'){d.setAttribute('data-sure','1');d.textContent='再点一次确认删除';return}api('DELETE','/api/admin/comments/'+encodeURIComponent(d.getAttribute('data-cmdel'))).then(loadComments).catch(function(x){say('save-msg',x.message,'err')})}
     var v=e.target.closest&&e.target.closest('[data-vs]');
     if(v){api('GET','/api/admin/chats/'+encodeURIComponent(v.getAttribute('data-vs'))).then(function(r){var box=$('vs-chat');box.innerHTML='<div class="row"><b>访客 '+esc(r.uid.slice(0,6))+' 的完整对话（'+r.messages.length+' 条）</b>'+r.messages.map(function(m){return '<div><small class="mute">'+fmt(m.t)+' · '+(m.role==='user'?'访客':'分身')+'</small><div style="white-space:pre-wrap">'+esc(m.content)+'</div></div>'}).join('')+'</div>';box.scrollIntoView({behavior:'smooth',block:'nearest'})}).catch(function(x){say('save-msg',x.message,'err')})}
+  });
+  // ==== tab 切换 ====
+  var TAB_KEY='aiucc_admin_tab';
+  function showTab(name){
+    var tabs=document.querySelectorAll('.adm-tab');
+    Array.prototype.forEach.call(tabs,function(b){b.classList.toggle('active',b.getAttribute('data-tab')===name)});
+    var panels=document.querySelectorAll('fieldset[data-tabpanel]');
+    Array.prototype.forEach.call(panels,function(f){
+      if(f.getAttribute('data-tabpanel')===name){f.removeAttribute('hidden')}else{f.setAttribute('hidden','')}
+    });
+    try{sessionStorage.setItem(TAB_KEY,name)}catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.adm-tab');
+    if(b){showTab(b.getAttribute('data-tab'));window.scrollTo({top:0,behavior:'smooth'})}
+  });
+  // ==== 访客列表分页 ====
+  var VS_PAGE=1, VS_PER=8, VS_ALL=[];
+  function renderVisitors(){
+    var total=VS_ALL.length, pages=Math.max(1,Math.ceil(total/VS_PER));
+    if(VS_PAGE>pages)VS_PAGE=pages;
+    var from=(VS_PAGE-1)*VS_PER, slice=VS_ALL.slice(from,from+VS_PER);
+    var box=document.getElementById('vs-list');
+    box.innerHTML=slice.length?slice.map(function(v){
+      return '<div class="pitem"><div><b>访客 '+esc(v.uid.slice(0,6))+'</b> '+
+        '<small>首次 '+fmt(v.firstSeen)+' · 最近 '+fmt(v.lastSeen)+' · '+v.visits+' 次到访 · '+v.turns+' 问</small>'+
+        '<div class="mute">'+esc(v.first)+'</div></div>'+
+        '<div class="acts"><button type="button" data-vs="'+esc(v.uid)+'">查看对话</button></div></div>';
+    }).join(''):'<p class="mute">还没有人聊过。</p>';
+    var pager=document.getElementById('vs-pager');
+    if(pages<=1){pager.innerHTML='';return}
+    var h='<button type="button" data-vspage="prev"'+(VS_PAGE<=1?' disabled':'')+'>上一页</button>';
+    h+='<span class="pinfo">第 '+VS_PAGE+' / '+pages+' 页（共 '+total+' 位，每页 '+VS_PER+'）</span>';
+    h+='<button type="button" data-vspage="next"'+(VS_PAGE>=pages?' disabled':'')+'>下一页</button>';
+    pager.innerHTML=h;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-vspage]');
+    if(!b||b.disabled)return;
+    if(b.getAttribute('data-vspage')==='prev')VS_PAGE=Math.max(1,VS_PAGE-1);
+    else VS_PAGE=VS_PAGE+1;
+    renderVisitors();
+    document.getElementById('vs-list').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   function fillList(id,arr,fn){$(id).innerHTML=(arr||[]).map(fn).join('')}
   function fillForm(d){

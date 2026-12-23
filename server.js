@@ -308,8 +308,12 @@ async function api(req, res, url) {
       const s = Math.round(Number(o.s) || 0);
       if (s >= 1000 && s <= 4 * 3600e3) {
         const geo = GEOIP.peek(ip);
-        if (!geo) GEOIP.warm(ip);
         STATS.record({ k: 'stay', v: vid, p, s, ip, g: geo && geo.ok ? geo.label : '' });
+        if (!geo) {
+          GEOIP.lookup(ip).then(function (g) {
+            if (g && g.ok) { try { STATS.record({ k: 'geofix', v: vid, ip, g: g.label, gs: { c: g.city, r: g.region, n: g.country } }); } catch (e) {} }
+          }).catch(function () {});
+        }
       }
       return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
     }
@@ -324,15 +328,25 @@ async function api(req, res, url) {
       return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
     }
 
-    // PV：归属地读缓存（同步、不阻塞请求）；没缓存就先记 IP，后台查完下次就有了
+    // PV：归属地读缓存（同步、不阻塞请求）
+    // 缓存没命中时：先落 pv（带 IP、不带归属地），再异步查，
+    // 查到后追加一条 geofix 把归属地补回去——否则这批访客的归属地永远是空的。
     const geo = GEOIP.peek(ip);
-    if (!geo) GEOIP.warm(ip);
     STATS.record({
       k: 'pv', v: vid, p, r: STATS.normRef(o.r, req.headers.host),
       ip,
       g: geo && geo.ok ? geo.label : '',
       gs: geo && geo.ok ? { c: geo.city, r: geo.region, n: geo.country } : null,
     });
+    if (!geo) {
+      GEOIP.lookup(ip).then(function (g) {
+        if (!g || !g.ok) return;
+        try {
+          STATS.record({ k: 'geofix', v: vid, ip, g: g.label,
+            gs: { c: g.city, r: g.region, n: g.country } });
+        } catch (e) {}
+      }).catch(function () {});
+    }
     return send(res, 204, '', null, fresh ? { 'Set-Cookie': vidCookie(vid) } : undefined);
   }
   // 公开的浏览量查询：只返回一个数字，不含任何访客信息
