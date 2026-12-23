@@ -355,6 +355,63 @@ async function api(req, res, url) {
     const n = STATS.countPath(p);
     return send(res, 200, { p, n }, null, { 'Cache-Control': 'public, max-age=30' });
   }
+  // ---- 一次性：历史 IP 归属地回填（跑完就删）----
+  // 扫 data/stats/*.jsonl，把 g 为空的 pv 事件补上 geofix；不删不改原始行，只追加。
+  if (url === '/api/admin/backfill-geo' && (req.method === 'POST' || req.method === 'GET')) {
+    if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
+    const q = new URL(req.url, 'http://x').searchParams;
+    const write = q.get('write') === '1';
+    const STATS_DIR = path.join(ROOT, 'data', 'stats');
+    const net = require('net');
+    (async () => {
+      const isPriv = (ip) => {
+        const v = net.isIP(ip); if (v === 0) return true;
+        if (v === 4) { const p = ip.split('.').map(Number);
+          if (p[0]===10||p[0]===127||p[0]===0) return true;
+          if (p[0]===169&&p[1]===254) return true;
+          if (p[0]===172&&p[1]>=16&&p[1]<=31) return true;
+          if (p[0]===192&&p[1]===168) return true;
+          if (p[0]===100&&p[1]>=64&&p[1]<=127) return true; return false; }
+        const l = ip.toLowerCase();
+        return l==='::1'||l==='::'||/^f[cd]/.test(l)||/^fe[89ab]/.test(l);
+      };
+      let files = [];
+      try { files = fs.readdirSync(STATS_DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)).sort(); } catch (e) { return send(res, 200, { error: 'no stats dir' }); }
+      const need = new Map(), fixed = new Map();
+      for (const f of files) {
+        let txt = ''; try { txt = fs.readFileSync(path.join(STATS_DIR, f), 'utf-8'); } catch (e) { continue; }
+        for (const line of txt.split('\n')) {
+          if (!line) continue; let e; try { e = JSON.parse(line); } catch (x) { continue; }
+          if (e.k === 'geofix' && e.ip && e.g) { if (!fixed.has(e.ip)) fixed.set(e.ip, e.g); continue; }
+          if (e.k !== 'pv' || !e.ip || (e.g || '').trim()) continue;
+          if (isPriv(e.ip)) continue;
+          let x = need.get(e.ip);
+          if (!x) { x = { vids: new Set(), files: new Set(), n: 0 }; need.set(e.ip, x); }
+          x.n++; if (e.v) x.vids.add(e.v); x.files.add(f.slice(0, 10));
+        }
+      }
+      const todo = [...need.keys()].filter(ip => !fixed.has(ip));
+      const out = [];
+      for (const ip of todo) {
+        let g = null;
+        try { g = await GEOIP.lookup(ip); } catch (e) {}
+        if (g && g.ok) {
+          out.push({ ip, label: g.label, day: [...need.get(ip).files].sort().pop(), vid: [...need.get(ip).vids][0] || '', gs: { c: g.city, r: g.region, n: g.country } });
+        }
+        await new Promise(r => setTimeout(r, 400));
+      }
+      if (write) {
+        for (const r of out) {
+          try {
+            fs.appendFileSync(path.join(STATS_DIR, r.day + '.jsonl'),
+              JSON.stringify({ t: Date.now(), k: 'geofix', v: r.vid, p: '', r: '', ip: r.ip, g: r.label, gs: r.gs }) + '\n');
+          } catch (e) {}
+        }
+      }
+      return send(res, 200, { scannedFiles: files.length, emptyIps: need.size, alreadyFixed: fixed.size, toFix: todo.length, found: out.length, written: write ? out.length : 0, sample: out.slice(0, 15) });
+    })().catch(e => send(res, 500, { error: String(e) }));
+    return;
+  }
   if (url === '/api/admin/stats' && req.method === 'GET') {
     if (!authed(req)) return send(res, 401, { error: '未登录或登录已过期' });
     return send(res, 200, STATS.summary(new URL(req.url, 'http://x').searchParams.get('days')));
