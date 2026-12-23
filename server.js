@@ -355,6 +355,42 @@ async function api(req, res, url) {
     const n = STATS.countPath(p);
     return send(res, 200, { p, n }, null, { 'Cache-Control': 'public, max-age=30' });
   }
+  // 临时诊断2：看回填扫描到了什么
+  if (url === '/api/admin/backfill-diag' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: 'no' });
+    const STATS_DIR = path.join(ROOT, 'data', 'stats');
+    const net = require('net');
+    const isPriv = (ip) => {
+      const v = net.isIP(ip); if (v === 0) return true;
+      if (v === 4) { const p = ip.split('.').map(Number);
+        if (p[0]===10||p[0]===127||p[0]===0) return true;
+        if (p[0]===169&&p[1]===254) return true;
+        if (p[0]===172&&p[1]>=16&&p[1]<=31) return true;
+        if (p[0]===192&&p[1]===168) return true;
+        if (p[0]===100&&p[1]>=64&&p[1]<=127) return true; return false; }
+      const l = ip.toLowerCase();
+      return l==='::1'||l==='::'||/^f[cd]/.test(l)||/^fe[89ab]/.test(l);
+    };
+    let files = [];
+    try { files = fs.readdirSync(STATS_DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)).sort(); } catch (e) {}
+    const need = new Map(), fixed = new Map(); let pvTotal = 0, pvNoIp = 0, pvWithG = 0, privCount = 0;
+    for (const f of files) {
+      let txt = ''; try { txt = fs.readFileSync(path.join(STATS_DIR, f), 'utf-8'); } catch (e) { continue; }
+      for (const line of txt.split('\n')) {
+        if (!line) continue; let e; try { e = JSON.parse(line); } catch (x) { continue; }
+        if (e.k === 'geofix' && e.ip && e.g) { if (!fixed.has(e.ip)) fixed.set(e.ip, e.g); continue; }
+        if (e.k !== 'pv') continue;
+        pvTotal++;
+        if (!e.ip) { pvNoIp++; continue; }
+        if ((e.g || '').trim()) { pvWithG++; continue; }
+        if (isPriv(e.ip)) { privCount++; continue; }
+        let x = need.get(e.ip); if (!x) { x = { n: 0, vids: new Set() }; need.set(e.ip, x); }
+        x.n++; if (e.v) x.vids.add(e.v);
+      }
+    }
+    const todo = [...need.keys()].filter(ip => !fixed.has(ip));
+    return send(res, 200, { files: files.length, fileList: files.slice(-5), pvTotal, pvNoIp, pvWithG, privCount, needSize: need.size, fixedSize: fixed.size, todoSize: todo.length, todoSample: todo.slice(0,8) });
+  }
   // 临时诊断：服务器能不能访问 ipwho.is
   if (url === '/api/admin/geo-test' && req.method === 'GET') {
     if (!authed(req)) return send(res, 401, { error: 'no' });
@@ -404,6 +440,8 @@ async function api(req, res, url) {
       }
       const todo = [...need.keys()].filter(ip => !fixed.has(ip));
       console.log('[backfill] 待查 ' + todo.length + ' 个 IP, write=' + write);
+      console.log('[backfill] DIAG files=' + files.length + ' need=' + need.size + ' fixed=' + fixed.size + ' todo=' + todo.length);
+      console.log('[backfill] TODO_SAMPLE ' + JSON.stringify(todo.slice(0,5)));
       const out = [];
       // 并发 5 个，比串行快 5 倍，也不至于把 ipwho.is 刷爆
       for (let i = 0; i < todo.length; i += 5) {
