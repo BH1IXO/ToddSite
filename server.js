@@ -363,6 +363,8 @@ async function api(req, res, url) {
     const write = q.get('write') === '1';
     const STATS_DIR = path.join(ROOT, 'data', 'stats');
     const net = require('net');
+    // 立即返回，后台异步跑（45 个 IP 查完要一分多钟，nginx 60s 会 504）
+    send(res, 200, { started: true, write, note: '后台执行中，约 60-90 秒后查 /api/admin/stats 看结果' });
     (async () => {
       const isPriv = (ip) => {
         const v = net.isIP(ip); if (v === 0) return true;
@@ -391,15 +393,21 @@ async function api(req, res, url) {
         }
       }
       const todo = [...need.keys()].filter(ip => !fixed.has(ip));
+      console.log('[backfill] 待查 ' + todo.length + ' 个 IP, write=' + write);
       const out = [];
-      for (const ip of todo) {
-        let g = null;
-        try { g = await GEOIP.lookup(ip); } catch (e) {}
-        if (g && g.ok) {
-          out.push({ ip, label: g.label, day: [...need.get(ip).files].sort().pop(), vid: [...need.get(ip).vids][0] || '', gs: { c: g.city, r: g.region, n: g.country } });
-        }
-        await new Promise(r => setTimeout(r, 400));
+      // 并发 5 个，比串行快 5 倍，也不至于把 ipwho.is 刷爆
+      for (let i = 0; i < todo.length; i += 5) {
+        const batch = todo.slice(i, i + 5);
+        const rs = await Promise.all(batch.map(async ip => {
+          let g = null;
+          try { g = await GEOIP.lookup(ip); } catch (e) {}
+          if (g && g.ok) return { ip, label: g.label, day: [...need.get(ip).files].sort().pop(), vid: [...need.get(ip).vids][0] || '', gs: { c: g.city, r: g.region, n: g.country } };
+          return null;
+        }));
+        for (const r of rs) if (r) out.push(r);
+        await new Promise(r => setTimeout(r, 200));
       }
+      console.log('[backfill] 查到 ' + out.length + '/' + todo.length);
       if (write) {
         for (const r of out) {
           try {
@@ -408,8 +416,9 @@ async function api(req, res, url) {
           } catch (e) {}
         }
       }
-      return send(res, 200, { scannedFiles: files.length, emptyIps: need.size, alreadyFixed: fixed.size, toFix: todo.length, found: out.length, written: write ? out.length : 0, sample: out.slice(0, 15) });
-    })().catch(e => send(res, 500, { error: String(e) }));
+      console.log('[backfill] 写入 ' + (write ? out.length : 0) + ' 条 geofix');
+      console.log('[backfill] SAMPLE ' + JSON.stringify(out.slice(0, 20).map(x => x.ip + '=' + x.label)));
+    })().catch(e => console.error('[backfill] 出错', e));
     return;
   }
   if (url === '/api/admin/stats' && req.method === 'GET') {
