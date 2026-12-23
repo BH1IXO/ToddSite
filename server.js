@@ -355,6 +355,16 @@ async function api(req, res, url) {
     const n = STATS.countPath(p);
     return send(res, 200, { p, n }, null, { 'Cache-Control': 'public, max-age=30' });
   }
+  // 临时诊断：服务器能不能访问 ipwho.is
+  if (url === '/api/admin/geo-test' && req.method === 'GET') {
+    if (!authed(req)) return send(res, 401, { error: 'no' });
+    const ip = new URL(req.url, 'http://x').searchParams.get('ip') || '59.82.135.197';
+    const t0 = Date.now();
+    GEOIP.lookup(ip).then(g => {
+      send(res, 200, { ip, ms: Date.now() - t0, geo: g });
+    }).catch(e => send(res, 200, { ip, err: String(e), ms: Date.now() - t0 }));
+    return;
+  }
   // ---- 一次性：历史 IP 归属地回填（跑完就删）----
   // 扫 data/stats/*.jsonl，把 g 为空的 pv 事件补上 geofix；不删不改原始行，只追加。
   if (url === '/api/admin/backfill-geo' && (req.method === 'POST' || req.method === 'GET')) {
