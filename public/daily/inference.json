@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-24 07:01",
- "updated_iso": "2026-12-24T07:01:31.108528+08:00",
+ "updated": "2026-12-26 07:01",
+ "updated_iso": "2026-12-26T07:01:45.909130+08:00",
  "papers": [
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Coda: Efficient Long-Context LLM Serving via Lossless KV Cache Offloading",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.22688v1",
-   "summary": "Long-context LLM inference rapidly exhausts GPU memory capacity as the KV cache grows with sequence length. While KV cache offloading can expand GPU memory capacity using host memory (i.e.,…"
-  },
   {
    "group": "KV cache / 投机解码",
    "title": "Portix: Efficient LLM Inference Rescheduling via Progressive KV Cache Migration",
@@ -25,17 +18,38 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "DraftBridge: Bridging Neural Drafts and Context Reuse for Speculative Decoding",
-   "date": "2026-12-15",
-   "url": "https://arxiv.org/abs/2612.23924v1",
-   "summary": "Speculative decoding reduces large language model (LLM) inference latency by drafting tokens that a target model verifies in parallel…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "QuotaAccept: Exact and Optimal Sequential Verification for Multi-Candidate Speculative Decoding",
    "date": "2026-12-18",
    "url": "https://arxiv.org/abs/2612.31275v1",
    "summary": "Autoregressive decoding generates one token at a time, limiting the speed of language model inference. In speculative decoding, a smaller model drafts tokens, and the target model verifies them in…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "LEAP: Zone-Aware MCTS for LLM Self-Speculative Decoding",
+   "date": "2026-12-17",
+   "url": "https://arxiv.org/abs/2612.28261v1",
+   "summary": "Self-speculative decoding accelerates LLM inference by using a lightweight draft model for generation and a target model for verification, where the draft model is constructed by a subset of the…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "ORAS: Opportunistic Runahead for Memory-Constrained Agent Serving",
+   "date": "2026-12-19",
+   "url": "https://arxiv.org/abs/2612.31797v1",
+   "summary": "LLM agents solve a task over many turns, and each turn's request must wait whenever GPU memory cannot hold the task's large key-value (KV) cache…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Closing the Quantization Gap at Runtime: Online Error Compensation and Dynamic Precision for MoE Speculative Decoding",
+   "date": "2026-12-24",
+   "url": "https://arxiv.org/abs/2612.40254v1",
+   "summary": "Quantized self-speculative decoding accelerates Mixture-of-Experts (MoE) language models by drafting with low-bit routed experts and verifying in parallel with full-precision weights, yet low-bit…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Quantize, Repair, Check: How Far LLM Embedders and Rerankers Can Go Below 16 Bits",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.39298v1",
+   "summary": "Quantizing a generative language model's weights to 4 bits reduces memory to a third at little cost in accuracy…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -59,74 +73,39 @@
    "summary": "Orthogonal rotations have become an effective technique for low-bit LLM quantization by expressing hidden representations in more quantization-friendly bases…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "Predictable Output Harmonics When Key Quantization Breaks RoPE Shift Invariance",
-   "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.27635v1",
-   "summary": "Rotary position embeddings (RoPE) make attention invariant to global position shifts in exact arithmetic. We show that key quantization can break this invariance in a mathematically predictable…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "MxGemmini: Hardware-Software Co-design of Fused Multi-Format Microscaling for Mixed-Precision LLMs",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.33574v1",
-   "summary": "Microscaling floating-point (MXFP) quantization enables efficient LLM inference, but it remains challenging to (1) support multiple formats efficiently in hardware, and (2) evaluate their…"
-  },
-  {
    "group": "长上下文加速",
-   "title": "REPRISE: Efficient Long-Context Diffusion Inference via Distillation through Reused KV Caches",
-   "date": "2026-12-21",
-   "url": "https://arxiv.org/abs/2612.34146v1",
-   "summary": "Bidirectional diffusion language models repeatedly recompute key-value (KV) states for long prompts during generation, incurring substantial inference cost…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "Cut Where Tokens Conflict, Keep What Will Be Read:Learned First-Stage KV Compression for Sparse Attention",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.33628v1",
-   "summary": "Compressed sparse attention first compresses the key-value cache into fewer entries and then reads only the entries a query needs…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "NexKV: Cost-Efficient Long-Context LLM Serving with SmartNIC-Based Context Memory Storage",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.33383v1",
-   "summary": "As the large language model (LLM) inference has been increasing its context window to improve the service quality, it causes context memory explosion…"
+   "title": "Pushing the Capacity-Throughput Frontier of High-bandwidth Flash via Sparse Attention in LLM",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.38637v1",
+   "summary": "High-bandwidth flash (HBF) is a promising solution for large language model (LLM) inference serving because of its large capacity…"
   },
   {
    "group": "长上下文加速",
    "title": "StrideKV: Accelerating Batched Long-Context Decoding via Periodic Reuse of Retrieved KV Cache",
    "date": "2026-12-21",
-   "url": "https://arxiv.org/abs/2612.35527v1",
+   "url": "https://arxiv.org/abs/2612.35527v2",
    "summary": "Query-aware KV cache retrieval enables long-context inference by keeping the full KV cache in CPU memory and maintaining a small GPU-resident working set per query, yet repeated selection and loading…"
   },
   {
-   "group": "服务框架 / 调度",
-   "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.22935v2",
-   "summary": "Self-hosted mixture-of-experts (MoE) models on consumer GPUs increasingly serve concurrent users and parallel agents…"
+   "group": "长上下文加速",
+   "title": "Local Large Language Models on a Consumer Mac Approach Cloud Accuracy but Lag on Long Contexts",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.39960v1",
+   "summary": "Cloud LLMs send every prompt to a third party and charge per token, which is not acceptable for sensitive documents and is prohibitively expensive for large batch jobs…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "SFFS: Sparse FlashAttention with FP8 Softmax",
+   "date": "2026-12-22",
+   "url": "https://arxiv.org/abs/2612.36450v1",
+   "summary": "Faster matrix multiplication has exposed softmax exponentiation as a bottleneck in long-context attention. From NVIDIA H100 to B200, peak BF16 matrix throughput doubled per streaming multiprocessor…"
   },
   {
    "group": "服务框架 / 调度",
-   "title": "Plan Before You Deploy: Simulating KV-Cache Management in LLM Serving",
-   "date": "2026-12-14",
-   "url": "https://arxiv.org/abs/2612.22271v1",
-   "summary": "Large language model (LLM) serving deployments jointly involve scheduling, parallelism, KV cache management, and speculation, with optimal settings sensitive to workload, hardware, and HBM KV…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "PD Next: Reconciling Prefill and Decode for High-Goodput Sparse-Attention MoE Serving",
-   "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26609v1",
-   "summary": "Under long-context multi-turn agentic workloads, static Mixture-of-Experts (MoE) weights compete with persistent Key-Value (KV) caches for high-bandwidth memory (HBM), making effective KV capacity,…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "EvoDP: Capacity- and Prefix-Aware Decode Rank Scheduling for Disaggregated LLM Serving",
-   "date": "2026-12-16",
-   "url": "https://arxiv.org/abs/2612.26085v1",
-   "summary": "In prefill/decode (P/D) disaggregated LLM serving, data-parallel attention (DPA) partitions a decode instance into multiple ranks, each managing an independent, finite key-value (KV) cache…"
+   "title": "Characterizing and Optimizing LLM Serving on Chiplet GPUs",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.39729v1",
+   "summary": "The transition from monolithic to chiplet-based GPUs challenges conventional LLM serving optimizations. Modern serving systems overlook physically distributed compute, memory, and I/O resources,…"
   },
   {
    "group": "服务框架 / 调度",
@@ -134,6 +113,27 @@
    "date": "2026-12-17",
    "url": "https://arxiv.org/abs/2612.28002v1",
    "summary": "Benchmarks of self-hosted large language model (LLM) serving commonly report output throughput and energy per token, which do not show whether requests meet latency requirements or how client…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "Atrium: Toward Oracle-Level KV Cache Management",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.38356v1",
+   "summary": "Agentic sessions resend their whole history every turn, so nearly all of a turn's input tokens were already processed in an earlier turn…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "MonoKV: A SuperPOD-Native Unified KVCache Pool for Efficient LLM Serving",
+   "date": "2026-12-19",
+   "url": "https://arxiv.org/abs/2612.31925v1",
+   "summary": "LLM serving increasingly depends on effective KVCache capacity to retain reusable context and sustain concurrent requests…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "RackRelay: Dynamic, High-Density Multi-LLM Serving on Rack-Scale GPUs",
+   "date": "2026-12-20",
+   "url": "https://arxiv.org/abs/2612.32713v1",
+   "summary": "Inference providers serve large catalogs of LLMs on limited GPUs. Model demand is highly skewed and changes over time, and the combined model footprint often exceeds GPU memory…"
   }
  ],
  "frameworks": [
