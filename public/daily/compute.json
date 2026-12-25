@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24 07:44",
- "updated_iso": "2026-12-24T07:44:36.784243+08:00",
+ "updated": "2026-12-26 07:44",
+ "updated_iso": "2026-12-26T07:44:53.491539+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-24 07:44",
+  "updated": "2026-12-26 07:44",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1064,10 +1064,10 @@
    {
     "name": "vLLM",
     "repo": "vllm-project/vllm",
-    "version": "v0.35.0",
-    "date": "2026-12-08",
+    "version": "v0.36.0",
+    "date": "2026-12-25",
     "pitch": "PagedAttention 起家的开源推理引擎，吞吐优先",
-    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0"
    },
    {
     "name": "SGLang",
