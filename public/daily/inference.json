@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28 07:02",
- "updated_iso": "2026-12-28T07:02:01.846758+08:00",
+ "updated": "2026-12-29 07:01",
+ "updated_iso": "2026-12-29T07:01:45.149334+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -18,13 +18,6 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "QuotaAccept: Exact and Optimal Sequential Verification for Multi-Candidate Speculative Decoding",
-   "date": "2026-12-18",
-   "url": "https://arxiv.org/abs/2612.31275v1",
-   "summary": "Autoregressive decoding generates one token at a time, limiting the speed of language model inference. In speculative decoding, a smaller model drafts tokens, and the target model verifies them in…"
-  },
-  {
-   "group": "KV cache / 投机解码",
    "title": "ORAS: Opportunistic Runahead for Memory-Constrained Agent Serving",
    "date": "2026-12-19",
    "url": "https://arxiv.org/abs/2612.31797v1",
@@ -36,6 +29,13 @@
    "date": "2026-12-24",
    "url": "https://arxiv.org/abs/2612.40254v1",
    "summary": "Quantized self-speculative decoding accelerates Mixture-of-Experts (MoE) language models by drafting with low-bit routed experts and verifying in parallel with full-precision weights, yet low-bit…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Loop.xpu: Efficient Looped Language Model Inference on Heterogeneous Mobile SoCs",
+   "date": "2026-12-19",
+   "url": "https://arxiv.org/abs/2612.32117v1",
+   "summary": "Looped language models (LoopLMs) are particularly attractive for memory-constrained smartphones, as they improve reasoning capabilities by increasing computational depth without increasing parameter…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -53,13 +53,6 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "QHub : A Cost-Efficient Model Hub for Quantized Models",
-   "date": "2026-12-18",
-   "url": "https://arxiv.org/abs/2612.29813v1",
-   "summary": "Quantized models dominate storage on model hubs: they occupy 61% of model bytes on the Hugging Face Hub, and GGUF accounts for 87% of quantized bytes…"
-  },
-  {
-   "group": "量化 / 蒸馏",
    "title": "MirrorQuant: Learnable Householder Rotations for Low-Bit LLM Quantization",
    "date": "2026-12-19",
    "url": "https://arxiv.org/abs/2612.32221v1",
@@ -71,6 +64,13 @@
    "date": "2026-12-20",
    "url": "https://arxiv.org/abs/2612.33574v1",
    "summary": "Microscaling floating-point (MXFP) quantization enables efficient LLM inference, but it remains challenging to (1) support multiple formats efficiently in hardware, and (2) evaluate their…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Locating the Errors That Matter in a Quantized KV Cache",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.38796v1",
+   "summary": "Two corrections to a quantized key-value (KV) cache match the error norm for a given key yet yield 89% and 5.3% accuracy on 100 math problems…"
   },
   {
    "group": "长上下文加速",
