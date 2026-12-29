@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-29 07:01",
- "updated_iso": "2026-12-29T07:01:45.149334+08:00",
+ "updated": "2026-12-30 07:01",
+ "updated_iso": "2026-12-30T07:01:39.622586+08:00",
  "papers": [
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Portix: Efficient LLM Inference Rescheduling via Progressive KV Cache Migration",
-   "date": "2026-12-19",
-   "url": "https://arxiv.org/abs/2612.31839v1",
-   "summary": "In multi-instance large language model (LLM) serving, dynamic request arrivals and unpredictable autoregressive decoding can create runtime resource inefficiencies such as GPU external memory…"
-  },
   {
    "group": "KV cache / 投机解码",
    "title": "H-OPT: Drafting Beyond Verification for Expert Caching in MoE Inference",
@@ -18,10 +11,24 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "ORAS: Opportunistic Runahead for Memory-Constrained Agent Serving",
-   "date": "2026-12-19",
-   "url": "https://arxiv.org/abs/2612.31797v1",
-   "summary": "LLM agents solve a task over many turns, and each turn's request must wait whenever GPU memory cannot hold the task's large key-value (KV) cache…"
+   "title": "PanoSpec: Draft-as-Prior for Communication-Efficient Speculative Decoding with KV Cache Offloading",
+   "date": "2026-12-26",
+   "url": "https://arxiv.org/abs/2612.42594v1",
+   "summary": "In long-context inference, self-speculative decoding reduces how often the GPU fetches an offloaded key-value (KV) cache, but each verification pass may still transfer the full history from the host…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "Gumbo: Gumbel Optimized High-Temperature Speculative Sampling",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.44440v1",
+   "summary": "Speculative sampling is a widely used method for losslessly accelerating Large Language Model (LLM) inference. State-of-the-art speculative sampling methods (e.g…"
+  },
+  {
+   "group": "KV cache / 投机解码",
+   "title": "TurboDecode: Ultra-Wide Speculative Decoding for Hybrid Recurrent Language Models",
+   "date": "2026-12-23",
+   "url": "https://arxiv.org/abs/2612.43779v1",
+   "summary": "Wide speculative verification (K >> 1) is straightforward on KV-cache Transformers, where rollback decrements a length pointer, but breaks on hybrid matrix-state decoders such as Gated DeltaNet…"
   },
   {
    "group": "KV cache / 投机解码",
@@ -29,13 +36,6 @@
    "date": "2026-12-24",
    "url": "https://arxiv.org/abs/2612.40254v1",
    "summary": "Quantized self-speculative decoding accelerates Mixture-of-Experts (MoE) language models by drafting with low-bit routed experts and verifying in parallel with full-precision weights, yet low-bit…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "Loop.xpu: Efficient Looped Language Model Inference on Heterogeneous Mobile SoCs",
-   "date": "2026-12-19",
-   "url": "https://arxiv.org/abs/2612.32117v1",
-   "summary": "Looped language models (LoopLMs) are particularly attractive for memory-constrained smartphones, as they improve reasoning capabilities by increasing computational depth without increasing parameter…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -46,6 +46,13 @@
   },
   {
    "group": "量化 / 蒸馏",
+   "title": "HuffEdge: A Resource-Efficient FPGA Accelerator for Memory-Bound LLM Inference via Entropy-Aware Quantization and Huffman Coding",
+   "date": "2026-12-25",
+   "url": "https://arxiv.org/abs/2612.42346v1",
+   "summary": "The growing size of large language models creates big demands on memory bandwidth and data transfer, which makes it challenging to infer them on edge and embedded platforms with limited memory…"
+  },
+  {
+   "group": "量化 / 蒸馏",
    "title": "FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models",
    "date": "2026-12-20",
    "url": "https://arxiv.org/abs/2612.33476v1",
@@ -53,38 +60,24 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "MirrorQuant: Learnable Householder Rotations for Low-Bit LLM Quantization",
-   "date": "2026-12-19",
-   "url": "https://arxiv.org/abs/2612.32221v1",
-   "summary": "Orthogonal rotations have become an effective technique for low-bit LLM quantization by expressing hidden representations in more quantization-friendly bases…"
+   "title": "Bits Are Cheap, Dimensions Are Not: Compression Hurts Language Models by Erasing Their Own Signal",
+   "date": "2026-12-27",
+   "url": "https://arxiv.org/abs/2612.43177v1",
+   "summary": "Compressing language-model representations, whether by quantization or dimensionality reduction, is standardly guided by mean squared error (MSE)…"
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "MxGemmini: Hardware-Software Co-design of Fused Multi-Format Microscaling for Mixed-Precision LLMs",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.33574v1",
-   "summary": "Microscaling floating-point (MXFP) quantization enables efficient LLM inference, but it remains challenging to (1) support multiple formats efficiently in hardware, and (2) evaluate their…"
-  },
-  {
-   "group": "量化 / 蒸馏",
-   "title": "Locating the Errors That Matter in a Quantized KV Cache",
-   "date": "2026-12-23",
-   "url": "https://arxiv.org/abs/2612.38796v1",
-   "summary": "Two corrections to a quantized key-value (KV) cache match the error norm for a given key yet yield 89% and 5.3% accuracy on 100 math problems…"
+   "title": "Where Does the Adapter Go? Disentangling Sub-Step Deletion from Group-Scale Collateral Damage in Quantized LoRA Merging via Subspace-Compensated Folding",
+   "date": "2026-12-25",
+   "url": "https://arxiv.org/abs/2612.41870v1",
+   "summary": "Low-rank adaptation (LoRA and QLoRA) trains a rank-$r$ update $Δ= (α/r) B A$ over group-quantized weights $W_0 \\in \\mathcal{Q}_{b,G}$, yet deployment forces a trade-off: an unmerged floating-point…"
   },
   {
    "group": "长上下文加速",
-   "title": "Pushing the Capacity-Throughput Frontier of High-bandwidth Flash via Sparse Attention in LLM",
-   "date": "2026-12-23",
-   "url": "https://arxiv.org/abs/2612.38637v1",
-   "summary": "High-bandwidth flash (HBF) is a promising solution for large language model (LLM) inference serving because of its large capacity…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "StrideKV: Accelerating Batched Long-Context Decoding via Periodic Reuse of Retrieved KV Cache",
-   "date": "2026-12-21",
-   "url": "https://arxiv.org/abs/2612.35527v2",
-   "summary": "Query-aware KV cache retrieval enables long-context inference by keeping the full KV cache in CPU memory and maintaining a small GPU-resident working set per query, yet repeated selection and loading…"
+   "title": "SourceKV: Efficient KV Retrieval for Long-Context LLM Inference via Head-Level Index Sharing",
+   "date": "2026-12-25",
+   "url": "https://arxiv.org/abs/2612.41824v1",
+   "summary": "Long-context LLM inference is increasingly constrained by the KV cache, whose memory footprint and per-step access cost grow with context length…"
   },
   {
    "group": "长上下文加速",
@@ -95,10 +88,17 @@
   },
   {
    "group": "长上下文加速",
-   "title": "SFFS: Sparse FlashAttention with FP8 Softmax",
-   "date": "2026-12-22",
-   "url": "https://arxiv.org/abs/2612.36450v1",
-   "summary": "Faster matrix multiplication has exposed softmax exponentiation as a bottleneck in long-context attention. From NVIDIA H100 to B200, peak BF16 matrix throughput doubled per streaming multiprocessor…"
+   "title": "PCLI: A Progressively Compensated Linear Indexer for Sparse Attention",
+   "date": "2026-12-24",
+   "url": "https://arxiv.org/abs/2612.41318v2",
+   "summary": "A linear approximation to a multihead sparse attention indexer reduces the cost of screening a long prefix, but any key discarded during screening is lost to the final scorer…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "DSparse: Long-Context KV Retrieval for Parallel Speculative Decoding",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.45354v1",
+   "summary": "Parallel speculative drafters condition on target hidden states to propose multiple tokens in a single forward pass…"
   },
   {
    "group": "服务框架 / 调度",
@@ -109,31 +109,31 @@
   },
   {
    "group": "服务框架 / 调度",
+   "title": "Who Moved My Decode Memory? Recovering Lost KV Cache in Disaggregated LLM Serving",
+   "date": "2026-12-25",
+   "url": "https://arxiv.org/abs/2612.41918v1",
+   "summary": "In prefill-decode disaggregated LLM serving, decode-side KV memory limits batch size and throughput, particularly for agentic workloads…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "Minimizing Queueing Externality for Prefill Routing in Disaggregated LLM Serving",
+   "date": "2026-12-25",
+   "url": "https://arxiv.org/abs/2612.41966v1",
+   "summary": "In disaggregated LLM serving, prefill routing selects a prefill instance per request, trading cache affinity against load balance to minimize total Time To First Token (TTFT)…"
+  },
+  {
+   "group": "服务框架 / 调度",
+   "title": "Revisiting Execution and Persistence Granularity for Hybrid LLM Prefill",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.44169v1",
+   "summary": "Prefill-decode (PD) disaggregation eliminates interference between prefill and decode, improving the overall throughput of online serving systems…"
+  },
+  {
+   "group": "服务框架 / 调度",
    "title": "Atrium: Toward Oracle-Level KV Cache Management",
    "date": "2026-12-23",
    "url": "https://arxiv.org/abs/2612.38356v1",
    "summary": "Agentic sessions resend their whole history every turn, so nearly all of a turn's input tokens were already processed in an earlier turn…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "MonoKV: A SuperPOD-Native Unified KVCache Pool for Efficient LLM Serving",
-   "date": "2026-12-19",
-   "url": "https://arxiv.org/abs/2612.31925v1",
-   "summary": "LLM serving increasingly depends on effective KVCache capacity to retain reusable context and sustain concurrent requests…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "RackRelay: Dynamic, High-Density Multi-LLM Serving on Rack-Scale GPUs",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.32713v1",
-   "summary": "Inference providers serve large catalogs of LLMs on limited GPUs. Model demand is highly skewed and changes over time, and the combined model footprint often exceeds GPU memory…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "FolioKV: State-Complete Prefix Reuse for Disaggregated Sparse-Attention Serving",
-   "date": "2026-12-21",
-   "url": "https://arxiv.org/abs/2612.34721v1",
-   "summary": "A sparse-attention server can hold a session's main KV history yet fail to reuse it, because the model's index (the per-position keys that select which historical tokens each query attends to) may be…"
   }
  ],
  "frameworks": [
