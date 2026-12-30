@@ -522,7 +522,7 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;backgr
     ['work','工作','Work'],['services','合作','Work with me']];
   // 与服务端 lib/render_home.js 的 ENTER 表对齐；zone3 自己放三个专区入口
   var ENTER={life:['/music','进入生活专题 →'],courses:['/courses','进入课程专题 →'],
-    k12:['/k12','进入小朋友课程 →'],works:['/blog','看看作品 →'],blog:['/blog','进入博客 →'],
+    k12:['/k12','进入小朋友课程 →'],blog:['/blog','进入博客 →'],
     work:['/blog','进入工作专题 →'],services:['/chat','进入合作专题 →']};
   var MINI={life:'音乐、手作，还有别的兴趣。',courses:'FDE 前线部署工程师等系列课程。',
     zone3:'AI 开发者的三个专区。',k12:'给小朋友的 AI 课。',
@@ -558,6 +558,21 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;backgr
         }).join('')+"</ul><a class='pn-go' href='/courses'>全部课程 →</a>";
       }
     }
+    // 做过的事：作品清单（六个方向各自的项目），与 SSR 的 pnWorks 对齐，不跳博客
+    if(id==='works'){
+      var ws=((d&&d.workAreas)||[]).slice();
+      if(ws.length){
+        return "<p class='pn-d'>把想法做成能跑的东西：站点、工具、课程，还有几段进到客户现场做 AI 改造的记录。</p>"+ws.map(function(a,i){
+          var its=((a.items||[]).map(function(it){
+            var u=String(it.url||''), ext=/^https?:/i.test(u), loc=!!u&&!ext;
+            var nm=esc(it.name)+(ext?' ↗':(u?' →':''));
+            var ink=u?("<a href='"+esc(u)+"'"+(ext?" target='_blank' rel='noopener noreferrer'":"")+">"+nm+"</a>"):("<span>"+nm+"</span>");
+            return "<li>"+ink+(it.desc?("<em>"+esc(it.desc)+"</em>"):'')+"</li>";
+          }).join('');
+          return "<section class='pn-dir'><p class='pn-tag'>"+(i+1<10?'0':'')+(i+1)+" / "+esc(a.key||'')+"</p><h3>"+esc(a.title)+"</h3>"+(its?("<ul class='pn-mini'>"+its+"</ul>"):'')+"</section>";
+        }).join('');
+      }
+    }
     var e=ENTER[id];
     return "<p class='pn-d'>"+MINI[id]+'</p>'+(e?"<a class='pn-go pn-enter' href='"+e[0]+"'>"+e[1]+'</a>':'');
   }
@@ -569,7 +584,7 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;backgr
     return DESK.map(function(s){return shell(s[0],s[1],panelBody(s[0],d))}).join('')+about;
   }
   // 手机竖屏首页：书桌一角插画 + 5 项顶层导航（课程 / 专区各自原地可展开）。
-  function mobileHome(){
+  function mobileHome(d){
     return "<div class='mp'>"
       +"<div class='mp-art' aria-hidden='true'>"
       +"<svg viewBox='0 0 320 238' fill='none' preserveAspectRatio='xMidYMid slice'>"
@@ -591,7 +606,15 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;backgr
       +"<p class='mp-brand'>AIUCC <span>· AI Ultra Cross Connects</span></p>"
       +"<nav class='mp-nav' aria-label='首页导航'>"
       +"<a class='mp-row' href='/blog'><b>博客</b><i>Blog</i></a>"
-      +"<a class='mp-row' href='/blog'><b>做过的事</b><i>Works</i></a>"
+      +"<button type='button' class='mp-row mp-more' aria-expanded='false' aria-controls='mp-works'><b>做过的事</b><i>Works</i></button>"
+      +"<div class='mp-sub' id='mp-works' hidden>"
+      +(((d&&d.workAreas)||[]).map(function(a){
+        var us=((a.items)||[]).map(function(x){return String(x.url||'')}).filter(Boolean);
+        var ext=us.filter(function(u){return /^https?:/i.test(u)});
+        var u=us.filter(function(u){return !/^https?:/i.test(u)})[0]||ext[0]||'';
+        return "<a href='"+esc(u||'#')+"'"+(/^https?:/i.test(u)?" target='_blank' rel='noopener noreferrer'":"")+">"+esc(a.title||a.key||'')+"<span aria-hidden='true'>→</span></a>";
+      }).join('')||'')
+      +"</div>"
       +"<button type='button' class='mp-row mp-more' aria-expanded='false' aria-controls='mp-courses'><b>课程</b><i>Courses</i></button>"
       +"<div class='mp-sub' id='mp-courses' hidden>"
       +"<a href='/courses#c-fde'>FDE 前线部署工程师<span aria-hidden='true'>→</span></a>"
@@ -614,7 +637,7 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;backgr
       +spots()
       +"<picture class='desk-slogan'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture></div></div>"
       +"<picture class='desk-slogan is-m'><source srcset='/home/slogan-hand.webp' type='image/webp'><img src='/home/slogan-hand.png' alt='用 AI，把脑子里想的一切都造出来！' width='286' height='150' decoding='async'></picture>"
-      +mobileHome()
+      +mobileHome(d)
       +panels()+'</div>';
   }
   window.__deskHero=heroHtml;
