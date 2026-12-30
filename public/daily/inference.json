@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-30 07:01",
- "updated_iso": "2026-12-30T07:01:39.622586+08:00",
+ "updated": "2026-12-31 07:01",
+ "updated_iso": "2026-12-31T07:01:00.260290+08:00",
  "papers": [
+  {
+   "group": "KV cache / 投机解码",
+   "title": "When Mismatches Overlap: Concurrent Verification for Speculative Decoding",
+   "date": "2026-12-29",
+   "url": "https://arxiv.org/abs/2612.46503v1",
+   "summary": "Speculative decoding (SD) accelerates large language model inference by verifying multiple draft tokens in a single target-model pass…"
+  },
   {
    "group": "KV cache / 投机解码",
    "title": "H-OPT: Drafting Beyond Verification for Expert Caching in MoE Inference",
@@ -25,13 +32,13 @@
   },
   {
    "group": "KV cache / 投机解码",
-   "title": "TurboDecode: Ultra-Wide Speculative Decoding for Hybrid Recurrent Language Models",
-   "date": "2026-12-23",
-   "url": "https://arxiv.org/abs/2612.43779v1",
-   "summary": "Wide speculative verification (K >> 1) is straightforward on KV-cache Transformers, where rollback decrements a length pointer, but breaks on hybrid matrix-state decoders such as Gated DeltaNet…"
+   "title": "Draft Sparse Attention for Parallel Speculative Decoding",
+   "date": "2026-12-29",
+   "url": "https://arxiv.org/abs/2612.46644v1",
+   "summary": "Parallel speculative decoding accelerates autoregressive generation through drafting and verification. However, the drafting latency still increases with context length…"
   },
   {
-   "group": "KV cache / 投机解码",
+   "group": "量化 / 蒸馏",
    "title": "Closing the Quantization Gap at Runtime: Online Error Compensation and Dynamic Precision for MoE Speculative Decoding",
    "date": "2026-12-24",
    "url": "https://arxiv.org/abs/2612.40254v1",
@@ -53,13 +60,6 @@
   },
   {
    "group": "量化 / 蒸馏",
-   "title": "FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models",
-   "date": "2026-12-20",
-   "url": "https://arxiv.org/abs/2612.33476v1",
-   "summary": "When reasoning models are quantized to low bit-widths, long chains of thought can collapse even when overall weight error is small: tiny rounding errors on a handful of critical weights can redirect…"
-  },
-  {
-   "group": "量化 / 蒸馏",
    "title": "Bits Are Cheap, Dimensions Are Not: Compression Hurts Language Models by Erasing Their Own Signal",
    "date": "2026-12-27",
    "url": "https://arxiv.org/abs/2612.43177v1",
@@ -74,24 +74,24 @@
   },
   {
    "group": "长上下文加速",
+   "title": "CacheSplice: An Efficient Self-Speculative System for Long-Context Large Language Model Inference",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.45583v1",
+   "summary": "Large language models (LLMs) are increasingly used in long-context applications, such as code understanding, document analysis, and agents…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Bifocal: Decoupled Near-Private and Far-Shared KV Drafting for Long-Context Speculative Decoding",
+   "date": "2026-12-29",
+   "url": "https://arxiv.org/abs/2612.47059v1",
+   "summary": "Speculative decoding accelerates large language model inference by pairing a lightweight drafter with parallel target verification…"
+  },
+  {
+   "group": "长上下文加速",
    "title": "SourceKV: Efficient KV Retrieval for Long-Context LLM Inference via Head-Level Index Sharing",
    "date": "2026-12-25",
    "url": "https://arxiv.org/abs/2612.41824v1",
    "summary": "Long-context LLM inference is increasingly constrained by the KV cache, whose memory footprint and per-step access cost grow with context length…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "Local Large Language Models on a Consumer Mac Approach Cloud Accuracy but Lag on Long Contexts",
-   "date": "2026-12-23",
-   "url": "https://arxiv.org/abs/2612.39960v1",
-   "summary": "Cloud LLMs send every prompt to a third party and charge per token, which is not acceptable for sensitive documents and is prohibitively expensive for large batch jobs…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "PCLI: A Progressively Compensated Linear Indexer for Sparse Attention",
-   "date": "2026-12-24",
-   "url": "https://arxiv.org/abs/2612.41318v2",
-   "summary": "A linear approximation to a multihead sparse attention indexer reduces the cost of screening a long prefix, but any key discarded during screening is lost to the final scorer…"
   },
   {
    "group": "长上下文加速",
