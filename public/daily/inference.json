@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31 07:01",
- "updated_iso": "2026-12-31T07:01:00.260290+08:00",
+ "updated": "2027-01-01 07:01",
+ "updated_iso": "2027-01-01T07:01:37.907447+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -8,13 +8,6 @@
    "date": "2026-12-29",
    "url": "https://arxiv.org/abs/2612.46503v1",
    "summary": "Speculative decoding (SD) accelerates large language model inference by verifying multiple draft tokens in a single target-model pass…"
-  },
-  {
-   "group": "KV cache / 投机解码",
-   "title": "H-OPT: Drafting Beyond Verification for Expert Caching in MoE Inference",
-   "date": "2026-12-21",
-   "url": "https://arxiv.org/abs/2612.35846v1",
-   "summary": "Mixture-of-experts (MoE) models can run with limited GPU memory by offloading expert weights to host memory, but transferring missing experts often stalls inference…"
   },
   {
    "group": "KV cache / 投机解码",
@@ -38,11 +31,25 @@
    "summary": "Parallel speculative decoding accelerates autoregressive generation through drafting and verification. However, the drafting latency still increases with context length…"
   },
   {
+   "group": "KV cache / 投机解码",
+   "title": "CacheSplice: An Efficient Self-Speculative System for Long-Context Large Language Model Inference",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.45583v1",
+   "summary": "Large language models (LLMs) are increasingly used in long-context applications, such as code understanding, document analysis, and agents…"
+  },
+  {
    "group": "量化 / 蒸馏",
    "title": "Closing the Quantization Gap at Runtime: Online Error Compensation and Dynamic Precision for MoE Speculative Decoding",
    "date": "2026-12-24",
    "url": "https://arxiv.org/abs/2612.40254v1",
    "summary": "Quantized self-speculative decoding accelerates Mixture-of-Experts (MoE) language models by drafting with low-bit routed experts and verifying in parallel with full-precision weights, yet low-bit…"
+  },
+  {
+   "group": "量化 / 蒸馏",
+   "title": "Not Every Loop Needs Every Bit: Adaptive Low-Bit Reuse for Looped Language Models",
+   "date": "2026-12-30",
+   "url": "https://arxiv.org/abs/2612.48228v1",
+   "summary": "Looped language models store a shared block of weights once but read it repeatedly to generate each token. We study the trade-off between accuracy and the number of weight bits read per token while…"
   },
   {
    "group": "量化 / 蒸馏",
@@ -66,32 +73,11 @@
    "summary": "Compressing language-model representations, whether by quantization or dimensionality reduction, is standardly guided by mean squared error (MSE)…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "Where Does the Adapter Go? Disentangling Sub-Step Deletion from Group-Scale Collateral Damage in Quantized LoRA Merging via Subspace-Compensated Folding",
-   "date": "2026-12-25",
-   "url": "https://arxiv.org/abs/2612.41870v1",
-   "summary": "Low-rank adaptation (LoRA and QLoRA) trains a rank-$r$ update $Δ= (α/r) B A$ over group-quantized weights $W_0 \\in \\mathcal{Q}_{b,G}$, yet deployment forces a trade-off: an unmerged floating-point…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "CacheSplice: An Efficient Self-Speculative System for Long-Context Large Language Model Inference",
-   "date": "2026-12-28",
-   "url": "https://arxiv.org/abs/2612.45583v1",
-   "summary": "Large language models (LLMs) are increasingly used in long-context applications, such as code understanding, document analysis, and agents…"
-  },
-  {
    "group": "长上下文加速",
    "title": "Bifocal: Decoupled Near-Private and Far-Shared KV Drafting for Long-Context Speculative Decoding",
    "date": "2026-12-29",
-   "url": "https://arxiv.org/abs/2612.47059v1",
+   "url": "https://arxiv.org/abs/2612.47059v2",
    "summary": "Speculative decoding accelerates large language model inference by pairing a lightweight drafter with parallel target verification…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "SourceKV: Efficient KV Retrieval for Long-Context LLM Inference via Head-Level Index Sharing",
-   "date": "2026-12-25",
-   "url": "https://arxiv.org/abs/2612.41824v1",
-   "summary": "Long-context LLM inference is increasingly constrained by the KV cache, whose memory footprint and per-step access cost grow with context length…"
   },
   {
    "group": "长上下文加速",
@@ -99,6 +85,20 @@
    "date": "2026-12-28",
    "url": "https://arxiv.org/abs/2612.45354v1",
    "summary": "Parallel speculative drafters condition on target hidden states to propose multiple tokens in a single forward pass…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "BrowSA: Semantic Aware Sparse Attention for Web Agents with KV cache packing",
+   "date": "2026-12-30",
+   "url": "https://arxiv.org/abs/2612.47797v1",
+   "summary": "Browser agents re-read tens of thousands of tokens of serialized DOM at every step, yet only a small fraction of that context influences the next action…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "TreeStack: Bounded-State Tree Verification for Language Models with Recurrent Layers",
+   "date": "2026-12-28",
+   "url": "https://arxiv.org/abs/2612.44947v1",
+   "summary": "Tree-structured speculative decoding can improve token acceptance over linear chains by verifying branching continuations in one pass…"
   },
   {
    "group": "服务框架 / 调度",
@@ -123,17 +123,17 @@
   },
   {
    "group": "服务框架 / 调度",
+   "title": "Toward Reliable RAN and Unthrottled LLM Serving for AI-and-RAN",
+   "date": "2026-12-30",
+   "url": "https://arxiv.org/abs/2612.47705v1",
+   "summary": "AI-and-RAN shares a GPU between radio access network (RAN) physical-layer (PHY) processing and large language model (LLM) serving in the mobile networks…"
+  },
+  {
+   "group": "服务框架 / 调度",
    "title": "Revisiting Execution and Persistence Granularity for Hybrid LLM Prefill",
    "date": "2026-12-28",
    "url": "https://arxiv.org/abs/2612.44169v1",
    "summary": "Prefill-decode (PD) disaggregation eliminates interference between prefill and decode, improving the overall throughput of online serving systems…"
-  },
-  {
-   "group": "服务框架 / 调度",
-   "title": "Atrium: Toward Oracle-Level KV Cache Management",
-   "date": "2026-12-23",
-   "url": "https://arxiv.org/abs/2612.38356v1",
-   "summary": "Agentic sessions resend their whole history every turn, so nearly all of a turn's input tokens were already processed in an earlier turn…"
   }
  ],
  "frameworks": [
