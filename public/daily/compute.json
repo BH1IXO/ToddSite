@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31 07:44",
- "updated_iso": "2026-12-31T07:44:10.271019+08:00",
+ "updated": "2027-01-01 07:41",
+ "updated_iso": "2027-01-01T07:41:57.831320+08:00",
  "models_total": 463,
  "models_grouped": {
   "DeepSeek 深度求索": [
@@ -789,7 +789,7 @@
   }
  ],
  "token_factory": {
-  "updated": "2026-12-31 07:44",
+  "updated": "2027-01-01 07:41",
   "platforms": [
    {
     "name": "DeepInfra · Llama-3.3-70B-Instruct-Turbo",
@@ -1012,23 +1012,23 @@
     "url": "https://www.together.ai/pricing"
    },
    {
-    "name": "Fireworks · Kimi K3 Standard",
+    "name": "Fireworks · Kimi K3.2 Flash Standard",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 3.0,
-     "out_usd": 15.0
+     "in_usd": 0.3,
+     "out_usd": 1.2
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
    },
    {
-    "name": "Fireworks · Kimi K3 Priority",
+    "name": "Fireworks · Kimi K3.2 Flash Priority",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
     "price": {
-     "in_usd": 3.75,
-     "out_usd": 18.75
+     "in_usd": 0.45,
+     "out_usd": 1.8
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
@@ -1056,6 +1056,28 @@
     "url": "https://fireworks.ai/pricing"
    },
    {
+    "name": "Fireworks · Kimi K3 Standard",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 3.0,
+     "out_usd": 15.0
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
+    "name": "Fireworks · Kimi K3 Priority",
+    "kind": "Serverless 推理",
+    "pitch": "Fireworks 托管，按每百万 token 计费",
+    "price": {
+     "in_usd": 3.75,
+     "out_usd": 18.75
+    },
+    "src": "auto",
+    "url": "https://fireworks.ai/pricing"
+   },
+   {
     "name": "Fireworks · Qwen 3.8 Max Standard",
     "kind": "Serverless 推理",
     "pitch": "Fireworks 托管，按每百万 token 计费",
@@ -1073,28 +1095,6 @@
     "price": {
      "in_usd": 3.0,
      "out_usd": 9.0
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · GLM 5.3 Standard",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 1.4,
-     "out_usd": 4.4
-    },
-    "src": "auto",
-    "url": "https://fireworks.ai/pricing"
-   },
-   {
-    "name": "Fireworks · GLM 5.3 Priority",
-    "kind": "Serverless 推理",
-    "pitch": "Fireworks 托管，按每百万 token 计费",
-    "price": {
-     "in_usd": 1.75,
-     "out_usd": 5.5
     },
     "src": "auto",
     "url": "https://fireworks.ai/pricing"
