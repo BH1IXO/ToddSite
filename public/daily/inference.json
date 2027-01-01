@@ -1,6 +1,6 @@
 {
- "updated": "2027-01-01 07:01",
- "updated_iso": "2027-01-01T07:01:37.907447+08:00",
+ "updated": "2027-01-02 07:01",
+ "updated_iso": "2027-01-02T07:01:19.889504+08:00",
  "papers": [
   {
    "group": "KV cache / 投机解码",
@@ -53,6 +53,13 @@
   },
   {
    "group": "量化 / 蒸馏",
+   "title": "OARS-KV: Output-Aware Ranking with Query-Aware Static Allocation for Mixed-Precision KV Cache Quantization",
+   "date": "2026-12-31",
+   "url": "https://arxiv.org/abs/2612.50003v1",
+   "summary": "Quantizing the key-value (KV) cache to 2 bits saves memory in large language models (LLMs) but costs accuracy. We propose OARS-KV (Output-Aware Ranking with Query-Aware Static Allocation), a…"
+  },
+  {
+   "group": "量化 / 蒸馏",
    "title": "Quantize, Repair, Check: How Far LLM Embedders and Rerankers Can Go Below 16 Bits",
    "date": "2026-12-23",
    "url": "https://arxiv.org/abs/2612.39298v1",
@@ -66,25 +73,11 @@
    "summary": "The growing size of large language models creates big demands on memory bandwidth and data transfer, which makes it challenging to infer them on edge and embedded platforms with limited memory…"
   },
   {
-   "group": "量化 / 蒸馏",
-   "title": "Bits Are Cheap, Dimensions Are Not: Compression Hurts Language Models by Erasing Their Own Signal",
-   "date": "2026-12-27",
-   "url": "https://arxiv.org/abs/2612.43177v1",
-   "summary": "Compressing language-model representations, whether by quantization or dimensionality reduction, is standardly guided by mean squared error (MSE)…"
-  },
-  {
    "group": "长上下文加速",
    "title": "Bifocal: Decoupled Near-Private and Far-Shared KV Drafting for Long-Context Speculative Decoding",
    "date": "2026-12-29",
    "url": "https://arxiv.org/abs/2612.47059v2",
    "summary": "Speculative decoding accelerates large language model inference by pairing a lightweight drafter with parallel target verification…"
-  },
-  {
-   "group": "长上下文加速",
-   "title": "DSparse: Long-Context KV Retrieval for Parallel Speculative Decoding",
-   "date": "2026-12-28",
-   "url": "https://arxiv.org/abs/2612.45354v1",
-   "summary": "Parallel speculative drafters condition on target hidden states to propose multiple tokens in a single forward pass…"
   },
   {
    "group": "长上下文加速",
@@ -95,10 +88,17 @@
   },
   {
    "group": "长上下文加速",
-   "title": "TreeStack: Bounded-State Tree Verification for Language Models with Recurrent Layers",
-   "date": "2026-12-28",
-   "url": "https://arxiv.org/abs/2612.44947v1",
-   "summary": "Tree-structured speculative decoding can improve token acceptance over linear chains by verifying branching continuations in one pass…"
+   "title": "Share the Cache, Rewrite the State: Early-Exit Prefill for Hybrid Linear-Attention LLMs",
+   "date": "2026-12-31",
+   "url": "https://arxiv.org/abs/2612.50393v1",
+   "summary": "Hybrid linear-attention models replace most full-attention layers with linear attention to cut decoding KV-cache memory, yet long-context prefill still propagates every prompt token through all…"
+  },
+  {
+   "group": "长上下文加速",
+   "title": "Routing by Block Summaries Can Miss High-Scoring Keys in Compressed Sparse Attention",
+   "date": "2026-12-31",
+   "url": "https://arxiv.org/abs/2612.50036v1",
+   "summary": "A compressed block can rank below a router's cutoff even when it contains a key that the query needs. We isolate this effect by varying the grid used to build stored summaries independently of the…"
   },
   {
    "group": "服务框架 / 调度",
